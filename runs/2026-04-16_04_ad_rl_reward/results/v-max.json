@@ -1,0 +1,100 @@
+{
+  "title": "V-Max: A Reinforcement Learning Framework for Autonomous Driving",
+  "authors": "Valentin Charraut, Waël Doulazmi, Thomas Tournaire, Thibault Buhet",
+  "year": 2025,
+  "venue": "RLC 2025 (Reinforcement Learning Conference) / Reinforcement Learning Journal, vol. 6, pp. 2427-2451",
+  "venue_tier": "tier_2",
+  "arxiv_id": "2503.08388",
+  "doi": "未找到",
+  "url": "https://arxiv.org/abs/2503.08388",
+  "code_repo": "https://github.com/valeoai/v-max",
+  "project_page": "https://rlj.cs.umass.edu/2025/papers/Paper295.html",
+
+  "problem_type": "系统论文 (研究框架)",
+  "task": "自动驾驶运动规划 (autonomous driving motion planning)",
+  "key_contribution": "构建首个基于 Waymax 的开放 RL 研究框架 V-Max，集成观测/奖励函数、多种 transformer 编码器、完整训练流水线（SAC/PPO/BC），并通过 ScenarioMax 实现跨数据集（WOMD/nuPlan/Argoverse 2）的统一加速仿真；引入对抗评估机制，证明 RL 策略在对抗场景中显著优于规则方法。",
+  "research_question": "如何构建一个全面的、可扩展的 RL 研究框架，使强化学习在自动驾驶中变得实用，并系统地研究网络架构、观测函数、训练数据和奖励塑形对 RL 性能的影响？",
+
+  "learning_paradigm": "RL / IL / hybrid",
+  "modality": "multi-modal（vectorized scene: 轨迹特征 + 路网特征 + 信号灯特征 + 路径目标特征）",
+  "method_summary": "V-Max 是基于 Waymax 的即插即用扩展框架，全部使用 JAX 实现，使训练和仿真在同一计算图中运行。框架提供分层奖励函数（safety → navigation → behavior 三层递进），多种 transformer 编码器（Latent-Query, LQH, MTR, Wayformer, MLP），以及 SAC/PPO/BC 训练流水线。通过 ScenarioMax 将 WOMD/nuPlan/Argoverse 2 转换为统一 TfRecord 格式，并重新实现 nuPlan 评测指标。支持多智能体控制和基于 ReGentS 的对抗评估。",
+
+  "dataset": "WOMD (Waymo Open Motion Dataset); nuPlan; Argoverse 2（通过 ScenarioMax 统一格式）",
+  "metrics": "标准评估 (WOMD Valid, Table 5): SAC 准确率 97.86%, 碰撞率 0.89, 离路率 0.65, 进度 170.85, V-Max score 0.892; 编码器对比 (Table 2): LQ 97.45±0.22% (最优); 奖励对比 (Table 3): Navigation 97.45%, Behavior 97.25%, Safety-only 96.73%; 跨数据集 (Table 4): WOMD→nuPlan 87.73%; 对抗评估 (Table 7 ReGentS): SAC 76% vs PDM 53% vs IDM 43%",
+  "baselines": "IDM (智能驾驶员模型, 规则), PDM (规则规划器), BC (Wayformer 编码器), BC+SAC (混合), PPO, Expert 轨迹 (上界)",
+
+  "code_available": "yes",
+  "limitations": "RL 策略在舒适性指标上表现较差 (18.69 vs 专家 96.92)；非反应式评估在智能体偏离专家行为时不够真实；驾驶难度呈长尾分布，当前 benchmark 对所有场景取平均；MARL 功能有限；SDC 路径重建不完美，wrapper 方式存在潜在错误",
+
+  "rl_paradigm": "online RL",
+  "policy_type": "SAC (主要) / PPO / actor-critic",
+  "reward_design": "手工设计 (分层结构化)",
+  "reward_components": "三层递进奖励：(1) Safety: -碰撞 -离路 -闯红灯；(2) Navigation: safety + 0.2×进度奖励 - 0.2×偏离路线惩罚；(3) Behavior: navigation + 0.2×舒适性 - 0.1×超速惩罚",
+  "reward_conflict_handling": "decomposed（分层递进设计：safety → navigation → behavior，每层在前层基础上叠加新分量，通过网格搜索确定权重）",
+  "curriculum_design": "未提及显式课程学习",
+  "exploration_strategy": "SAC 的最大熵探索 (entropy coefficient α=0.2); PPO 的 on-policy 探索",
+
+  "action_space": "连续 (加速度 + 转向角，通过自行车动力学模型执行，10 Hz 控制频率，9 秒场景)",
+  "observation_space": "vectorized（最近 16 个物体含路点/速度/偏航/尺寸；200 个路网元素（50m 前/5m 后/20m 侧）；5 个最近信号灯含状态；10 条重建 SDC 路径）",
+  "expert_data_source": "WOMD 专家轨迹（用于 BC 基线和评测参考）",
+  "simulator_or_real_world": "Waymax（硬件加速仿真器）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "V-Max score (自定义综合指标): SAC 0.892 (Table 5); Expert 0.945",
+  "route_completion": "SAC 进度分数 170.85 (Table 5); 准确率（场景完成率）97.86%",
+  "collision_rate": "SAC 碰撞率 0.89 (Table 5); 对抗评估 at-fault 碰撞: vs IDM 1.8, vs PDM 0.1 (Table 6)",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "未提及（场景长度为 9 秒）",
+
+  "planning_paradigm": "end-to-end (RL 直接输出控制指令)",
+  "input_representation": "vectorized scene（轨迹 + 路网 + 信号灯 + 路径目标的向量化表示）",
+  "output_representation": "control commands (加速度 + 转向角)",
+  "safety_mechanism": "rule-based fallback（奖励函数中包含安全惩罚项；对抗评估检测安全性；但无显式安全护盾）",
+  "interpretability": "none（未提供可解释性机制）",
+
+  "reward_type": "rule-based",
+  "reward_granularity": "dense（每步计算分层奖励）",
+  "reward_aggregation": "weighted-sum（分层加权: 各层指标函数乘以权重后求和）",
+  "reward_source": "hand-crafted（人工设计分层奖励结构 + 网格搜索权重）",
+  "reward_space": "observation-space",
+  "reward_automation_level": "semi-auto（奖励结构人工设计，权重通过网格搜索自动确定）",
+  "reward_robustness": "未明确讨论 reward hacking; 论文指出 RL 策略在舒适性上的 reward 优化不足",
+
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+
+  "il_paradigm": "BC（作为框架支持的基线之一）",
+  "expert_data_source_il": "WOMD 专家轨迹日志",
+  "distribution_shift_handling": "不适用（RL 为主方法；BC 仅作基线对比）",
+  "policy_architecture": "Transformer（Latent-Query 编码器最优, 97.45%；另支持 MTR, Wayformer, MLP）",
+  "temporal_modeling": "轨迹特征包含 1-5 步时序历史",
+
+  "model_type": "不适用（非世界模型论文）",
+  "generation_modality": "不适用",
+  "conditioning": "不适用",
+  "rollout_horizon": "不适用",
+  "controllability": "不适用",
+  "downstream_use": "不适用",
+  "fidelity_metrics": "不适用",
+  "architecture": "不适用",
+  "temporal_consistency": "不适用",
+
+  "uncertain": ["doi", "venue_tier"],
+  "_sources": [
+    "https://arxiv.org/abs/2503.08388",
+    "https://arxiv.org/html/2503.08388v3",
+    "https://github.com/valeoai/v-max",
+    "https://rlj.cs.umass.edu/2025/papers/Paper295.html",
+    "https://rlj.cs.umass.edu/2025/papers/RLJ_RLC_2025_295.pdf"
+  ],
+  "_evidence": {
+    "metrics": "Table 2 (编码器对比) + Table 3 (奖励对比) + Table 4 (跨数据集) + Table 5 (标准评估) + Table 6 (反应式) + Table 7 (对抗)",
+    "driving_score": "Table 5: V-Max score 0.892 (SAC)",
+    "route_completion": "Table 5: progress 170.85, accuracy 97.86%",
+    "collision_rate": "Table 5: collision 0.89; Table 6: at-fault 1.8 (vs IDM), 0.1 (vs PDM)",
+    "reward_components": "Section 4.2 + Appendix E (Table 12)",
+    "baselines": "Table 2 + Table 5 + Table 6 + Table 7",
+    "adversarial_eval": "Table 7 (ReGentS): SAC 76% vs PDM 53% vs IDM 43%"
+  }
+}

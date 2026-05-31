@@ -1,0 +1,180 @@
+{
+  "paper_info": {
+    "title": "Imagine-2-Drive: Leveraging High-Fidelity World Models via Multi-Modal Diffusion Policies",
+    "authors": [
+      "Anant Garg",
+      "K. Madhava Krishna"
+    ],
+    "year": 2025,
+    "venue": "IROS 2025",
+    "venue_tier": "tier_1",
+    "arxiv_id": "2411.10171",
+    "doi": "未确认",
+    "url": "https://arxiv.org/abs/2411.10171",
+    "code_repo": "未公开",
+    "project_page": "https://imagine-2-drive.github.io/"
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "城市自动驾驶（高速公路多车道场景）",
+    "key_contribution": "提出 Imagine-2-Drive 框架，包含基于 Stable Video Diffusion 的高保真世界模型 DiffDreamer 和多模态扩散策略执行器 DPA（Diffusion Policy Actor）。DiffDreamer 通过单次前向传播同时生成所有未来帧以减少误差累积，DPA 建模多模态轨迹分布以处理复杂驾驶决策。",
+    "research_question": "如何构建高保真世界模型克服现有模型低预测保真度和累积误差问题，同时设计多模态策略网络捕捉驾驶决策的多模态特性？"
+  },
+  "method_overview": {
+    "learning_paradigm": "model-based RL",
+    "modality": "camera（前视 RGB 单目相机）",
+    "method_summary": "Imagine-2-Drive 包含两个核心组件：(1) DiffDreamer 世界模型，基于 Stable Video Diffusion（SVD）预训练的 Vista 模型微调，用前 P 帧真实观测替换噪声帧并与当前观测重复拼接作为条件，通过单次前向传播同时预测 H 帧未来观测，损失函数包含扩散重建损失、动态增强损失和结构保持损失，并附加 MLP 奖励预测头。(2) DPA 扩散策略执行器，采用 U-Net 架构和 DDIM 50 步去噪采样，将去噪过程建模为 K 步 MDP，仅在最终去噪步分配奖励。状态编码器使用 EfficientNet-B0 + 4 层 Transformer 生成 32 维嵌入。策略在冻结世界模型的想象空间中用 PPO 训练，迭代交替更新世界模型和策略。"
+  },
+  "evaluation": {
+    "dataset": "CARLA v0.9.11 模拟器（Town04，10 条多样化路线）",
+    "metrics": {
+      "主要对比（Table I）": {
+        "Imagine-2-Drive": {
+          "成功率": "83.33%",
+          "违规次数/km": "0.70",
+          "路线完成率": "82.13%"
+        },
+        "Dreamer-V3": {
+          "成功率": "63.33%",
+          "违规次数/km": "1.52",
+          "路线完成率": "67.53%"
+        },
+        "Iso-Dreamer": {
+          "成功率": "56.66%",
+          "违规次数/km": "1.65",
+          "路线完成率": "60.33%"
+        },
+        "PPO": {
+          "成功率": "16.66%",
+          "违规次数/km": "4.61",
+          "路线完成率": "50.02%"
+        },
+        "DQN": {
+          "成功率": "0.0%",
+          "违规次数/km": "6.27",
+          "路线完成率": "27.63%"
+        }
+      },
+      "世界模型预测保真度（Table III）": {
+        "DiffDreamer_FID": "17.09",
+        "DiffDreamer_FVD": "130.39",
+        "DreamerV3_FID": "89.29",
+        "DreamerV3_FVD": "324.07",
+        "IsoDreamer_FID": "102.24",
+        "IsoDreamer_FVD": "421.56",
+        "DriveGAN_FID": "67.1",
+        "DriveGAN_FVD": "281.9"
+      },
+      "消融实验（Table II）": {
+        "DPA+IsoDreamer": {
+          "成功率": "73.33%",
+          "违规次数/km": "1.17",
+          "路线完成率": "70.87%"
+        },
+        "DPA+DreamerV3": {
+          "成功率": "83.33%",
+          "违规次数/km": "0.97",
+          "路线完成率": "75.09%"
+        }
+      }
+    },
+    "baselines": [
+      "DreamerV3（RSSM 状态空间模型）",
+      "Iso-Dreamer（可控/不可控场景分解）",
+      "DQN（无模型深度 Q 网络）",
+      "PPO（无模型近端策略优化）",
+      "DriveGAN（生成对抗世界模型）"
+    ]
+  },
+  "可复现性": {
+    "code_available": "no",
+    "limitations": "仅在 CARLA 模拟器 Town04 单一场景评测；使用单目前视 RGB 输入；固定自车速度 7 km/h（PID 控制器）；动作空间简化为 11 个离散横向位移 bin；训练需要 4 块 A100 GPU 28 小时；未在真实世界数据上验证。"
+  },
+  "provenance": {
+    "_sources": [
+      "https://arxiv.org/abs/2411.10171",
+      "https://arxiv.org/html/2411.10171",
+      "https://imagine-2-drive.github.io/"
+    ],
+    "_evidence": {
+      "metrics": "Table I (主要对比), Table II (消融), Table III (预测保真度), Figure 7 (上下文长度分析)",
+      "method_details": "Section III (DiffDreamer + DPA 架构), Section III-A (世界模型), Section III-B (策略网络)",
+      "reward_function": "Section III-C (Equation 10)",
+      "venue": "项目主页确认 IROS 2025 Accepted"
+    }
+  },
+  "rl_method": {
+    "rl_paradigm": "model-based RL",
+    "policy_type": "diffusion policy（U-Net 架构 DDIM 50 步去噪）+ PPO 策略优化",
+    "reward_design": "手工设计 + learned reward（MLP 奖励预测头）",
+    "reward_components": {
+      "速度奖励": "自车速度沿道路方向投影 * Δt",
+      "碰撞惩罚": "ξ₁=1, 碰撞代价=10",
+      "横向偏移惩罚": "ξ₂=1, |ΔY|",
+      "常数奖励": "c=1（每步存活奖励）",
+      "完整公式": "r_t = v_ego^T * û_h * Δt - ξ₁|Collision_Cost| - ξ₂|ΔY| + c"
+    },
+    "reward_conflict_handling": "weighted-sum（安全惩罚与进度奖励的加权组合）",
+    "curriculum_design": "未提及",
+    "exploration_strategy": "DPA 扩散策略本身建模多模态轨迹分布，提供隐式探索能力"
+  },
+  "driving_specific": {
+    "action_space": "离散 waypoint：横向位移 ΔY ∈ (-0.5, 0.5) 米离散化为 11 个 bin，纵向固定 ΔX=1 米/步，one-hot 编码",
+    "observation_space": "前视 RGB 图像，EfficientNet-B0 编码 + 4 层 Transformer（4 头，2048 FF 维度）→ 32 维嵌入，上下文长度 P=5 帧",
+    "expert_data_source": "none（纯 RL，随机策略生成初始数据后在想象空间训练）",
+    "simulator_or_real_world": "CARLA v0.9.11"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "yes",
+    "driving_score": "未使用标准 driving score",
+    "route_completion": "82.13%（Table I）",
+    "collision_rate": "违规次数 0.70 次/km（Table I）",
+    "intervention_rate": "未提及",
+    "long_horizon_planning": "yes（通过世界模型 H 步未来预测实现长视野规划）"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end",
+    "input_representation": "前视 RGB 图像 + 历史帧序列",
+    "output_representation": "waypoints（局部坐标系下的横向位移序列）",
+    "action_space": "离散 waypoint（11 个 bin）",
+    "safety_mechanism": "none",
+    "interpretability": "intermediate representation（世界模型生成的未来观测帧可用于可解释性）",
+    "simulator_or_real_world": "CARLA v0.9.11",
+    "closed_loop_eval": "yes",
+    "driving_score": "未使用",
+    "route_completion": "82.13%（Table I）",
+    "collision_rate": "0.70 次/km（Table I）"
+  },
+  "world_model_specific": {
+    "model_type": "video prediction（基于 Stable Video Diffusion 的高保真视频预测）",
+    "generation_modality": "video（未来 RGB 帧序列）",
+    "conditioning": "action-conditioned（通过 Fourier 轨迹编码注入动作条件）",
+    "rollout_horizon": "H 帧未来预测（单次前向传播同时生成）",
+    "controllability": "trajectory（通过轨迹条件控制未来场景生成）",
+    "downstream_use": "RL training（在冻结世界模型想象空间中训练 DPA 策略）",
+    "fidelity_metrics": "FID 17.09 / FVD 130.39（Table III，远优于 DreamerV3 的 89.29/324.07）",
+    "architecture": "diffusion（基于 Stable Video Diffusion / Vista 模型微调，损失 = 扩散重建 + 动态增强 + 结构保持 + 奖励预测）",
+    "temporal_consistency": "yes（通过真实历史帧替换噪声帧 + 结构保持损失维护时空一致性）"
+  },
+  "il_method": {
+    "il_paradigm": "其他（非 IL 方法，纯 model-based RL）",
+    "expert_data_source": "none",
+    "distribution_shift_handling": "none（纯 RL）",
+    "policy_architecture": "diffusion（U-Net 架构 + DDIM 50 步去噪采样）",
+    "temporal_modeling": "history stacking（P=5 帧历史上下文通过 EfficientNet-B0 + Transformer 编码）"
+  },
+  "uncertain": [
+    "doi",
+    "rollout_horizon"
+  ],
+  "reward_type": "world-model-predicted",
+  "reward_granularity": "dense",
+  "reward_source": "hand-crafted",
+  "reward_aggregation": "weighted-sum",
+  "reward_space": "latent-space",
+  "reward_automation_level": "fully-manual",
+  "reward_robustness": "不适用",
+  "foundation_model_role": "none",
+  "foundation_model_used": "Stable Video Diffusion (世界模型骨干)",
+  "vlm_inference_mode": "none"
+}

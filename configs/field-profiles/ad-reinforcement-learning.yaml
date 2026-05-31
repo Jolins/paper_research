@@ -1,0 +1,82 @@
+# configs/field-profiles/ad-reinforcement-learning.yaml
+# 自动驾驶强化学习特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: RL 方法特化
+    fields:
+      - name: rl_paradigm
+        description: "RL 范式: online RL / offline RL / offline-to-online / model-based RL / inverse RL / safe RL"
+        required: true
+        detail_level: brief
+      - name: policy_type
+        description: "策略类型: behavior cloning / decision transformer / diffusion policy / actor-critic / PPO / SAC / CQL / IQL / 其他"
+        required: true
+        detail_level: moderate
+      - name: reward_design
+        description: "reward 设计方式: 手工设计 / learned reward / inverse RL / language-guided / multi-objective / 混合"
+        required: true
+        detail_level: detailed
+      - name: reward_components
+        description: reward 函数的具体组成部分（如安全性、效率、舒适性、规则遵守等）
+        required: false
+        detail_level: detailed
+      - name: reward_conflict_handling
+        description: 多目标 reward 冲突的处理方式（如加权、约束、Pareto、层次化等）
+        required: false
+        detail_level: detailed
+      - name: curriculum_design
+        description: 课程学习设计（如场景难度递进、任务分解、自适应等）
+        required: false
+        detail_level: detailed
+      - name: exploration_strategy
+        description: 探索策略设计
+        required: false
+        detail_level: moderate
+
+  - category: 驾驶特化
+    fields:
+      - name: action_space
+        description: "动作空间: 连续 / 离散 / waypoint / trajectory / 分层"
+        required: true
+        detail_level: moderate
+      - name: observation_space
+        description: "观测空间: raw sensor / BEV / occupancy / vectorized / latent"
+        required: true
+        detail_level: moderate
+      - name: expert_data_source
+        description: "专家数据来源: human driving / rule-based planner / privileged agent / none"
+        required: false
+        detail_level: moderate
+      - name: simulator_or_real_world
+        description: "训练/评测环境: CARLA / nuPlan / Waymax / MetaDrive / real-world / 混合"
+        required: true
+        detail_level: brief
+
+  - category: 驾驶评测指标
+    fields:
+      - name: closed_loop_eval
+        description: "是否有闭环评测: yes / no"
+        required: true
+        detail_level: brief
+      - name: driving_score
+        description: driving score 数值（如有）
+        required: false
+        detail_level: brief
+      - name: route_completion
+        description: route completion 数值（如有）
+        required: false
+        detail_level: brief
+      - name: collision_rate
+        description: collision rate 数值（如有）
+        required: false
+        detail_level: brief
+      - name: intervention_rate
+        description: intervention rate 数值（如有）
+        required: false
+        detail_level: brief
+      - name: long_horizon_planning
+        description: "是否涉及长视野规划: yes / no / 未提及"
+        required: false
+        detail_level: brief

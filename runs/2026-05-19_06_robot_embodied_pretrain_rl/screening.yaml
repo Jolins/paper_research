@@ -1,0 +1,501 @@
+meta:
+  run_id: 2026-05-19_06_robot_embodied_pretrain_rl
+  skill_version: paper-screen@v2.0
+  generated_at: '2026-05-19T22:59:10'
+  total_candidates_input: 24
+  total_candidates_after_merge: 24
+  total_accepted: 24
+  total_override: 0
+  total_tier_cut: 0
+  total_citation_cut: 0
+  tier_1_2_ratio: 1.0
+  tier_ratio_threshold: 0.8
+  tier_ratio_passed: true
+  constraint_violated_requires_user_confirmation: false
+accepted:
+- paper_id: openvla
+  title: 'OpenVLA: An Open-Source Vision-Language-Action Model'
+  venue: CoRL 2024
+  tier: tier_1
+  citation_count: 600
+  year: 2024
+  role: recent_sota
+  read_priority: P0
+  quality_score: 0.994
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.294
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=600 ≥ 50
+  version_family_id: '2406.09246'
+- paper_id: pi0
+  title: 'pi0: A Vision-Language-Action Flow Model for General Robot Control'
+  venue: RSS 2025
+  tier: tier_1
+  citation_count: 450
+  year: 2025
+  role: recent_sota
+  read_priority: P0
+  quality_score: 0.994
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.294
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=450 ≥ 10
+  version_family_id: '2410.24164'
+- paper_id: rt_2
+  title: 'RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control'
+  venue: CoRL 2023
+  tier: tier_1
+  citation_count: 1600
+  year: 2023
+  role: seminal
+  read_priority: P0
+  quality_score: 0.991
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.291
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - DeepMind
+  - Google Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=1600 ≥ 50
+  version_family_id: '2307.15818'
+- paper_id: open_x_embodiment
+  title: 'Open X-Embodiment: Robotic Learning Datasets and RT-X Models'
+  venue: ICRA 2024
+  tier: tier_1
+  citation_count: 900
+  year: 2024
+  role: benchmark
+  read_priority: P0
+  quality_score: 0.988
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.288
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - DeepMind
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  - MIT CSAIL
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=900 ≥ 50
+  version_family_id: '2310.08864'
+- paper_id: octo
+  title: 'Octo: An Open-Source Generalist Robot Policy'
+  venue: RSS 2024
+  tier: tier_1
+  citation_count: 350
+  year: 2024
+  role: benchmark
+  read_priority: P0
+  quality_score: 0.985
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.285
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Toyota Research Institute
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=350 ≥ 50
+  version_family_id: '2405.12213'
+- paper_id: eureka
+  title: 'Eureka: Human-Level Reward Design via Coding Large Language Models'
+  venue: ICLR 2024
+  tier: tier_1
+  citation_count: 1000
+  year: 2024
+  role: seminal
+  read_priority: P0
+  quality_score: 0.985
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.285
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - NVIDIA Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=1000 ≥ 50
+  version_family_id: '2310.12931'
+- paper_id: q_transformer
+  title: 'Q-Transformer: Scalable Offline Reinforcement Learning for Vision-Language
+    Robotic Manipulation'
+  venue: CoRL 2023
+  tier: tier_1
+  citation_count: 320
+  year: 2023
+  role: representative
+  read_priority: P0
+  quality_score: 0.976
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.276
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - DeepMind
+  - Google Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=320 ≥ 50
+  version_family_id: '2309.10150'
+- paper_id: language_to_rewards
+  title: Language to Rewards for Robotic Skill Synthesis
+  venue: CoRL 2023
+  tier: tier_1
+  citation_count: 250
+  year: 2023
+  role: representative
+  read_priority: P0
+  quality_score: 0.973
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.273
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - DeepMind
+  - Google Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=250 ≥ 50
+  version_family_id: '2306.08647'
+- paper_id: gr_1
+  title: 'GR-1: Unleashing Large-Scale Video Generative Pre-training for Visual Robot
+    Manipulation'
+  venue: ICLR 2024
+  tier: tier_1
+  citation_count: 220
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.97
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.27
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - 上海交通大学 ReThinklab / MVIG
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=220 ≥ 50
+  version_family_id: '2312.13139'
+- paper_id: palm_e
+  title: 'PaLM-E: An Embodied Multimodal Language Model'
+  venue: ICML 2023
+  tier: tier_1
+  citation_count: 2000
+  year: 2023
+  role: seminal
+  read_priority: P0
+  quality_score: 0.964
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.264
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Google Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=2000 ≥ 50
+  version_family_id: '2303.03378'
+- paper_id: any_point_trajectory_modeling
+  title: Any-Point Trajectory Modeling for Policy Learning
+  venue: RSS 2024
+  tier: tier_1
+  citation_count: 260
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.958
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.258
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=260 ≥ 50
+  version_family_id: '2401.00025'
+- paper_id: diffusion_policy
+  title: 'Diffusion Policy: Visuomotor Policy Learning via Action Diffusion'
+  venue: RSS 2023
+  tier: tier_1
+  citation_count: 1400
+  year: 2023
+  role: seminal
+  read_priority: P0
+  quality_score: 0.952
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.252
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Toyota Research Institute
+  - Stanford SAIL / IRIS
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=1400 ≥ 50
+  version_family_id: '2303.04137'
+- paper_id: llarp
+  title: 'LLaRP: Large Language Models as Generalizable Policies for Embodied Tasks'
+  venue: ICLR 2024
+  tier: tier_1
+  citation_count: 180
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.952
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.267
+    citation: 0.135
+    author_prior: 0.15
+  matched_teams:
+  - Meta FAIR
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=180 ≥ 50
+  version_family_id: '2310.03046'
+- paper_id: fast
+  title: 'FAST: Efficient Action Tokenization for Vision-Language-Action Models'
+  venue: RSS 2025
+  tier: tier_1
+  citation_count: 80
+  year: 2025
+  role: recent_sota
+  read_priority: P0
+  quality_score: 0.883
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.273
+    citation: 0.06
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=80 ≥ 10
+  version_family_id: '2501.09747'
+- paper_id: hpt
+  title: Scaling Proprioceptive-Visual Learning with Heterogeneous Pre-trained Transformers
+  venue: NeurIPS 2024
+  tier: tier_1
+  citation_count: 85
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.8778
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.264
+    citation: 0.0638
+    author_prior: 0.15
+  matched_teams:
+  - Google Research
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=85 ≥ 50
+  version_family_id: '2409.20537'
+- paper_id: lapa
+  title: Latent Action Pretraining from Videos
+  venue: ICLR 2025
+  tier: tier_1
+  citation_count: 65
+  year: 2025
+  role: representative
+  read_priority: P0
+  quality_score: 0.8778
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.279
+    citation: 0.0488
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=65 ≥ 50
+  version_family_id: '2410.11758'
+- paper_id: openvla_oft
+  title: 'Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success'
+  venue: RSS 2025
+  tier: tier_1
+  citation_count: 60
+  year: 2025
+  role: recent_sota
+  read_priority: P0
+  quality_score: 0.877
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.282
+    citation: 0.045
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=60 ≥ 10
+  version_family_id: '2502.19645'
+- paper_id: univla
+  title: 'UniVLA: Learning to Act Anywhere with Task-centric Latent Actions'
+  venue: RSS 2025
+  tier: tier_1
+  citation_count: 45
+  year: 2025
+  role: recent_sota
+  read_priority: P0
+  quality_score: 0.8598
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.276
+    citation: 0.0338
+    author_prior: 0.15
+  matched_teams:
+  - 清华 MARS Lab
+  - 北京大学
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=45 ≥ 10
+  version_family_id: '2505.06111'
+- paper_id: any2policy
+  title: 'Any2Policy: Learning Visuomotor Policies with Any-Modality Prompts'
+  venue: NeurIPS 2024
+  tier: tier_1
+  citation_count: 70
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.8575
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.255
+    citation: 0.0525
+    author_prior: 0.15
+  matched_teams:
+  - 清华 MARS Lab
+  - 上海交通大学 ReThinklab / MVIG
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=70 ≥ 50
+  version_family_id: '2408.12460'
+- paper_id: unified_world_model
+  title: 'Unified World Models: Coupling Video and Action Diffusion for Pretraining
+    on Large Robotic Datasets'
+  venue: RSS 2025
+  tier: tier_1
+  citation_count: 35
+  year: 2025
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.8462
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.27
+    citation: 0.0262
+    author_prior: 0.15
+  matched_teams:
+  - DeepMind
+  - University of Oxford
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=35 ≥ 10
+  version_family_id: '2505.02792'
+- paper_id: conrft
+  title: 'ConRFT: A Reinforced Fine-tuning Method for VLA Models via Consistency Policy'
+  venue: RSS 2025
+  tier: tier_1
+  citation_count: 20
+  year: 2025
+  role: frontier_watch
+  read_priority: P1
+  quality_score: 0.844
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.279
+    citation: 0.015
+    author_prior: 0.15
+  matched_teams:
+  - 北京大学
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=20 ≥ 10
+  version_family_id: '2502.05450'
+- paper_id: rldg
+  title: 'RLDG: Robotic Generalist Policy Distillation via Reinforcement Learning'
+  venue: RSS 2025
+  tier: tier_1
+  citation_count: 20
+  year: 2025
+  role: frontier_watch
+  read_priority: P1
+  quality_score: 0.838
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.273
+    citation: 0.015
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=20 ≥ 10
+  version_family_id: '2503.01878'
+- paper_id: hinflow
+  title: Translating Flow to Policy via Hindsight Online Imitation
+  venue: ICLR 2026
+  tier: tier_1
+  citation_count: 5
+  year: 2026
+  role: frontier_watch
+  read_priority: P1
+  quality_score: 0.8237
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.27
+    citation: 0.0037
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 < 6 个月 (116 天), 无 citation 阈值
+  version_family_id: hinflow
+- paper_id: defi
+  title: Disentangled Robot Learning via Separate Forward and Inverse Dynamics Pretraining
+  venue: ICLR 2026
+  tier: tier_1
+  citation_count: 5
+  year: 2026
+  role: frontier_watch
+  read_priority: P1
+  quality_score: 0.8177
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.264
+    citation: 0.0037
+    author_prior: 0.15
+  matched_teams:
+  - UC Berkeley BAIR
+  - CMU Robotics Institute
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 < 6 个月 (116 天), 无 citation 阈值
+  version_family_id: defi
+tier_cut: []
+citation_cut: []
+override: []
+user_overrides: []

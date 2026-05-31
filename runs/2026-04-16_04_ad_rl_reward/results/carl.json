@@ -1,0 +1,100 @@
+{
+  "title": "CaRL: Learning Scalable Planning Policies with Simple Rewards",
+  "authors": "Bernhard Jaeger, Daniel Dauner, Jens Beißwenger, Simon Gerstenecker, Kashyap Chitta, Andreas Geiger",
+  "year": 2025,
+  "venue": "CoRL 2025 (Conference on Robot Learning)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2504.17838",
+  "doi": "未找到",
+  "url": "https://arxiv.org/abs/2504.17838",
+  "code_repo": "https://github.com/autonomousvision/CaRL",
+  "project_page": "https://research.nvidia.com/labs/avg/publication/jaeger.dauner.etal.corl2025/",
+
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶规划 (urban driving planning)",
+  "key_contribution": "发现 PPO 在使用复杂多分量加权奖励时无法随 mini-batch 增大而扩展；提出基于单一路线完成率 (route completion) 的简洁奖励设计，辅以违规乘性惩罚和终止机制；在 CARLA 和 nuPlan 上将 PPO 扩展至 3-5 亿样本规模，达到学习方法的 SOTA。",
+  "research_question": "如何设计一种简洁的奖励函数，使 PPO 能够随 mini-batch 大小和样本量的增加而持续提升性能，从而实现可扩展的自动驾驶规划？",
+
+  "learning_paradigm": "RL",
+  "modality": "camera（BEV 语义分割）/ vectorized scene（nuPlan）",
+  "method_summary": "CaRL 提出一种基于路线完成率 (route completion) 的简洁奖励设计。核心奖励公式为 r_t = RC_t × ∏p_t - T，其中 RC_t 为当前步的路线完成增量，p_t∈[0,1] 为软惩罚因子（对超速、舒适性违规等进行乘性折减），T 为终止惩罚（碰撞或闯红灯时 T=1）。论文证明传统复杂加权奖励在 mini-batch 增大时 PPO 无法优化（从 34 DS 降至 2 DS），而简洁奖励反而随 mini-batch 增大而提升（从 21 DS 增至 38 DS）。通过分布式 DD-PPO 训练，CaRL 在 CARLA 上扩展至 3 亿样本、nuPlan 上扩展至 5 亿样本，使用 8×A100 GPU 约训练一周。",
+
+  "dataset": "CARLA longest6 v2 (36 条路线, 7 类场景); nuPlan Val14 (1118 个模拟)",
+  "metrics": "CARLA longest6 v2: Driving Score (DS) = 64±2, Route Completion (RC) = 82±1, 行人碰撞 0.01/km, 车辆碰撞 0.36/km, 推理延迟 8ms (Table 5); nuPlan Val14: NR-CLS = 91.3, NR-Collision = 97.4, NR-RC = 94.4, R-CLS = 90.6, R-Collision = 97.1, R-RC = 91.3, 推理延迟 14ms (Table 6); 扩展性: 10M/batch=1024 → 31±7 DS, 300M/batch=16384 → 64±2 DS (Table 4)",
+  "baselines": "CARLA: Roach (RL, 22±14 DS), Think2Drive (RL+世界模型, 7±1 DS), PlanT (IL, 62±2 DS), PDM-Lite (规则, 73 DS); nuPlan: PDM-Closed (规则, 92.8 NR-CLS), PLUTO (IL+规则), PlanTF (IL, 84.6 NR-CLS), Diffusion Planner (IL, 89.6 NR-CLS), Log Replay (人类)",
+
+  "code_available": "yes",
+  "limitations": "仅测试中速城市场景（最高 80 km/h），未涉及高速公路；仅训练 longest6 v2 的 7 种场景类型；舒适性指标需基于人类数据设定边界；存在高速公路出口遗漏和追尾碰撞失败模式；奖励不编码到达目标的速度偏好（不鼓励更快完成）；未验证 Sim2Real 迁移；奖励提供的局部引导比复杂奖励少",
+
+  "rl_paradigm": "online RL",
+  "policy_type": "PPO (Beta 分布输出)",
+  "reward_design": "手工设计 (简洁单一目标)",
+  "reward_components": "路线完成率 (route completion) 为唯一正向奖励；违规处理分两类：硬惩罚（碰撞/闯红灯 → 终止 episode 并扣除 T=1）和软惩罚（超速/舒适性违规 → 乘性折减因子 p_t∈[0,1]）；nuPlan 额外加入存活奖励 (survival bonus) 以激励路线完成后继续避免违规",
+  "reward_conflict_handling": "single（单一目标设计，无多目标冲突问题）：正向奖励仅有路线完成率一项，违规通过乘性折减和终止机制处理，避免了多分量加权求和的冲突",
+  "curriculum_design": "未提及显式课程学习；但通过扩大 mini-batch 和样本量实现隐式的性能提升",
+  "exploration_strategy": "PPO 默认的 on-policy 探索（Beta 分布参数化动作），未使用额外探索机制",
+
+  "action_space": "连续 (Beta 分布参数化: 输出 α, β 值控制连续动作)",
+  "observation_space": "CARLA: BEV 语义分割 + 车辆测量值 (速度、位置等)，使用 6 层 CNN + 2 层 MLP; nuPlan: vectorized scene (智能体、地图元素的向量化表示)",
+  "expert_data_source": "none（纯 RL 训练，不使用专家数据；但训练阶段使用 ground truth 感知输入即特权规划）",
+  "simulator_or_real_world": "CARLA 0.9.15 / nuPlan",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "CARLA longest6 v2: 64±2 DS (Table 5)",
+  "route_completion": "CARLA: 82±1 RC (Table 5); nuPlan NR-RC: 94.4, R-RC: 91.3 (Table 6)",
+  "collision_rate": "CARLA: 行人碰撞 0.01/km, 车辆碰撞 0.36/km (Table 5); nuPlan NR-Collision: 97.4 (无碰撞率), R-Collision: 97.1 (Table 6)",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "yes（CARLA longest6 v2 路线长度 1-2km，每条路线含 5-21 个场景）",
+
+  "planning_paradigm": "end-to-end (RL 直接从观测到动作)",
+  "input_representation": "CARLA: BEV 语义分割; nuPlan: vectorized scene",
+  "output_representation": "连续控制指令 (Beta 分布参数化)",
+  "safety_mechanism": "rule-based fallback（违规终止 episode + 乘性惩罚机制；但无显式安全护盾）",
+  "interpretability": "none（未提供注意力图或语言解释等可解释性机制）",
+
+  "reward_type": "rule-based",
+  "reward_granularity": "dense（每步计算路线完成增量）",
+  "reward_aggregation": "multiplicative（正向路线完成率 × 软惩罚因子乘积 - 终止惩罚）",
+  "reward_source": "hand-crafted",
+  "reward_space": "observation-space",
+  "reward_automation_level": "fully-manual",
+  "reward_robustness": "reward-hacking-mitigation（论文明确指出：奖励总量有限（仅 100% RC 可收集），全局最优与评测指标全局最优一致，从而降低 reward hacking 风险；简洁设计避免了复杂加权奖励的优化失败问题）",
+
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+
+  "il_paradigm": "不适用（纯 RL 方法）",
+  "expert_data_source_il": "不适用",
+  "distribution_shift_handling": "不适用（RL 无分布偏移问题）",
+  "policy_architecture": "CNN (6层卷积) + MLP (2层)，共 2M 参数；使用 LayerNorm + ReLU",
+  "temporal_modeling": "未提及显式时序建模",
+
+  "model_type": "不适用（非世界模型论文）",
+  "generation_modality": "不适用",
+  "conditioning": "不适用",
+  "rollout_horizon": "不适用",
+  "controllability": "不适用",
+  "downstream_use": "不适用",
+  "fidelity_metrics": "不适用",
+  "architecture": "不适用",
+  "temporal_consistency": "不适用",
+
+  "uncertain": ["doi"],
+  "_sources": [
+    "https://arxiv.org/abs/2504.17838",
+    "https://arxiv.org/html/2504.17838v1",
+    "https://github.com/autonomousvision/CaRL",
+    "https://research.nvidia.com/labs/avg/publication/jaeger.dauner.etal.corl2025/",
+    "https://proceedings.mlr.press/v305/jaeger25a.html"
+  ],
+  "_evidence": {
+    "driving_score": "Table 5 (CARLA longest6 v2): DS = 64±2",
+    "route_completion": "Table 5: RC = 82±1; Table 6 (nuPlan): NR-RC = 94.4, R-RC = 91.3",
+    "collision_rate": "Table 5: Ped 0.01/km, Veh 0.36/km; Table 6: NR-Col 97.4, R-Col 97.1",
+    "metrics": "Table 5 (CARLA) + Table 6 (nuPlan) + Table 4 (scaling)",
+    "reward_design": "Section 3 + Equation r_t = RC_t × ∏p_t - T",
+    "baselines": "Table 5 + Table 6",
+    "mini_batch_scaling": "Table 3: 复杂奖励 34→2 DS (退化), 简洁奖励 21→38 DS (提升)"
+  }
+}

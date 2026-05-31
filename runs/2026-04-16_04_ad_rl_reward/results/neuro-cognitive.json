@@ -1,0 +1,102 @@
+{
+  "title": "Neuro-Cognitive Reward Modeling for Human-Centered Autonomous Vehicle Control",
+  "authors": ["Zhuoli Zhuang", "Yu-Cheng Chang", "Yu-Kai Wang", "Thomas Do", "Chin-Teng Lin"],
+  "year": 2026,
+  "venue": "CVPR 2026（IEEE/CVF Conference on Computer Vision and Pattern Recognition，主会议）",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2603.25968",
+  "doi": "未公开",
+  "url": "https://arxiv.org/abs/2603.25968",
+  "code_repo": "未公开（项目主页标注 'Coming Soon'）",
+  "project_page": "https://alex95gogo.github.io/Cognitive-Reward/",
+
+  "problem_type": "方法论文",
+  "task": "自动驾驶碰撞避免（紧急制动 + 左转避让场景）",
+  "key_contribution": "提出基于 EEG 脑电信号的 reward 建模框架：收集 20 名被试在 VR 驾驶模拟器中的 EEG 数据，分析事件相关电位（ERP）响应，训练轻量 CNN 从语义分割图像预测 ERP 强度作为认知 reward 信号，融入 RL 训练循环。推理时无需 EEG 设备，实现了从神经认知信号到视觉模型的知识蒸馏。",
+  "research_question": "能否利用人类大脑的事件相关电位（ERP）作为自然的认知反馈信号来构建 reward model，从而替代传统 RLHF 中耗时的人工偏好排序？",
+
+  "learning_paradigm": "RL（结合 EEG 认知信号作为 reward）",
+  "modality": "camera（语义分割图像）+ EEG 脑电信号（训练阶段）",
+  "method_summary": "框架分为三个阶段：(1) 数据收集——20 名被试在 VR 驾驶模拟器中驾驶，同步记录 64 通道 EEG（1000Hz）、眼动追踪和驾驶行为，共收集 720,000 帧数据；(2) ERP 分析与认知预测器训练——分析 300-500ms 时间窗内的 ERP 响应，以 1.7μV 峰-峰值为阈值将试次分为高/低 ERP 两类，训练轻量 3 层 CNN 从语义分割图像序列预测 ERP 强度（5 折交叉验证准确率 82%，204 FPS）；(3) RL 训练——将认知预测器输出作为 reward 分量（β=-1 惩罚高认知负荷），结合碰撞惩罚、怠速惩罚和时间间距奖励训练策略网络（浅层 CNN + 自注意力 + 双 MLP 头，辅助 TTC 预测任务）。",
+
+  "dataset": "自建 VR 驾驶 EEG 数据集（20 名被试，720,000 帧，包含 RGB/深度/语义分割/EEG/眼动/驾驶行为多模态数据）；CARLA 仿真器用于 RL 训练和评估",
+  "metrics": "EEG 预测器：5 折交叉验证平均准确率 82%，204 FPS（Table 2）。驾驶性能（Table 3）：紧急制动场景——route completion 85±43%，driving score 79±31，infraction score 0.84±0.14；左转场景——route completion 67±8%，driving score 57±10，infraction score 0.77±0.05。所有指标均为最优（来源：论文 Table 3）。",
+  "baselines": "Vanilla RL（TD3）、Behavior Cloning（BC）、PHIL（优先经验回放 + 人类引导）、RLHF（Bradley-Terry 偏好学习，3 名标注者约 2000 对查询，约 10 小时标注）、TD3-lag（拉格朗日约束安全 RL）",
+
+  "code_available": "no（Coming Soon）",
+  "limitations": "样本量有限（初始招募 32 人，12 人因晕动症或注意力不足被排除，最终仅 20 人）；EEG 预测器具有场景特异性，尚未验证跨场景泛化能力；仅覆盖紧急制动和左转两个场景，场景多样性有限。",
+
+  "rl_paradigm": "online RL（off-policy，基于 TD3 架构）",
+  "policy_type": "actor-critic（浅层 CNN 编码器 + 自注意力层 + 双 MLP 头，辅助 TTC 预测）",
+  "reward_design": "hybrid（EEG 认知信号 learned reward + 手工设计环境 reward）",
+  "reward_components": "认知 reward r_cog（ERP 预测器输出，β=-1 惩罚）、碰撞惩罚 r_collide=-100、怠速惩罚 r_idle=-1（速度 <0.2m/s 时）、时间间距奖励 r_gap（鼓励保持安全跟车距离）",
+  "reward_conflict_handling": "weighted-sum（r_t = βr_cog + r_collide + ωr_idle + δr_gap），各分量通过固定权重系数线性组合",
+  "curriculum_design": "未提及显式课程学习设计",
+  "exploration_strategy": "TD3 标准探索（目标策略噪声 + 动作噪声）",
+
+  "action_space": "连续（纵向控制 a_t ∈ [-1,1]，-1 为最大制动，1 为全油门）",
+  "observation_space": "raw sensor（语义分割图像序列）：s_t = {I_{t-2}, I_{t-1}, I_t}，每帧 I ∈ R^{h×w×1}，前向摄像头 90° FOV，CARLA 语义分割输出",
+  "expert_data_source": "human driving（VR 驾驶模拟器中的人类驾驶 EEG 数据，用于训练认知预测器，非直接作为专家演示）",
+  "simulator_or_real_world": "CARLA（训练：Town07/Town01；测试：Town04/Town05）",
+  "closed_loop_eval": "yes",
+  "driving_score": "紧急制动场景 79±31；左转场景 57±10（来源：Table 3）",
+  "route_completion": "紧急制动场景 85±43%；左转场景 67±8%（来源：Table 3）",
+  "collision_rate": "通过 infraction score 衡量（越高越好）：紧急制动场景 0.84±0.14；左转场景 0.77±0.05（来源：Table 3）",
+  "intervention_rate": "不适用",
+  "long_horizon_planning": "未提及",
+
+  "planning_paradigm": "end-to-end（从语义分割图像直接到纵向控制指令）",
+  "input_representation": "raw sensor（语义分割图像序列，3 帧堆叠）",
+  "output_representation": "control commands（连续纵向控制 [-1,1]）+ TTC 辅助预测",
+  "safety_mechanism": "learned constraint（TTC 辅助预测头提供隐式安全约束，α=0.1 权重正则化）",
+  "interpretability": "attention map（自注意力机制可视化显示模型关注前方车辆区域，Figure 5）",
+
+  "reward_type": "hybrid（EEG-signal learned + hand-crafted environment reward）",
+  "reward_granularity": "dense（每步计算所有 reward 分量）",
+  "reward_aggregation": "weighted-sum（r_t = βr_cog + r_collide·1_{collide} + ωr_idle·1_{idle} + δr_gap）",
+  "reward_source": "EEG-signal（事件相关电位 ERP 作为认知反馈）+ hand-crafted（碰撞/怠速/时间间距）",
+  "reward_space": "pixel-space（认知 reward 基于语义分割图像预测）+ observation-space（环境 reward 基于状态）",
+  "reward_automation_level": "semi-auto（需要前期 EEG 数据采集和标注，但之后认知预测器可自动生成 reward 信号，无需在线人类参与）",
+  "reward_robustness": "认知预测器在 5 折交叉验证中表现稳定（准确率 77-86%），但场景泛化性尚未验证",
+
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+
+  "model_type": "不适用（非世界模型论文）",
+  "generation_modality": "不适用",
+  "conditioning": "不适用",
+  "downstream_use": "不适用",
+  "architecture": "不适用",
+
+  "il_paradigm": "不适用（非 IL 方法；BC 仅作为 baseline 对比）",
+  "expert_data_source_il": "不适用",
+  "distribution_shift_handling": "不适用",
+  "policy_architecture": "CNN + self-attention + MLP（浅层 3 层 CNN 编码器 → 自注意力层 → 双 MLP 头：动作预测 + TTC 预测）",
+  "temporal_modeling": "history stacking（连续 3 帧语义分割图像堆叠作为输入）",
+
+  "uncertain": [
+    "doi（论文尚未正式出版，DOI 未公开）",
+    "reward 函数中 ω 和 δ 的具体数值（论文中可能在附录给出但未在可获取内容中明确）",
+    "策略网络 CNN 编码器的具体通道数和卷积核配置",
+    "自注意力层的维度 d 具体数值",
+    "TD3 训练超参数（学习率、batch size 等具体值）"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2603.25968",
+    "https://arxiv.org/html/2603.25968v2",
+    "https://alex95gogo.github.io/Cognitive-Reward/"
+  ],
+  "_evidence": {
+    "venue": "项目主页明确标注 'Accepted to IEEE/CVF CVPR 2026 Main Track'；arXiv 分类为 cs.CV",
+    "eeg_collection": "论文方法章节：64 通道 Ag/AgCl 电极（10-20 系统），Synamps2 系统，1000Hz 采样率，HTC Vive Pro Eye VR",
+    "erp_analysis": "论文结果章节：ERP 峰值潜伏期与反应时间正相关（p=0.0438），300-500ms 时间窗内显著差异（10,000 次排列检验）",
+    "predictor_performance": "论文 Table 2：轻量 CNN 平均准确率 82%（5 折：80/85/77/86/81），204 FPS；对比 ResNet-18 (81%, 73fps), Swin-ViT (79%, 62fps), ConvNeXt (80%, 74fps)",
+    "driving_performance": "论文 Table 3：紧急制动——RC 85±43, DS 79±31, Inf 0.84±0.14；左转——RC 67±8, DS 57±10, Inf 0.77±0.05",
+    "baselines_detail": "论文实验章节：RLHF baseline 使用 Bradley-Terry 损失，3 名参与者约 2000 对查询，约 10 小时人工标注",
+    "reward_formula": "论文方法章节：r_t = βr_cog(s_t) + r_collide·1(C_collide) + ωr_idle·1(C_idle) + δr_gap(s_t)，β=-1, r_collide=-100, r_idle=-1",
+    "ttc_task": "论文方法章节：TTC = clip(Dis/(V_ego - V_front), 0, 5)，MSE 损失权重 α=0.1",
+    "dataset_stats": "论文 Table 1 比较：720,000 帧，20 名被试，首个同时包含 EEG+眼动+主动控制的驾驶数据集",
+    "carla_config": "紧急制动：Town07 训练 → Town04 测试；左转：Town01 训练 → Town05 测试"
+  }
+}

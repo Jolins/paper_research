@@ -1,0 +1,119 @@
+{
+  "title": "VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks",
+  "authors": [
+    "Yu Yue",
+    "Yufeng Yuan",
+    "Qiying Yu",
+    "Xiaochen Zuo",
+    "Ruofei Zhu",
+    "Wenyuan Xu",
+    "Jiaze Chen",
+    "Chengyi Wang",
+    "TianTian Fan",
+    "Zhengyin Du",
+    "Xiangpeng Wei",
+    "Xiangyu Yu"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2504.05118",
+  "url": "https://arxiv.org/abs/2504.05118",
+  "code_repo": "https://github.com/verl-project/verl",
+  "author_lab": "ByteDance Seed（Qiying Yu 兼 SIA-Lab of Tsinghua AIR & ByteDance Seed）",
+
+  "problem_type": "PPO 变体",
+  "key_contribution": "ByteDance Seed 提出 Value-based Augmented PPO (VAPO)，正面回应 critic-free 路线（DAPO/GRPO）并论证 value network 对长链式推理 (long CoT) 仍然有效。在 Qwen2.5-32B 上通过 7 项系统性改进（Value-Pretraining、Decoupled-GAE、Length-adaptive GAE、Clip-Higher、Token-level Policy Gradient Loss、Positive Example LM Loss、Group-Sampling），AIME24 达到 60.4 pass@32，超 DeepSeek-R1-Zero-Qwen-32B (47) 和 DAPO (50) 均 >10 点；5000 步内达到 SOTA，三次重复实验零崩溃。",
+  "research_question": "在 long-CoT 数学推理场景下，value network 真的像 critic-free 派系宣称的那样学不动吗？若能针对 value bias、异构序列长度、奖励稀疏这三大痛点对症下药，基于 value 的 PPO 能否反超无 critic 的 GRPO/DAPO？",
+  "improvement_axis": [
+    "critic",
+    "clipping",
+    "loss_aggregation",
+    "advantage_normalization",
+    "sampling",
+    "reward_design"
+  ],
+
+  "learning_paradigm": "RLVR",
+  "method_summary": "VAPO 以 PPO 为基座，针对长 CoT 场景的三大挑战（value model bias、sequence 长度异构、奖励稀疏）引入 7 项修改。(1) Value-Pretraining：用固定策略采样，以 Monte-Carlo return 预训练 critic 直到 value loss 与 explained variance 充分低，解决 value collapse；(2) Decoupled-GAE：critic 用 λ=1.0（无偏），policy 用 λ=0.95（收敛更快）分别优化；(3) Length-adaptive GAE：policy 侧的 λ 按序列长度自适应，λ=1-1/(α·l), α=0.05，短/长序列均衡；(4) Clip-Higher：不对称 clipping ε_low=0.2、ε_high=0.28；(5) Token-level Policy Gradient Loss：对所有 token 均匀加权，长序列 token 不被稀释；(6) Positive Example LM Loss：对正确 rollout 额外加 NLL 项，μ=0.1 权重补偿奖励稀疏；(7) Group-Sampling：512 prompt × 16 samples/prompt 提供丰富对比信号。base model Qwen2.5-32B（无 SFT 数据）。",
+  "base_algorithm": "PPO",
+
+  "advantage_computation": "GAE with value——使用 value network 做 GAE，critic 与 policy 解耦（Decoupled-GAE，λ_critic=1.0, λ_policy=0.95），policy 侧进一步做长度自适应 λ_policy = 1 - 1/(α·l), α=0.05",
+  "importance_ratio_level": "token-level",
+  "clip_strategy": "asymmetric (clip-higher)——ε_low=0.2, ε_high=0.28，放宽上界以鼓励低概率 token 探索",
+  "loss_aggregation": "per-token mean——Token-level Policy Gradient Loss，在整个 batch 上对所有 token 均匀加权（L = -1/Σ|o_i| · ΣΣ min(ratio·Â, clip(...)) ），长序列不被 sample-level 平均稀释",
+  "kl_handling": "no KL（沿用 DAPO 路线，显式 KL 正则化被移除） [uncertain]",
+  "sampling_strategy": "Group-Sampling——512 prompt 每个采样 16 次（非高 prompt 多样性路线），提供更丰富的组内对比信号",
+  "critic_used": "yes——价值网络为核心组件，经 Value-Pretraining 后用 Decoupled-GAE + Length-adaptive GAE 进行优势估计；actor lr 1e-6，critic lr 2e-6，value warmup 50 步",
+  "reward_source": "rule-based verifiable（数学题答案正确性的 0/1 可验证奖励） + 对正确轨迹的 NLL LM loss（Positive Example LM Loss，μ=0.1）作为辅助监督",
+  "entropy_regularization": "clip-higher induced——通过 ε_high=0.28 的非对称上界维持熵，无显式 entropy term",
+
+  "base_model": "Qwen2.5-32B (pre-trained, 无 SFT 数据)",
+  "benchmark_suite": [
+    "AIME 2024 (pass@32, temperature=1.0, top_p=0.7)"
+  ],
+  "headline_metric": "AIME24 60.4 (pass@32)；三次重复实验稳定在 60-61，零训练崩溃；5000 步达 SOTA",
+  "vs_grpo_delta": "AIME24：VAPO 60.4 vs DeepSeek-R1-Zero-Qwen-32B 47，+13 点；vs DAPO 50，+10 点；vs vanilla PPO 5，+55 点。训练效率：60% 的步数达到 DAPO 水平（50 分），5000 步达到 60 分（DAPO 需 10000+ 步）。",
+  "baselines": [
+    "Vanilla PPO",
+    "DeepSeek-R1-Zero-Qwen-32B",
+    "DAPO"
+  ],
+  "training_steps": "5000 训练步达到 SOTA；batch size 8192 prompt，mini-batch 512；value warmup 50 步",
+  "compute_cost": "[uncertain]",
+
+  "stability_issue_addressed": "value network 学不动长 CoT 信用分配 + 训练崩溃——同时缓解 value model bias (Value-Pretraining)、异构序列长度下的优势估计偏差 (Length-adaptive GAE + Decoupled-GAE)、奖励稀疏 (Positive Example LM Loss)，结果是三次重复实验零崩溃且稳定达到 60-61",
+  "effective_tricks": [
+    "Value-Pretraining：无此 trick VAPO 仅得 11 (-49 点)，对避免 value collapse 至关重要",
+    "Decoupled-GAE (λ_critic=1.0, λ_policy=0.95)：无此 trick 降至 33 (-27 点)",
+    "Length-adaptive GAE (λ=1-1/(α·l), α=0.05)：无此 trick 降至 45 (-15 点)",
+    "Clip-Higher (ε_low=0.2, ε_high=0.28)：无此 trick 降至 46 (-14 点)",
+    "Token-level Policy Gradient Loss：无此 trick 降至 53 (-7 点)",
+    "Positive Example LM Loss (μ=0.1)：无此 trick 降至 54 (-6 点)",
+    "Group-Sampling (512 prompt × 16 samples)：无此 trick 降至 55 (-5 点)"
+  ],
+  "ineffective_tricks": "[uncertain]",
+  "ablation_dimensions": [
+    "critic (Value-Pretraining)",
+    "advantage estimation (Decoupled-GAE, Length-adaptive GAE)",
+    "clipping (Clip-Higher)",
+    "loss aggregation (Token-level loss)",
+    "reward/LM auxiliary (Positive Example LM Loss)",
+    "sampling (Group-Sampling)"
+  ],
+  "reproducibility": "partial",
+  "follow_up_citation_count": "[uncertain]",
+
+  "_sources": [
+    "https://arxiv.org/abs/2504.05118",
+    "https://arxiv.org/html/2504.05118v2",
+    "https://arxiv.org/pdf/2504.05118",
+    "https://www.alphaxiv.org/overview/2504.05118v3",
+    "https://www.marktechpost.com/2025/04/10/bytedance-introduces-vapo-a-novel-reinforcement-learning-framework-for-advanced-reasoning-tasks/",
+    "https://github.com/verl-project/verl"
+  ],
+  "_evidence": {
+    "title": "arXiv 2504.05118 abstract page",
+    "authors": "arXiv 2504.05118 author list (Core Algorithm Team: Yu Yue et al.)",
+    "author_lab": "arXiv 2504.05118 affiliation footer: ByteDance Seed; Qiying Yu also SIA-Lab of Tsinghua AIR",
+    "headline_metric": "arXiv 2504.05118 Table 1 & Abstract: AIME24 60.4, 5000 steps, 三次重复 60-61",
+    "vs_grpo_delta": "arXiv 2504.05118 Table 1: Vanilla PPO 5, DeepSeek-R1-Zero-Qwen-32B 47, DAPO 50, VAPO 60",
+    "effective_tricks": "arXiv 2504.05118 Table 1 ablation: w/o Value-Pretraining 11, w/o Decoupled-GAE 33, w/o Length-adaptive GAE 45, w/o Clip-Higher 46, w/o Token-level Loss 53, w/o Positive Example LM Loss 54, w/o Group-Sampling 55, full VAPO 60",
+    "clip_strategy": "arXiv 2504.05118: Clip-Higher ε_low=0.2, ε_high=0.28",
+    "advantage_computation": "arXiv 2504.05118: Decoupled-GAE λ_critic=1.0 λ_policy=0.95；Length-adaptive GAE λ_policy=1-1/(α·l), α=0.05",
+    "critic_used": "arXiv 2504.05118: Value-Pretraining (MC return pretrain critic), actor lr 1e-6 critic lr 2e-6, value warmup 50 step",
+    "loss_aggregation": "arXiv 2504.05118: Token-level Policy Gradient Loss formula L=-1/Σ|o_i|·ΣΣmin(r·Â, clip(·))",
+    "reward_source": "arXiv 2504.05118: rule-based verifiable reward + Positive Example LM Loss (NLL on correct trajectories) with μ=0.1",
+    "sampling_strategy": "arXiv 2504.05118: Group-Sampling 512 prompts × 16 samples each",
+    "base_model": "arXiv 2504.05118: Qwen2.5-32B pre-trained, 无 SFT 数据",
+    "training_steps": "arXiv 2504.05118: 5000 steps, batch 8192 prompts, mini-batch 512, value warmup 50",
+    "stability_issue_addressed": "arXiv 2504.05118 摘要: 'reaches SOTA in 5000 steps with no training crashes', three repeated runs 60-61"
+  },
+
+  "uncertain": [
+    "kl_handling",
+    "compute_cost",
+    "ineffective_tricks",
+    "follow_up_citation_count"
+  ]
+}

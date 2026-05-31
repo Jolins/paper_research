@@ -1,0 +1,513 @@
+topic: 自动驾驶强化学习 reward 相关研究综述
+topic_ids:
+- ad-reinforcement-learning
+- planning-e2e
+- world-model
+- ad-imitation-learning
+research_mode: survey
+research_question: 近两年(2024.06-2026.04)自动驾驶强化学习reward相关研究，不限于规则和模型
+run_id: 2026-04-16_04_ad_rl_reward
+run_num: 4
+time_range: 2024-06 to 2026-04
+venue_priority:
+- NeurIPS
+- ICML
+- ICLR
+- CoRL
+- RSS
+- ICRA
+- CVPR
+- ICCV
+- ECCV
+- RA-L
+- T-RO
+- T-IV
+items:
+- name: 'CaRL: Learning Scalable Planning Policies with Simple Rewards'
+  type: paper
+  category: A. 规则奖励工程
+  venue: CoRL 2025
+  arxiv_id: '2504.17838'
+  authors: Bernhard Jaeger, Daniel Dauner, Jens Beisswenger, Simon Gerstenecker, Kashyap
+    Chitta, Andreas Geiger
+  affiliations: University of Tubingen / NVIDIA
+  description: 提出基于单一奖励项（路线完成率）的简洁奖励设计，证明复杂多分量加权奖励在大 mini-batch 下 PPO 无法优化，简单奖励反而可扩展。nuPlan
+    Val14 上达到 91 CLS。
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P1
+  _quality_score: 0.8372
+- name: 'V-Max: A Reinforcement Learning Framework for Autonomous Driving'
+  type: paper
+  category: A. 规则奖励工程
+  venue: RLC 2025
+  arxiv_id: '2503.08388'
+  authors: Jens Beisswenger, Bernhard Jaeger, Kashyap Chitta, Andreas Geiger
+  affiliations: University of Tubingen
+  description: 首个基于 Waymax 的开放 RL 研究框架，集成 observation/reward 函数、transformer 编码器、对抗评估。WOMD
+    上完成 97.4% 场景。
+  _screening_status: user_override
+  _tier: unknown
+  _role: representative
+  _read_priority: P1
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'unknown venue: ''RLC 2025'' 无法匹配任何 tier'
+- name: 'ROAD: Responsibility-Oriented Reward Design for RL in Autonomous Driving'
+  type: paper
+  category: A. 规则奖励工程
+  venue: arXiv 2025
+  arxiv_id: '2505.24317'
+  authors: Yongming Chen et al.
+  description: 将交通法规知识图谱 + VLM + RAG 集成到 reward 设计中，实现面向责任归属的自动化奖励分配。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'Driving Beyond Privilege: Distilling Dense-Reward Knowledge into Sparse-Reward
+    Policies'
+  type: paper
+  category: A. 规则奖励工程
+  venue: arXiv 2025
+  arxiv_id: '2512.04279'
+  description: 提出 reward-privileged world model distillation 两阶段框架，教师用稠密特权奖励训练 DreamerV3，学生仅用稀疏任务奖励。CARLA
+    上 sparse 学生比 dense 教师 success rate 提升 23-40%。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'Balancing Progress and Safety: A Novel Risk-Aware Objective for RL in Autonomous
+    Driving'
+  type: paper
+  category: A. 规则奖励工程
+  venue: arXiv 2025
+  arxiv_id: '2505.06737'
+  description: 提出风险感知目标函数，将碰撞前的风险行为也纳入 reward 信号，改进传统 safety 仅作碰撞惩罚的不足。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: A Review of Reward Functions for Reinforcement Learning in the context of
+    Autonomous Driving
+  type: paper
+  category: A. 规则奖励工程
+  venue: arXiv 2024 (updated 2026.03)
+  arxiv_id: '2405.01440'
+  authors: Ahmed Abouelazm, Jonas Michel, J. Marius Zollner
+  affiliations: FZI / KIT
+  description: 系统综述 AD RL 奖励函数文献，将目标分为 Safety/Comfort/Progress/Traffic Rules 四类，指出现有
+    reward 缺乏标准化。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: survey
+  _read_priority: P0
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 发表 > 1 年 (714 天), citation=40 < 50
+- name: 'PE-RLHF: Trustworthy Human-AI Collaboration: RL with Human Feedback and Physics
+    Knowledge for Safe AD'
+  type: paper
+  category: B. 学习型奖励模型
+  venue: Transportation Research Part C 2025
+  arxiv_id: '2409.00858'
+  authors: Zilin Huang et al.
+  affiliations: University of Wisconsin-Madison
+  description: 将物理模型（交通流）与人类反馈协同融入 RL 训练循环，采用 reward-free 方式通过代理价值函数捕获人类偏好。
+  _screening_status: user_override
+  _tier: unknown
+  _role: representative
+  _read_priority: P1
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'unknown venue: ''Transportation Research Part C 2025'' 无法匹配任何 tier'
+- name: RLHF for Lane Changing of Autonomous Vehicles in Mixed Traffic
+  type: paper
+  category: B. 学习型奖励模型
+  venue: arXiv 2024
+  arxiv_id: '2408.04447'
+  description: 将 RLHF 范式应用于换道场景，通过人类标注训练 reward model 区分保守/激进换道偏好。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: Neuro-Cognitive Reward Modeling for Human-Centered Autonomous Vehicle Control
+  type: paper
+  category: B. 学习型奖励模型
+  venue: arXiv 2026
+  arxiv_id: '2603.25968'
+  description: 利用 EEG 脑电信号的事件相关电位 (ERP) 构建 reward model，训练 NN 从视觉场景预测 ERP 强度作为 reward
+    信号。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'Reward Models in Deep Reinforcement Learning: A Survey'
+  type: paper
+  category: B. 学习型奖励模型
+  venue: IJCAI 2025 Survey Track
+  arxiv_id: '2506.15421'
+  description: 系统综述 RL 中的 reward modeling 技术，按来源、机制、学习范式分类，覆盖评估方法。
+  _screening_status: user_override
+  _tier: tier_3
+  _role: survey
+  _read_priority: P1
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: tier_3 无 override 理由 (citation=15, 非 benchmark/seminal)
+- name: 'IRL-DAL: Safe and Adaptive Trajectory Planning via Energy-Guided Diffusion
+    Models'
+  type: paper
+  category: C. 逆强化学习
+  venue: arXiv 2026
+  arxiv_id: '2601.23266'
+  description: 统一 IRL + Diffusion + on-policy RL 框架，BC 初始化后以混合奖励（环境反馈 + IRL 奖励）进行
+    PPO 微调。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'IRL-VLA: Training a Vision-Language-Action Policy via Reward World Model
+    for E2E AD'
+  type: paper
+  category: C. 逆强化学习
+  venue: arXiv 2025
+  arxiv_id: '2508.06571'
+  authors: Jiang Anqing et al.
+  description: 三阶段范式：VLA IL 预训练 -> IRL 构建轻量级 reward world model -> PPO RL 微调。NAVSIM
+    v2 SOTA，CVPR2025 Grand Challenge 亚军。
+  _screening_status: override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _quality_score: 0.5175
+  _override_reason: tier_4 放行：已被 tier_1/2 论文引用
+- name: 'Rethinking Adversarial Inverse Reinforcement Learning: Policy Imitation and
+    Transferable Reward Recovery'
+  type: paper
+  category: C. 逆强化学习
+  venue: arXiv 2024
+  arxiv_id: '2403.14593'
+  description: 深入分析 SAC-AIRL vs PPO-AIRL 的差异，发现 SAC-AIRL 擅长策略模仿但难以恢复可迁移奖励。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'C-MORL: Multi-Objective RL through Efficient Discovery of Pareto Front'
+  type: paper
+  category: D. 多目标/奖励冲突
+  venue: ICLR 2025
+  arxiv_id: '2410.02236'
+  authors: Ruoh Liu et al.
+  description: 提出两阶段 Pareto 前沿发现算法，初始化并行策略后通过约束优化步扩展 Pareto 前沿。支持最多 9 个目标。
+  _screening_status: user_override
+  _tier: tier_1
+  _role: representative
+  _read_priority: P1
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 发表 > 1 年 (560 天), citation=30 < 50
+- name: Game-Theoretic Risk-Shaped Reinforcement Learning for Safe Autonomous Driving
+  type: paper
+  category: D. 多目标/奖励冲突
+  venue: arXiv 2025
+  arxiv_id: '2510.10960'
+  description: 多层博弈论世界模型联合预测周围车辆交互行为及风险，自适应 rollout horizon 动态调整。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'SafeDreamer: Safe Reinforcement Learning with World Models'
+  type: paper
+  category: D. 多目标/奖励冲突
+  venue: ICLR 2024
+  arxiv_id: '2307.07176'
+  affiliations: PKU Alignment Team
+  description: 将 Lagrangian 方法融入 Dreamer 框架，将 cost 作为安全指标与 reward 分离。首个在 Safety-Gymnasium
+    视觉任务上达到近零 cost 的算法。
+  _screening_status: accepted
+  _tier: tier_1
+  _role: seminal
+  _read_priority: P0
+  _quality_score: 0.919
+- name: 'CIMRL: Combining IMitation and Reinforcement Learning for Safe Autonomous
+    Driving'
+  type: paper
+  category: D. 多目标/奖励冲突
+  venue: CVPR 2024 Workshop
+  arxiv_id: '2406.08878'
+  affiliations: Nuro
+  description: 基于 Recovery-RL 的约束安全 RL 框架，同时训练安全策略 + 任务策略，多轨迹提案闭环评估后选择安全最优。
+  _screening_status: user_override
+  _tier: tier_1
+  _role: representative
+  _read_priority: P1
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 发表 > 1 年 (672 天), citation=15 < 50
+- name: 'Think2Drive: Efficient RL by Thinking in Latent World Model for AD'
+  type: paper
+  category: E. 世界模型辅助奖励
+  venue: ECCV 2024
+  arxiv_id: '2402.16720'
+  affiliations: ThinkLab-SJTU
+  description: 首个用于 AD 的 model-based RL 方法，基于 DreamerV3 在潜空间思考，使用 symlog loss 训练 reward
+    predictor。3 天单卡 A6000 达到 CARLA v2 专家水平。
+  _screening_status: accepted
+  _tier: tier_1
+  _role: seminal
+  _read_priority: P0
+  _quality_score: 0.886
+- name: 'InDRiVE: Reward-Free World-Model Pretraining for AD via Latent Disagreement'
+  type: paper
+  category: E. 世界模型辅助奖励
+  venue: arXiv 2025
+  arxiv_id: '2512.18850'
+  authors: Feeza Khan Khanzada, Jaerock Kwon
+  description: DreamerV3 风格的 MBRL agent，利用 latent ensemble disagreement 作为内在动机进行 reward-free
+    预训练，零样本迁移至未见城镇。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'Imagine-2-Drive: Leveraging High-Fidelity World Models via Multi-Modal Diffusion
+    Policies'
+  type: paper
+  category: E. 世界模型辅助奖励
+  venue: arXiv 2024
+  arxiv_id: '2411.10171'
+  description: 基于 Stable Video Diffusion 的高保真世界模型 DiffDreamer + 多模态 Diffusion Policy
+    Actor，在图像状态空间做未来预测含 reward 预测。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'DreamerAD: Efficient RL via Latent World Model for AD'
+  type: paper
+  category: E. 世界模型辅助奖励
+  venue: arXiv 2026
+  arxiv_id: '2603.24587'
+  description: 首个压缩 diffusion 采样从 100 步到 1 步（80 倍加速）的潜空间世界模型框架，含自回归稠密 reward 模型实现细粒度
+    credit assignment。NAVSIM v2 上 87.7 EPDMS SOTA。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'VL-SAFE: Vision-Language Model-Guided Safety-Aware RL with World Models for
+    AD'
+  type: paper
+  category: E. 世界模型辅助奖励
+  venue: arXiv 2025
+  arxiv_id: '2505.16377'
+  authors: Yansong Qu, Zilin Huang et al.
+  description: 首个将 VLM 引导的安全信号与世界模型结合的 safe RL 框架，observe-imagine-evaluate-act 认知循环。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'LORD: Large Models based Opposite Reward Design for Autonomous Driving'
+  type: paper
+  category: F. 大模型驱动奖励
+  venue: WACV 2025
+  arxiv_id: '2403.18965'
+  authors: Ye et al.
+  description: 利用大模型通过不期望目标的语言描述做零样本奖励建模，因负面目标比正面目标更具体可操作。
+  _screening_status: user_override
+  _tier: unknown
+  _role: representative
+  _read_priority: P1
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'unknown venue: ''WACV 2025'' 无法匹配任何 tier'
+- name: Generating and Evolving Reward Functions for Highway Driving with Large Language
+    Models
+  type: paper
+  category: F. 大模型驱动奖励
+  venue: IEEE IV 2025
+  arxiv_id: '2406.10540'
+  description: LLM 编码生成初始 reward 函数代码，通过 RL 训练 + LLM 反思迭代进化。平均成功率比专家手工 reward 高 22%。
+  _screening_status: user_override
+  _tier: unknown
+  _role: representative
+  _read_priority: P1
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'unknown venue: ''IEEE IV 2025'' 无法匹配任何 tier'
+- name: 'LearningFlow: Automated Policy Learning Workflow for Urban Driving with LLMs'
+  type: paper
+  category: F. 大模型驱动奖励
+  venue: arXiv 2025
+  arxiv_id: '2501.05057'
+  authors: Zengqi Peng et al.
+  description: 多 LLM agent 协作，自动生成 curriculum + reward 函数。分析 agent 评估训练进度并提供反馈给生成
+    agent。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'VLM-RL: A Unified Vision Language Models and RL Framework for Safe AD'
+  type: paper
+  category: F. 大模型驱动奖励
+  venue: Transportation Research Part C 2025
+  arxiv_id: '2412.15544'
+  authors: Zilin Huang et al.
+  description: 系统化 VLM-as-Reward 范式，VLM 评估 agent 状态提供即时反馈。CARLA 上碰撞率降低 10.5%，路线完成率提升
+    104.6%。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'DriveVLM-RL: Neuroscience-Inspired RL with VLM for Safe and Deployable AD'
+  type: paper
+  category: F. 大模型驱动奖励
+  venue: arXiv 2026
+  arxiv_id: '2603.18315'
+  description: 双通路架构分解语义 reward 学习：Static Pathway (CLIP 安全评估) + Dynamic Pathway (注意力门控多帧语义风险推理)。VLM
+    仅训练阶段使用。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'LA-RL: Language Action-guided RL with Safety Guarantees for Autonomous Highway
+    Driving'
+  type: paper
+  category: F. 大模型驱动奖励
+  venue: arXiv 2025
+  arxiv_id: '2512.05686'
+  description: LLM 语义推理融入 actor-critic 架构 + MPC/DCBF 安全层，任务特定 reward shaping 协调效率和安全。成功率比
+    KG 基线高 20%。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based RL'
+  type: paper
+  category: G. 端到端 RL 奖励
+  venue: NeurIPS 2025
+  arxiv_id: '2502.13144'
+  authors: Hao Gao et al.
+  affiliations: HUST
+  description: 基于 3D Gaussian Splatting 构建真实世界数字孪生，专门设计的安全 reward 指导策略学习因果碰撞避免。碰撞率比
+    IL 方法低 3 倍。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'READ: End-to-End AD Made Safer with Efficient Reinforcement Learning'
+  type: paper
+  category: G. 端到端 RL 奖励
+  venue: OpenReview 2025
+  description: RL 微调预训练 E2E 驾驶模型的框架，核心为 reward decomposition 策略解决复合 reward 训练低效。DiffusionDrive
+    基线 PDMScore 87.7->88.8，碰撞率降低 60%。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: recent_sota
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'AutoVLA: A Vision-Language-Action Model for E2E AD with Adaptive Reasoning
+    and RL Fine-Tuning'
+  type: paper
+  category: G. 端到端 RL 奖励
+  venue: NeurIPS 2025
+  arxiv_id: '2506.13757'
+  affiliations: UCLA Mobility
+  description: VLA 模型统一推理和动作生成，GRPO 强化微调提升规划性能并减少不必要推理。多基准验证。
+  _screening_status: accepted
+  _tier: tier_1
+  _role: recent_sota
+  _read_priority: P2
+  _quality_score: 0.64
+- name: Offline Reinforcement Learning for End-to-End Autonomous Driving
+  type: paper
+  category: G. 端到端 RL 奖励
+  venue: arXiv 2025
+  arxiv_id: '2512.18662'
+  description: 纯相机端到端 offline RL 框架，仅在固定模拟器数据集上训练无需额外探索。讨论 offline RL 中 reward 设计与过估计问题。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'Latent-WAM: Latent World Action Modeling for End-to-End Autonomous Driving'
+  type: paper
+  category: G. 端到端 RL 奖励
+  venue: arXiv 2026
+  arxiv_id: '2603.24581'
+  description: Spatial-Aware 压缩世界编码器 + 动态潜世界模型，104M 参数在 NAVSIM v2 达 89.3 EPDMS SOTA。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: 'GPUDrive: Data-driven, Multi-agent Driving Simulation at 1 Million FPS'
+  type: paper
+  category: H. 奖励评测与基准
+  venue: ICLR 2025
+  arxiv_id: '2408.01584'
+  affiliations: NYU / Stanford
+  description: GPU 加速多 agent 模拟器，支持自定义 observation/reward/dynamics 函数，Waymo 数据集上分钟级训练。
+  _screening_status: accepted
+  _tier: tier_1
+  _role: benchmark
+  _read_priority: P1
+  _quality_score: 0.7825
+- name: 'NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking'
+  type: paper
+  category: H. 奖励评测与基准
+  venue: NeurIPS 2024 + CoRL 2025
+  affiliations: autonomousvision / NVIDIA
+  description: 结合开环效率和闭环鲁棒性的伪模拟方法论，PDMScore 等指标整合 progress/safety/comfort。
+  _screening_status: accepted
+  _tier: tier_1
+  _role: benchmark
+  _read_priority: P1
+  _quality_score: 0.811
+- name: 'nuPlan-R: A Closed-Loop Planning Benchmark via Reactive Multi-Agent Simulation'
+  type: paper
+  category: H. 奖励评测与基准
+  venue: arXiv 2025
+  arxiv_id: '2511.10403'
+  description: 在 nuPlan 框架中引入学习型反应式 agent 实现更公平的闭环评估。CLS 整合多维度奖励指标。
+  _screening_status: user_override
+  _tier: tier_4
+  _role: benchmark
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- name: Learning the Pareto Space of Multi-Objective Autonomous Driving
+  type: paper
+  category: H. 奖励评测与基准
+  venue: arXiv 2026
+  arxiv_id: '2601.18913'
+  description: 用统一目标空间表示 AV 每个时间步的 safety/efficiency/interaction 复合分数，模块化数据驱动学习 Pareto
+    空间。
+  _screening_status: user_override
+  _tier: tier_4
+  _read_priority: P2
+  _override_reason: '用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严'
+  _cut_reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+execution:
+  batch_size: 3
+  items_per_agent: 2
+  output_dir: ./results
+notes:
+- '覆盖 4 个交叉方向: ad-rl, planning-e2e, world-model, ad-il'
+- 按 reward 方法论分为 8 个分类 (A-H)
+- 时间范围 2024.06-2026.04，含 2 篇持续更新的综述
+- 'tier_1/2 venue: CoRL, ICLR, ECCV, NeurIPS, WACV, IV, ICLR, NeurIPS, TRC'

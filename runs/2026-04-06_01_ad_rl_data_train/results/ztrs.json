@@ -1,0 +1,100 @@
+{
+  "title": "ZTRS: Zero-Imitation End-to-end Autonomous Driving with Trajectory Scoring",
+  "authors": [
+    "Zhenxin Li",
+    "Wenhao Yao",
+    "Zi Wang",
+    "Xinglong Sun",
+    "Jingde Chen",
+    "Nadine Chang",
+    "Maying Shen",
+    "Jingyu Song",
+    "Zuxuan Wu",
+    "Shiyi Lan",
+    "Jose M. Alvarez"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2025 (ICLR 2026 投稿，OpenReview 可查)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2510.24108",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2510.24108",
+  "code_repo": "https://github.com/woxihuanjiangguo/ZTRS",
+  "project_page": null,
+
+  "problem_type": "方法论文",
+  "task": "端到端自动驾驶规划 (urban driving)",
+  "key_contribution": "首个完全抛弃模仿学习 (IL) 的端到端自动驾驶框架，纯粹通过 offline RL 从 reward 信号学习驾驶策略。提出 Exhaustive Policy Optimization (EPO)，一种面向可枚举动作空间的策略梯度变体，在 Navhard 基准上取得 SOTA，并在 HUGSIM 闭环评测中超越 IL 基线。",
+  "research_question": "能否完全不依赖模仿学习（即不使用人类专家示范监督），仅通过基于规则的 reward 信号，在高维传感器输入上训练端到端自动驾驶策略？",
+
+  "learning_paradigm": "offline RL",
+  "modality": "camera (多视角 RGB 图像)",
+  "method_summary": "ZTRS 将端到端自动驾驶建模为离线强化学习问题。框架包含五个模块：图像骨干网络（V2-99 或 ViT-L）、轨迹 tokenizer、Transformer Decoder（轨迹 token 对图像 token 做 cross-attention）、策略头和评分头。动作空间为 16384 条从 nuPlan 数据集通过 K-means 聚类得到的预定义轨迹候选。核心创新是 Exhaustive Policy Optimization (EPO)：与传统策略梯度随机采样不同，EPO 穷举所有可枚举动作并利用基于 EPDMS 的 advantage 函数进行优化，提供更密集的监督信号。训练时引入时序一致性修正项 b，显著提升 Extended Comfort 指标。整个训练流程完全不依赖 IL，仅从规则化 reward 学习。",
+
+  "dataset": "Navtrain（来自 NAVSIM 的 103k 驾驶场景用于训练）；评测使用 Navtest（通用真实世界开环规划）、Navhard（挑战性真实与合成场景开环规划）、HUGSIM（基于 3DGS 合成图像的闭环驾驶）",
+  "metrics": "主要指标: EPDMS (Extended Predictive Driver Model Score)；子指标: NC (No At-fault Collision)、DAC (Drivable Area Compliance)、DDC (Driving Direction Compliance)、TLC (Traffic Light Compliance)、EP (Ego Progress)、TTC (Time to Collision)、LK (Lane Keeping)、HC (History Comfort)、EC (Extended Comfort)。Navhard EPDMS=45.5% (V2-99, Table 1, SOTA)；Navtest EPDMS=86.2% (ViT-L, Table 2)；HUGSIM RC=42.6%, HD-Score=28.9% (Table 3)",
+  "baselines": [
+    "LTF (Chitta et al., 2022)",
+    "DriveSuprim (Yao et al., 2025)",
+    "GTRS-Dense (Li et al., 2025)",
+    "HydraMDP++ (Li et al., 2025)",
+    "PDM-Closed (符号输入基线)"
+  ],
+
+  "code_available": "yes",
+  "limitations": "动作空间受限于预定义轨迹聚类集合（16384 条固定轨迹候选）；依赖离线数据质量；缺乏面向新领域/新仿真器的适应机制；开环评测占比较大，闭环评测仅在 HUGSIM 上进行；Navtest 上未超过最强 IL 基线 DriveSuprim (87.1% vs 86.2%)",
+
+  "rl_paradigm": "offline RL",
+  "policy_type": "Exhaustive Policy Optimization (EPO)，策略梯度变体，面向可枚举离散动作空间",
+  "reward_design": "手工设计 (基于规则的 EPDMS 指标)",
+  "reward_components": "惩罚性指标（乘法）: 无责碰撞 (NC)、可行驶区域合规 (DAC)、行驶方向合规 (DDC)、交通灯合规 (TLC)；加权指标（加权平均）: 碰撞时间 (TTC)、自车进度 (EP)、车道保持 (LK)、历史舒适度 (HC)、扩展舒适度 (EC)",
+  "reward_conflict_handling": "惩罚性指标采用乘法组合（违反任一项直接将总分降至零）；加权指标采用加权平均；引入时序一致性修正项 b 解决 Extended Comfort 阈值违反问题",
+  "curriculum_design": null,
+  "exploration_strategy": "无在线探索（纯离线 RL）；EPO 通过穷举所有轨迹候选替代传统探索",
+
+  "action_space": "离散 / trajectory（16384 条预定义轨迹候选，每条 4 秒 10Hz，通过 K-means 聚类 nuPlan 数据集获得）",
+  "observation_space": "raw sensor（前视摄像头 RGB 图像，中心裁剪左前/右前视角，调整为 512x2048 分辨率）",
+  "expert_data_source": "none（完全不使用人类驾驶示范或专家数据进行监督学习）",
+  "simulator_or_real_world": "混合（训练使用 Navtrain 真实世界数据；评测使用 NAVSIM/Navtest/Navhard 开环 + HUGSIM 闭环仿真）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "HUGSIM HD-Score=28.9% (Table 3)",
+  "route_completion": "HUGSIM RC=42.6% (overall, Table 3)",
+  "collision_rate": null,
+  "intervention_rate": null,
+  "long_horizon_planning": "未提及",
+
+  "data_source_type": "real-world logs (Navtrain, 来自 nuPlan 数据集的 NAVSIM 子集)",
+  "data_scale": "103k 驾驶场景 (Navtrain)",
+  "training_efficiency_metric": null,
+  "reward_design_method": "hand-crafted (基于 EPDMS 规则化评分指标)",
+  "world_model_type": "none",
+  "sim_platform": "NAVSIM (开环) + HUGSIM (闭环)",
+  "curriculum_strategy": "none",
+  "open_source_status": "code + model (Apache 2.0 许可，GitHub 67 stars，HuggingFace 提供模型 checkpoint)",
+
+  "uncertain": [
+    "doi",
+    "project_page",
+    "venue_tier",
+    "collision_rate",
+    "intervention_rate",
+    "training_efficiency_metric",
+    "curriculum_design"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2510.24108",
+    "https://arxiv.org/html/2510.24108v1",
+    "https://openreview.net/pdf/07b8a78dda56f8ad51ccfd77a6608161173a4c47.pdf",
+    "https://github.com/woxihuanjiangguo/ZTRS",
+    "https://developer.nvidia.com/blog/author/zhenxinl/"
+  ],
+  "_evidence": {
+    "metrics": "arXiv 论文原文 Table 1 (Navhard EPDMS=45.5%), Table 2 (Navtest EPDMS=86.2%), Table 3 (HUGSIM RC=42.6%, HD-Score=28.9%)",
+    "reward_components": "arXiv 论文原文 Section 3.2 (EPDMS 定义公式)",
+    "action_space": "arXiv 论文原文 Section 3.1 及 Table 4 消融实验 (16384 轨迹)",
+    "method_summary": "arXiv 论文原文 Section 3 (方法概述) 及 Figure 2 (框架图)",
+    "baselines": "arXiv 论文原文 Table 1, Table 2, Table 3",
+    "code_available": "GitHub 仓库 https://github.com/woxihuanjiangguo/ZTRS (Apache 2.0, 已开源)"
+  }
+}

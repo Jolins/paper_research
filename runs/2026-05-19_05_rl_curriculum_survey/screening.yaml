@@ -1,0 +1,617 @@
+meta:
+  run_id: 2026-05-19_05_rl_curriculum_survey
+  skill_version: paper-screen@v2.0
+  generated_at: '2026-05-19T17:23:07'
+  total_candidates_input: 58
+  total_candidates_after_merge: 58
+  total_accepted: 12
+  total_override: 4
+  total_tier_cut: 37
+  total_citation_cut: 0
+  tier_1_2_ratio: 0.75
+  tier_ratio_threshold: 0.8
+  tier_ratio_passed: false
+  constraint_violated_requires_user_confirmation: true
+accepted:
+- paper_id: extreme-parkour
+  title: Extreme Parkour with Legged Robots
+  venue: ICRA 2024
+  tier: tier_1
+  citation_count: 230
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.934
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.234
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - CMU Robotics Institute
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=230 ≥ 50
+  version_family_id: '2309.14341'
+- paper_id: dapo
+  title: 'DAPO: An Open-Source LLM Reinforcement Learning System at Scale'
+  venue: NeurIPS 2025
+  tier: tier_1
+  citation_count: 600
+  year: 2025
+  role: representative
+  read_priority: P0
+  quality_score: 0.934
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.234
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - 清华 MARS Lab
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=600 ≥ 50
+  version_family_id: '2503.14476'
+- paper_id: robot-parkour
+  title: Robot Parkour Learning
+  venue: CoRL 2023
+  tier: tier_1
+  citation_count: 280
+  year: 2023
+  role: seminal
+  read_priority: P0
+  quality_score: 0.928
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.228
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - CMU Robotics Institute
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=280 ≥ 50
+  version_family_id: '2309.05665'
+- paper_id: accel
+  title: Evolving Curricula with Regret-Based Environment Design (ACCEL)
+  venue: ICML 2022
+  tier: tier_1
+  citation_count: 450
+  year: 2022
+  role: seminal
+  read_priority: P0
+  quality_score: 0.916
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.216
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=450 ≥ 50
+  version_family_id: '2203.01302'
+- paper_id: paired
+  title: Emergent Complexity and Zero-shot Transfer via Unsupervised Environment Design
+    (PAIRED)
+  venue: NeurIPS 2020
+  tier: tier_1
+  citation_count: 500
+  year: 2020
+  role: seminal
+  read_priority: P0
+  quality_score: 0.91
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.21
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=500 ≥ 50
+  version_family_id: '2012.02096'
+- paper_id: robust-plr
+  title: Replay-Guided Adversarial Environment Design (Robust Prioritized Level Replay,
+    Robust PLR)
+  venue: NeurIPS 2021
+  tier: tier_1
+  citation_count: 300
+  year: 2021
+  role: seminal
+  read_priority: P0
+  quality_score: 0.91
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.21
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - Meta FAIR
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=300 ≥ 50
+  version_family_id: '2110.02439'
+- paper_id: dreureka
+  title: 'DrEureka: Language Model Guided Sim-To-Real Transfer'
+  venue: RSS 2024
+  tier: tier_1
+  citation_count: 140
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.901
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.246
+    citation: 0.105
+    author_prior: 0.15
+  matched_teams:
+  - NVIDIA Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=140 ≥ 50
+  version_family_id: '2406.01967'
+- paper_id: clic
+  title: 'CLIC: Continual Driving Policy Optimization with Closed-Loop Individualized
+    Curricula'
+  venue: ICRA 2024
+  tier: tier_1
+  citation_count: 55
+  year: 2024
+  role: representative
+  read_priority: P0
+  quality_score: 0.8613
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.27
+    citation: 0.0413
+    author_prior: 0.15
+  matched_teams:
+  - 港中文 MMLab
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=55 ≥ 50
+  version_family_id: '2309.14209'
+- paper_id: curricullm
+  title: 'CurricuLLM: Automatic Task Curricula Design for Learning Complex Robot Skills
+    using LLMs'
+  venue: ICRA 2025
+  tier: tier_1
+  citation_count: 30
+  year: 2025
+  role: representative
+  read_priority: P1
+  quality_score: 0.8365
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.264
+    citation: 0.0225
+    author_prior: 0.15
+  matched_teams:
+  - UC Berkeley BAIR
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=30 ≥ 10
+  version_family_id: '2409.18382'
+- paper_id: humanoid-parkour
+  title: Humanoid Parkour Learning
+  venue: CoRL 2024
+  tier: tier_1
+  citation_count: 70
+  year: 2024
+  role: representative
+  read_priority: P1
+  quality_score: 0.8365
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.234
+    citation: 0.0525
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=70 ≥ 50
+  version_family_id: '2406.10759'
+- paper_id: seal
+  title: 'SEAL: Towards Safe Autonomous Driving via Skill-Enabled Adversary Learning
+    for Closed-Loop Scenario Generation'
+  venue: RA-L 2025
+  tier: tier_2
+  citation_count: 20
+  year: 2025
+  role: representative
+  read_priority: P1
+  quality_score: 0.8
+  quality_breakdown:
+    venue: 0.38
+    relevance: 0.255
+    citation: 0.015
+    author_prior: 0.15
+  matched_teams:
+  - CMU Robotics Institute
+  screening_reason: tier_2 (顶级期刊) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=20 ≥ 10
+  version_family_id: '2409.10320'
+- paper_id: eurekaverse
+  title: 'Eurekaverse: Environment Curriculum Generation via Large Language Models'
+  venue: CoRL 2024
+  tier: tier_1
+  citation_count: 55
+  year: 2024
+  role: representative
+  read_priority: P1
+  quality_score: 0.7113
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.27
+    citation: 0.0413
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=55 ≥ 50
+  version_family_id: '2411.01775'
+tier_cut:
+- paper_id: anymal-parkour
+  title: 'ANYmal Parkour: Learning Agile Navigation for Quadrupedal Robots'
+  venue: Science Robotics 2024
+  tier: unknown
+  citation_count: 260
+  year: 2024
+  reason: 'unknown venue: ''Science Robotics 2024'' 无法匹配任何 tier'
+- paper_id: demostart
+  title: 'DemoStart: Demonstration-led auto-curriculum applied to sim-to-real with
+    multi-fingered robots'
+  venue: arXiv 2024-09 (Google DeepMind)
+  tier: tier_4
+  citation_count: 30
+  year: 2024
+  reason: 'tier_4 preprint 拒绝: 顶尖团队但发表 ≥ 6 个月 (616 天前); 未被 tier_1/2 论文引用'
+- paper_id: chrl
+  title: Learning Agility and Adaptive Legged Locomotion via Curricular Hindsight
+    RL (CHRL)
+  venue: Scientific Reports 2024
+  tier: unknown
+  citation_count: 15
+  year: 2024
+  reason: 'unknown venue: ''Scientific Reports 2024'' 无法匹配任何 tier'
+- paper_id: gait-curriculum
+  title: Gait-Conditioned Reinforcement Learning with Multi-Phase Curriculum for Humanoid
+    Locomotion
+  venue: arXiv 2025-05
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: acdc
+  title: 'ACDC: Adaptive Curriculum Planning with Dynamic Contrastive Control for
+    Goal-Conditioned RL in Robotic Manipulation'
+  venue: arXiv 2026-03
+  tier: tier_4
+  citation_count: 0
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: teach-curriculum
+  title: 'TEACH: Temporal Variance-Driven Curriculum for Reinforcement Learning'
+  venue: arXiv 2025-12
+  tier: tier_4
+  citation_count: 0
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: exostart
+  title: 'ExoStart: Efficient learning for dexterous manipulation with sensorized
+    exoskeleton demonstrations'
+  venue: arXiv 2025-06
+  tier: tier_4
+  citation_count: 8
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 顶尖团队但发表 ≥ 6 个月 (340 天前); 未被 tier_1/2 论文引用'
+- paper_id: text2touch
+  title: 'Text2Touch: Tactile In-Hand Manipulation with LLM-Designed Reward Functions'
+  venue: arXiv 2025-09
+  tier: tier_4
+  citation_count: 3
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: visdex-humanoid
+  title: Sim-to-Real RL for Vision-Based Dexterous Manipulation on Humanoids
+  venue: arXiv 2025-02
+  tier: tier_4
+  citation_count: 25
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: ttt-parkour
+  title: 'TTT-Parkour: Rapid Test-Time Training for Perceptive Robot Parkour'
+  venue: arXiv 2026-02
+  tier: tier_4
+  citation_count: 0
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: online-diff-filter
+  title: Online Difficulty Filtering for Reasoning Oriented Reinforcement Learning
+  venue: EACL 2026
+  tier: unknown
+  citation_count: 25
+  year: 2026
+  reason: 'unknown venue: ''EACL 2026'' 无法匹配任何 tier'
+- paper_id: grpo-lead
+  title: 'GRPO-LEAD: A Difficulty-Aware Reinforcement Learning Approach'
+  venue: EMNLP 2025 main
+  tier: tier_3
+  citation_count: 20
+  year: 2025
+  reason: tier_3 无 override 理由 (citation=20, 非 benchmark/seminal)
+- paper_id: sec
+  title: Self-Evolving Curriculum for LLM Reasoning (SEC)
+  venue: arXiv 2025-05
+  tier: tier_4
+  citation_count: 30
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: e2h-reasoner
+  title: Curriculum RL from Easy to Hard Tasks Improves LLM Reasoning (E2H Reasoner)
+  venue: arXiv 2025-06
+  tier: tier_4
+  citation_count: 12
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: vl-cogito
+  title: 'VL-Cogito: Progressive Curriculum RL for Advanced Multimodal Reasoning (PCuRL)'
+  venue: arXiv 2025-07 (Alibaba DAMO)
+  tier: tier_4
+  citation_count: 10
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: pcl
+  title: Prompt Curriculum Learning (PCL)
+  venue: arXiv 2025-10
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: cures
+  title: 'CurES: From Gradient Analysis to Efficient Curriculum Learning for Reasoning
+    LLMs'
+  venue: arXiv 2025-10
+  tier: tier_4
+  citation_count: 4
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: dump
+  title: 'DUMP: Automated Distribution-Level Curriculum Learning for RL-based LLM
+    Post-training'
+  venue: arXiv 2025-04
+  tier: tier_4
+  citation_count: 10
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: speed-rl
+  title: 'SPEED-RL: Faster Training of Reasoning Models via Online Curriculum Learning'
+  venue: arXiv 2025-06
+  tier: tier_4
+  citation_count: 6
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: vcrl
+  title: 'VCRL: Variance-based Curriculum Reinforcement Learning for Large Language
+    Models'
+  venue: arXiv 2025-09
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: adacurl
+  title: 'AdaCuRL: Adaptive Curriculum RL with Invalid Sample Mitigation and Historical
+    Revisiting'
+  venue: arXiv 2025-11
+  tier: tier_4
+  citation_count: 2
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: clpo
+  title: 'CLPO: Curriculum Learning meets Policy Optimization for LLM Reasoning'
+  venue: arXiv 2025-09
+  tier: tier_4
+  citation_count: 3
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: adarft
+  title: 'AdaRFT: Efficient Reinforcement Finetuning via Adaptive Curriculum Learning'
+  venue: arXiv 2025-04
+  tier: tier_4
+  citation_count: 35
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: curriculum-rlaif
+  title: 'Curriculum-RLAIF: Curriculum Alignment with Reinforcement Learning from
+    AI Feedback'
+  venue: arXiv 2025-05
+  tier: tier_4
+  citation_count: 8
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: gen-curriculum-adv
+  title: 'From Imitation to Discrimination: Toward A Generalized Curriculum Advantage'
+  venue: arXiv 2025-12
+  tier: tier_4
+  citation_count: 1
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: metadrive
+  title: 'MetaDrive: Composing Diverse Driving Scenarios for Generalizable Reinforcement
+    Learning'
+  venue: T-PAMI 2022
+  tier: unknown
+  citation_count: 500
+  year: 2022
+  reason: 'unknown venue: ''T-PAMI 2022'' 无法匹配任何 tier'
+- paper_id: curricuvlm
+  title: 'CurricuVLM: Towards Safe Autonomous Driving via Personalized Safety-Critical
+    Curriculum Learning with Vision-Language Models'
+  venue: Transportation Research Part C 2026
+  tier: unknown
+  citation_count: 15
+  year: 2026
+  reason: 'unknown venue: ''Transportation Research Part C 2026'' 无法匹配任何 tier'
+- paper_id: ddbi-mixed-curr
+  title: 'Decision making for autonomous vehicles: A mixed curriculum RL approach
+    and a novel safety intervention method (DDBI)'
+  venue: Transportation Research Part C 2025
+  tier: unknown
+  citation_count: 6
+  year: 2025
+  reason: 'unknown venue: ''Transportation Research Part C 2025'' 无法匹配任何 tier'
+- paper_id: curla
+  title: 'CuRLA: Curriculum Learning Based Deep Reinforcement Learning for Autonomous
+    Driving'
+  venue: ICAART 2025
+  tier: unknown
+  citation_count: 10
+  year: 2025
+  reason: 'unknown venue: ''ICAART 2025'' 无法匹配任何 tier'
+- paper_id: autocurr-driving
+  title: 'Automatic Curriculum Learning for Driving Scenarios: Towards Robust and
+    Efficient RL'
+  venue: IEEE IV 2025
+  tier: unknown
+  citation_count: 4
+  year: 2025
+  reason: 'unknown venue: ''IEEE IV 2025'' 无法匹配任何 tier'
+- paper_id: scenge
+  title: 'ScenGE: Adversarial Generation and Collaborative Evolution of Safety-Critical
+    Scenarios for Autonomous Vehicles'
+  venue: arXiv 2025-08
+  tier: tier_4
+  citation_count: 3
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: llm-attacker
+  title: 'LLM-attacker: Enhancing Closed-loop Adversarial Scenario Generation for
+    Autonomous Driving with LLMs'
+  venue: arXiv 2025-01
+  tier: tier_4
+  citation_count: 12
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: mats-gym
+  title: Scenario-Based Curriculum Generation for Multi-Agent Autonomous Driving (MATS-Gym)
+  venue: arXiv 2024-03
+  tier: tier_4
+  citation_count: 10
+  year: 2024
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: student-teacher-marl
+  title: 'Diverse and Adaptive Behavior Curriculum for Autonomous Driving: A Student-Teacher
+    Framework with Multi-Agent RL'
+  venue: arXiv 2025-07
+  tier: tier_4
+  citation_count: 2
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: eval-as-evolution
+  title: 'Evaluation as Evolution: Transforming Adversarial Diffusion into Closed-Loop
+    Curricula for Autonomous Vehicles'
+  venue: arXiv 2026-04 (Tongji)
+  tier: tier_4
+  citation_count: 0
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: learningflow
+  title: 'LearningFlow: Automated Policy Learning Workflow for Urban Driving with
+    Large Language Models'
+  venue: arXiv 2025-01 (HKUST-GZ)
+  tier: tier_4
+  citation_count: 9
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: vilta
+  title: 'VILTA: A VLM-in-the-Loop Adversary for Enhancing Driving Policy Robustness'
+  venue: arXiv 2026-01
+  tier: tier_4
+  citation_count: 0
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+citation_cut: []
+override:
+- paper_id: deepscaler
+  title: 'DeepScaleR: Surpassing O1-Preview with a 1.5B Model by Scaling RL (Iterative
+    Context Lengthening)'
+  venue: arXiv/Notion 2025 (Agentica)
+  tier: tier_4
+  citation_count: 250
+  year: 2025
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.78
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.24
+    citation: 0.15
+    author_prior: 0.15
+  matched_teams:
+  - UC Berkeley BAIR
+  screening_reason: tier_4 放行：已被 tier_1/2 论文引用
+  citation_gate_reason: 发表 > 1 年, citation=250 ≥ 50
+  version_family_id: 2503.xxxxx
+  override_reason: tier_4 放行：已被 tier_1/2 论文引用
+  approved_by: auto
+- paper_id: acl-survey
+  title: 'Automatic Curriculum Learning For Deep RL: A Short Survey'
+  venue: arXiv 2020 (IJCAI'20 survey track)
+  tier: tier_3
+  citation_count: 350
+  year: 2020
+  role: survey
+  read_priority: P2
+  quality_score: 0.685
+  quality_breakdown:
+    venue: 0.34
+    relevance: 0.195
+    citation: 0.15
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_3 放行：公认 seminal work
+  citation_gate_reason: 发表 > 1 年, citation=350 ≥ 50
+  version_family_id: '2003.04664'
+  override_reason: tier_3 放行：公认 seminal work
+  approved_by: auto
+- paper_id: lp-acrl
+  title: Scaling Rough Terrain Locomotion with Automatic Curriculum Reinforcement
+    Learning (LP-ACRL)
+  venue: arXiv 2026-01 (ETH RSL)
+  tier: tier_4
+  citation_count: 0
+  year: 2026
+  role: recent_sota
+  read_priority: P2
+  quality_score: 0.66
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.27
+    citation: 0.0
+    author_prior: 0.15
+  matched_teams:
+  - ETH Zurich
+  screening_reason: tier_4 放行：顶尖团队 ETH Zurich + 发表 < 6 个月 (117 天前)
+  citation_gate_reason: 发表 < 6 个月 (117 天), 无 citation 阈值
+  version_family_id: '2601.17428'
+  override_reason: tier_4 放行：顶尖团队 ETH Zurich + 发表 < 6 个月 (117 天前)
+  approved_by: auto
+- paper_id: rl-lrm-survey
+  title: A Survey of Reinforcement Learning for Large Reasoning Models
+  venue: arXiv 2025-09
+  tier: tier_4
+  citation_count: 40
+  year: 2025
+  role: survey
+  read_priority: P2
+  quality_score: 0.63
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.21
+    citation: 0.03
+    author_prior: 0.15
+  matched_teams:
+  - 清华 MARS Lab
+  screening_reason: tier_4 放行：已被 tier_1/2 论文引用
+  citation_gate_reason: 发表 6-12 个月, citation=40 ≥ 10
+  version_family_id: '2509.08827'
+  override_reason: tier_4 放行：已被 tier_1/2 论文引用
+  approved_by: auto
+user_overrides: []

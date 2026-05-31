@@ -1,0 +1,119 @@
+# configs/field-profiles/_common.yaml
+# 所有方向共享的公共字段
+
+field_categories:
+  - category: 论文基本信息
+    fields:
+      - name: title
+        description: 论文完整标题
+        required: true
+        detail_level: brief
+      - name: authors
+        description: 作者列表
+        required: true
+        detail_level: brief
+      - name: year
+        description: 发表年份
+        required: true
+        detail_level: brief
+      - name: venue
+        description: 发表会议或期刊名称
+        required: true
+        detail_level: brief
+      - name: venue_tier
+        description: "venue 层级: tier_1/tier_2/tier_3/tier_4，参考 venue-prior.yaml"
+        required: false
+        detail_level: brief
+      - name: arxiv_id
+        description: arXiv ID（如 2301.12345）
+        required: false
+        detail_level: brief
+      - name: doi
+        description: DOI
+        required: false
+        detail_level: brief
+      - name: url
+        description: 论文链接（优先 arXiv/OpenReview/venue page）
+        required: true
+        detail_level: brief
+      - name: code_repo
+        description: 官方代码仓库链接
+        required: false
+        detail_level: brief
+      - name: project_page
+        description: 项目主页链接
+        required: false
+        detail_level: brief
+
+  - category: 研究定位
+    fields:
+      - name: problem_type
+        description: "问题类型: 方法论文 / 系统论文 / 综述 / benchmark / 数据集"
+        required: true
+        detail_level: brief
+      - name: task
+        description: "具体任务（如: urban driving, manipulation, navigation）"
+        required: true
+        detail_level: moderate
+      - name: key_contribution
+        description: 核心贡献（1-3 句话）
+        required: true
+        detail_level: moderate
+      - name: research_question
+        description: 论文试图回答的核心研究问题
+        required: false
+        detail_level: moderate
+
+  - category: 方法概述
+    fields:
+      - name: learning_paradigm
+        description: "学习范式: IL / RL / offline RL / supervised / self-supervised / unsupervised / hybrid"
+        required: true
+        detail_level: brief
+      - name: modality
+        description: "输入模态: camera / lidar / radar / language / multi-modal"
+        required: true
+        detail_level: brief
+      - name: method_summary
+        description: 方法简述（3-5 句话）
+        required: true
+        detail_level: detailed
+
+  - category: 评估与结果
+    fields:
+      - name: dataset
+        description: 使用的数据集
+        required: true
+        detail_level: moderate
+      - name: metrics
+        description: 使用的评估指标及数值
+        required: true
+        detail_level: detailed
+      - name: baselines
+        description: 对比的 baseline 方法
+        required: false
+        detail_level: moderate
+
+  - category: 可复现性
+    fields:
+      - name: code_available
+        description: "代码是否可用: yes / partial / no"
+        required: false
+        detail_level: brief
+      - name: limitations
+        description: 论文自述局限性
+        required: false
+        detail_level: moderate
+
+  - category: 溯源
+    fields:
+      - name: _sources
+        description: 信息来源 URL 列表
+        required: false
+        detail_level: brief
+      - name: _evidence
+        description: 关键字段的证据出处映射
+        required: false
+        detail_level: brief
+
+uncertain: []

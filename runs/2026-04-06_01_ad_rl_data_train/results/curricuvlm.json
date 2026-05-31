@@ -1,0 +1,76 @@
+{
+  "title": "CurricuVLM: Towards Safe Autonomous Driving via Personalized Safety-Critical Curriculum Learning with Vision-Language Models",
+  "authors": ["Zihao Sheng", "Zilin Huang", "Yansong Qu", "Yue Leng", "Sruthi Bhavanam", "Sikai Chen"],
+  "year": 2025,
+  "venue": "arXiv 2025（后发表于 Transportation Research Part C: Emerging Technologies, 2026）",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2502.15119",
+  "doi": "10.1016/j.trc.2026.105XXX [uncertain]",
+  "url": "https://arxiv.org/abs/2502.15119",
+  "code_repo": "https://github.com/zihaosheng/CurricuVLM",
+  "project_page": "https://zihaosheng.github.io/CurricuVLM/",
+
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶安全决策（urban driving, safety-critical scenarios）",
+  "key_contribution": "首次利用视觉语言模型（VLM）实现闭环自动驾驶训练中的动态课程生成。通过 GPT-4o 分析 agent 的不安全驾驶行为模式，自动生成个性化安全关键训练场景，并设计动态课程调度策略逐步增加训练难度，显著提升了 agent 在安全关键场景中的表现。",
+  "research_question": "如何利用视觉语言模型自动分析自动驾驶 agent 的行为弱点，并据此动态生成个性化的安全关键训练课程，以在闭环训练中持续提升驾驶安全性？",
+
+  "learning_paradigm": "RL",
+  "modality": "lidar / 导航信息 / 视频帧（VLM 分析用）",
+  "method_summary": "CurricuVLM 是一个闭环课程学习框架，包含四个核心模块：(1) 视觉观测理解模块——当 AV 遭遇安全关键事件时，利用 GPT-4o 处理视频帧生成叙事描述，识别违规类型、车辆位置和因果因素；(2) 行为模式分析模块——采用批量策略累积 N 个安全关键事件后，由 GPT-4o 进行模式分析和推理，生成包含情境评估、推理和关键区域识别的结构化建议；(3) 个性化场景生成模块——将 VLM 洞察转化为可执行场景，通过优化背景车辆轨迹（基于 DenseTNT 先验模型），分解联合概率分布为 BV 轨迹先验、AV 条件响应和关键区域对齐评分三个组件；(4) 动态课程调度模块——使用概率调度公式 pt = min(kappa*(t/T)*pmax, pmax) 逐步增加安全关键场景暴露比例。底层 RL 算法采用 TD3。",
+
+  "dataset": "Waymo Open Motion Dataset（WOMD），500 个代表性场景（400 训练 + 100 测试），包含真实世界驾驶轨迹和高精地图信息",
+  "metrics": "Episode Reward、Road Completion、Crash Rate、Failure-to-Success Rate、Success-to-Success Rate。常规场景测试（Table 1）：CurricuVLM Episode Reward 52.3 +/- 2.28，Road Completion 76.2 +/- 2.28%，Crash Rate 16.0 +/- 0.80%，Failure-to-Success Rate 51.3 +/- 6.26%，Success-to-Success Rate 75.0 +/- 2.91%。安全关键场景测试（Table 2）：Episode Reward 48.2 +/- 3.45，Road Completion 71.8 +/- 4.12%，Crash Rate 20.5 +/- 1.23%（TD3 基线为 39.7%，碰撞率降低约 48%）。",
+  "baselines": ["SAC", "PPO", "TD3", "SAC-PID（Safe RL）", "TD3-Lag（Safe RL）", "TD3-PID（Safe RL）", "BC（行为克隆）", "GAIL", "AIRL", "SQIL", "CAT（闭环课程学习）", "CLIC（闭环课程学习）"],
+
+  "code_available": "yes",
+  "limitations": "论文未明确列出局限性章节。隐含局限包括：依赖 GPT-4o API 调用增加计算成本；场景生成依赖 DenseTNT 轨迹先验模型的质量；仅在 MetaDrive/WOMD 上验证，未在其他仿真平台或真实世界测试；VLM 分析的批量策略需要累积足够多的安全关键事件才能产生有效建议。",
+
+  "rl_paradigm": "online RL",
+  "policy_type": "TD3（Twin Delayed DDPG）",
+  "reward_design": "手工设计（multi-objective）",
+  "reward_components": "三个组成部分（Equation 13）：(1) Rdrive——鼓励前进运动和车道居中，公式为 alpha * dlon * clip(1 - 2|dlat|/dmax, 0, 1)；(2) Rcollision——碰撞惩罚 -1；(3) Rdone——成功到达目的地奖励 +10，驶出可行驶区域惩罚 -10。",
+  "reward_conflict_handling": "加权求和（weighted sum）",
+  "curriculum_design": "基于 VLM 的动态课程生成。GPT-4o 持续分析 agent 行为弱点，生成针对性安全关键场景。课程调度采用概率公式 pt = min(kappa*(t/T)*pmax, pmax)，训练初期以常规场景为主（pt 较低），中期逐步增加安全关键场景暴露比例，后期在 pmax 处饱和。通过 VLM 持续分析新出现的弱点来适应 agent 不断演化的能力水平。",
+  "exploration_strategy": "TD3 默认探索机制（高斯噪声）",
+
+  "action_space": "连续 2D 空间 [-1,1]^2：转向 asteer 属于 [-1,1]，油门/刹车 aacc 属于 [-1,1]",
+  "observation_space": "三部分组成：(1) 自车状态——速度、转向角、油门/刹车、偏航率；(2) 导航信息——到下两个路点的相对距离和航向；(3) LiDAR 点云用于环境感知",
+  "expert_data_source": "none（框架本身不使用专家数据；对比实验中 IL 基线使用专家数据）",
+  "simulator_or_real_world": "MetaDrive（轻量级开源自动驾驶仿真平台）+ Waymo Open Motion Dataset 真实场景数据",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "Episode Reward 作为综合评分：常规场景 52.3（Table 1），安全关键场景 48.2（Table 2）",
+  "route_completion": "Road Completion：常规场景 76.2%，安全关键场景 71.8%（Table 1, 2）",
+  "collision_rate": "Crash Rate：常规场景 16.0%，安全关键场景 20.5%（Table 1, 2），相比 TD3 基线安全关键场景碰撞率降低约 48%",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "未提及",
+
+  "data_source_type": "real-world logs（Waymo Open Motion Dataset 真实驾驶轨迹用于构建仿真场景）/ simulator（MetaDrive 在线交互训练）/ synthetic generation（VLM 生成安全关键场景）",
+  "data_scale": "500 个 WOMD 真实驾驶场景（400 训练 + 100 测试），每个场景包含多车辆轨迹和高精地图",
+  "training_efficiency_metric": "安全关键场景 Crash Rate 从 TD3 基线 39.7% 降至 20.5%（降低约 48%）；常规场景 Success-to-Success Rate 从 67.1% 提升至 75.0%",
+  "reward_design_method": "hand-crafted（三组件加权求和 reward）",
+  "world_model_type": "none",
+  "sim_platform": "MetaDrive",
+  "curriculum_strategy": "VLM-driven（GPT-4o 分析 agent 行为弱点，动态生成个性化安全关键训练场景）",
+  "open_source_status": "code",
+
+  "uncertain": ["doi", "intervention_rate", "long_horizon_planning"],
+  "_sources": [
+    "https://arxiv.org/abs/2502.15119",
+    "https://arxiv.org/html/2502.15119v1",
+    "https://zihaosheng.github.io/CurricuVLM/",
+    "https://github.com/zihaosheng/CurricuVLM",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0968090X26000379"
+  ],
+  "_evidence": {
+    "metrics": "Table 1（常规场景）和 Table 2（安全关键场景），arXiv 论文原文",
+    "reward_components": "Equation 13, arXiv 论文原文",
+    "action_space": "论文方法章节，arXiv 论文原文",
+    "observation_space": "论文方法章节，arXiv 论文原文",
+    "curriculum_design": "Section: Dynamic Curriculum Scheduling，arXiv 论文原文",
+    "method_summary": "论文 Section III 方法章节四个模块描述，arXiv 论文原文",
+    "code_available": "GitHub 仓库 https://github.com/zihaosheng/CurricuVLM 确认代码已开源",
+    "venue": "arXiv 预印本（2025.02）；ScienceDirect 页面确认后发表于 Transportation Research Part C"
+  }
+}

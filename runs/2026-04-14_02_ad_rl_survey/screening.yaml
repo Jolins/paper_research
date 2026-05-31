@@ -1,0 +1,319 @@
+meta:
+  run_id: 2026-04-14_02_ad_rl_survey
+  skill_version: paper-screen@v2.0
+  generated_at: '2026-04-14T20:56:30'
+  total_candidates_input: 18
+  total_candidates_after_merge: 18
+  total_accepted: 14
+  total_override: 0
+  total_tier_cut: 4
+  total_citation_cut: 0
+  tier_1_2_ratio: 1.0
+  tier_ratio_threshold: 0.8
+  tier_ratio_passed: true
+  constraint_violated_requires_user_confirmation: false
+accepted:
+- paper_id: bench2drive
+  title: 'Bench2Drive: Towards Multi-Ability Benchmarking of Closed-Loop End-To-End
+    Autonomous Driving'
+  venue: NeurIPS 2024
+  tier: tier_1
+  citation_count: 130
+  year: 2024
+  role: benchmark
+  read_priority: P0
+  quality_score: 0.9295
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.282
+    citation: 0.0975
+    author_prior: 0.15
+  matched_teams:
+  - 上海交通大学 ReThinklab / MVIG
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=130 ≥ 50
+  version_family_id: '2406.03877'
+- paper_id: think2drive
+  title: 'Think2Drive: Efficient Reinforcement Learning by Thinking with Latent World
+    Model for Autonomous Driving (in CARLA-v2)'
+  venue: ECCV 2024
+  tier: tier_1
+  citation_count: 75
+  year: 2024
+  role: seminal
+  read_priority: P0
+  quality_score: 0.8972
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.291
+    citation: 0.0562
+    author_prior: 0.15
+  matched_teams:
+  - 上海交通大学 ReThinklab / MVIG
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=75 ≥ 50
+  version_family_id: '2402.16720'
+- paper_id: carplanner
+  title: 'CarPlanner: Consistent Auto-regressive Trajectory Planning for Large-scale
+    Reinforcement Learning in Autonomous Driving'
+  venue: CVPR 2025
+  tier: tier_1
+  citation_count: 35
+  year: 2025
+  role: recent_sota
+  read_priority: P0
+  quality_score: 0.8642
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.288
+    citation: 0.0262
+    author_prior: 0.15
+  matched_teams:
+  - 清华 MARS Lab
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=35 ≥ 10
+  version_family_id: '2502.19908'
+- paper_id: cat-k
+  title: Closed-Loop Supervised Fine-Tuning of Tokenized Traffic Models (CAT-K)
+  venue: CVPR 2025
+  tier: tier_1
+  citation_count: 30
+  year: 2025
+  role: recent_sota
+  read_priority: P0
+  quality_score: 0.8545
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.282
+    citation: 0.0225
+    author_prior: 0.15
+  matched_teams:
+  - NVIDIA Research
+  - Stanford SAIL / IRIS
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=30 ≥ 10
+  version_family_id: '2412.05334'
+- paper_id: raw2drive
+  title: 'Raw2Drive: Reinforcement Learning with Aligned World Models for End-to-End
+    Autonomous Driving (in CARLA v2)'
+  venue: NeurIPS 2025
+  tier: tier_1
+  citation_count: 6
+  year: 2025
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.8455
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.291
+    citation: 0.0045
+    author_prior: 0.15
+  matched_teams:
+  - 上海交通大学 ReThinklab / MVIG
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 < 6 个月 (133 天), 无 citation 阈值
+  version_family_id: '2505.16394'
+- paper_id: gpudrive
+  title: 'GPUDrive: Data-driven, multi-agent driving simulation at 1 million FPS'
+  venue: ICLR 2025
+  tier: tier_1
+  citation_count: 32
+  year: 2025
+  role: benchmark
+  read_priority: P1
+  quality_score: 0.844
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.27
+    citation: 0.024
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=32 ≥ 10
+  version_family_id: '2408.01584'
+- paper_id: resim
+  title: 'ReSim: Reliable World Simulation for Autonomous Driving'
+  venue: NeurIPS 2025
+  tier: tier_1
+  citation_count: 10
+  year: 2025
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.8365
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.279
+    citation: 0.0075
+    author_prior: 0.15
+  matched_teams:
+  - 上海交通大学 ReThinklab / MVIG
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 < 6 个月 (133 天), 无 citation 阈值
+  version_family_id: '2506.09981'
+- paper_id: ctrl-sim
+  title: 'CtRL-Sim: Reactive and Controllable Driving Agents with Offline Reinforcement
+    Learning'
+  venue: CoRL 2024
+  tier: tier_1
+  citation_count: 55
+  year: 2024
+  role: representative
+  read_priority: P1
+  quality_score: 0.7173
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.276
+    citation: 0.0413
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=55 ≥ 50
+  version_family_id: '2403.19918'
+- paper_id: rad
+  title: 'RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based Reinforcement
+    Learning'
+  venue: NeurIPS 2025
+  tier: tier_1
+  citation_count: 22
+  year: 2025
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.7045
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.288
+    citation: 0.0165
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 < 6 个月 (133 天), 无 citation 阈值
+  version_family_id: '2502.13144'
+- paper_id: carl
+  title: 'CaRL: Learning Scalable Planning Policies with Simple Rewards'
+  venue: CoRL 2025
+  tier: tier_1
+  citation_count: 18
+  year: 2025
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.7015
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.288
+    citation: 0.0135
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=18 ≥ 10
+  version_family_id: '2504.17838'
+- paper_id: adawm
+  title: 'AdaWM: Adaptive World Model based Planning for Autonomous Driving'
+  venue: ICLR 2025
+  tier: tier_1
+  citation_count: 25
+  year: 2025
+  role: representative
+  read_priority: P2
+  quality_score: 0.6977
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.279
+    citation: 0.0187
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=25 ≥ 10
+  version_family_id: '2501.13072'
+- paper_id: autovla
+  title: 'AutoVLA: A Vision-Language-Action Model for End-to-End Autonomous Driving
+    with Adaptive Reasoning and Reinforcement Fine-Tuning'
+  venue: NeurIPS 2025
+  tier: tier_1
+  citation_count: 12
+  year: 2025
+  role: representative
+  read_priority: P2
+  quality_score: 0.691
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.282
+    citation: 0.009
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 < 6 个月 (133 天), 无 citation 阈值
+  version_family_id: '2506.13757'
+- paper_id: wote
+  title: End-to-End Driving with Online Trajectory Evaluation via BEV World Model
+    (WoTE)
+  venue: ICCV 2025
+  tier: tier_1
+  citation_count: 15
+  year: 2025
+  role: representative
+  read_priority: P2
+  quality_score: 0.6902
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.279
+    citation: 0.0112
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 < 6 个月 (177 天), 无 citation 阈值
+  version_family_id: '2504.01941'
+- paper_id: cardreamer
+  title: 'CarDreamer: Open-Source Learning Platform for World Model based Autonomous
+    Driving'
+  venue: RA-L 2024
+  tier: tier_2
+  citation_count: 60
+  year: 2024
+  role: benchmark
+  read_priority: P2
+  quality_score: 0.689
+  quality_breakdown:
+    venue: 0.38
+    relevance: 0.264
+    citation: 0.045
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_2 (顶级期刊) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=60 ≥ 50
+  version_family_id: '2405.09111'
+tier_cut:
+- paper_id: indrive
+  title: 'InDRiVE: Reward-Free World-Model Pretraining for Autonomous Driving via
+    Latent Disagreement'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 4
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: evadrive
+  title: 'EvaDrive: Evolutionary Adversarial Policy Optimization for End-to-End Autonomous
+    Driving'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 顶尖团队但发表 ≥ 6 个月 (245 天前); 未被 tier_1/2 论文引用'
+- paper_id: v-max
+  title: 'V-Max: A Reinforcement Learning Framework for Autonomous Driving'
+  venue: Reinforcement Learning Journal 2025
+  tier: unknown
+  citation_count: 8
+  year: 2025
+  reason: 'unknown venue: ''Reinforcement Learning Journal 2025'' 无法匹配任何 tier'
+- paper_id: alphadrive
+  title: 'AlphaDrive: Unleashing the Power of VLMs in Autonomous Driving via Reinforcement
+    Learning and Reasoning'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 28
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+citation_cut: []
+override: []
+user_overrides: []

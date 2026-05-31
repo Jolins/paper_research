@@ -1,0 +1,44 @@
+# configs/field-profiles/robot-learning.yaml
+# 机器人学习特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 机器人特化
+    fields:
+      - name: embodiment_type
+        description: "机器人类型: arm / humanoid / quadruped / mobile / drone"
+        required: true
+        detail_level: brief
+      - name: task_type
+        description: "任务类型: manipulation / locomotion / navigation / mobile_manipulation"
+        required: true
+        detail_level: brief
+      - name: observation_space
+        description: "观测空间: RGB / depth / proprioception / tactile / point cloud"
+        required: true
+        detail_level: moderate
+      - name: action_space
+        description: "动作空间: joint torque / joint position / end-effector pose / velocity"
+        required: true
+        detail_level: moderate
+      - name: action_frequency
+        description: 控制频率 Hz
+        required: false
+        detail_level: moderate
+      - name: sim2real
+        description: "是否涉及 sim2real transfer: yes / no"
+        required: false
+        detail_level: brief
+      - name: multi_task
+        description: "单任务 / 多任务"
+        required: false
+        detail_level: brief
+      - name: language_conditioning
+        description: "是否使用语言条件: yes / no"
+        required: false
+        detail_level: brief
+      - name: benchmark_suite
+        description: 使用的 benchmark（如 MetaWorld / RLBench / CALVIN / LIBERO）
+        required: false
+        detail_level: moderate

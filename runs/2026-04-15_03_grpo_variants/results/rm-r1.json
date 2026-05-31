@@ -1,0 +1,101 @@
+{
+  "title": "RM-R1: Reward Modeling as Reasoning",
+  "authors": [
+    "Xiusi Chen",
+    "Gaotang Li",
+    "Ziqi Wang",
+    "Bowen Jin",
+    "Cheng Qian",
+    "Yu Wang",
+    "Hongru Wang",
+    "Yu Zhang",
+    "Denghui Zhang",
+    "Tong Zhang",
+    "Hanghang Tong",
+    "Heng Ji"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2025 (ICLR 2026 接收)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2505.02387",
+  "url": "https://arxiv.org/abs/2505.02387",
+  "code_repo": "https://github.com/RM-R1-UIUC/RM-R1",
+  "author_lab": "UIUC (Heng Ji / Hanghang Tong / Tong Zhang 组)",
+  "problem_type": "GRPO 变体 / 生成式 Reward Model (ReasRM)",
+  "key_contribution": "提出 Reasoning Reward Model (ReasRM) 新范式：将 reward modeling 本身建模为 reasoning 任务——给定 query 和两个回答，RM 先生成 Chain-of-Rubrics (自发现评价维度或自己解题) 再打分。用 distillation + GRPO (RLVR) 两阶段训练这个 RM，最终在 RewardBench/RM-Bench/RMB 三项均值上相对 prior SOTA (含 GPT-4o / INF-ORM-Llama3.1-70B) 提升最高 4.9 个百分点，相对 baseline instruct 最高 13.8 个百分点。",
+  "research_question": "能否通过把 reward modeling 本身变成一个需要显式 reasoning 的任务 (先生成 rubric/solution 再打分)，让 RM 获得更强的可解释性与判别准确性？对比 DeepSeek-R1 '不要 RM、用 rule-based' 路线，反向让 RM 更会 reasoning 是否可行？",
+  "improvement_axis": [
+    "reward_design",
+    "loss_aggregation",
+    "sampling"
+  ],
+  "learning_paradigm": "SFT (distillation) + RLVR (用 GRPO 训练 RM 本身)",
+  "method_summary": "RM-R1 把 reward modeling 重新定义为 reasoning 任务 (ReasRM)：给定 query 和两个候选回答，RM 先判断任务类型 (Chat / Reasoning)，然后走 Chain-of-Rubrics 流程——对 Chat 任务在 <rubric> 标签内自生成带权重的评价维度再比对，对 Reasoning 任务在 <solution> 标签内自己解题再用该解评价两个回答，最后在 <answer>[[A/B]]</answer> 内输出偏好。训练分两阶段：(1) 从 Claude-3.7-Sonnet 和 OpenAI-o3 蒸馏约 9K 条高质量 reasoning trace 做 SFT 冷启动 (单 epoch)；(2) 在全量 64K 偏好数据上用 GRPO 做 RLVR，reward 为规则可验证的二元信号 (预测偏好对则 +1、错则 -1)。论文强调 RL alone (cold start) 会不稳定过拟合，必须 distillation warmstart 先行。",
+  "base_algorithm": "GRPO (用于训练 RM 本身；RM 部署时属于 learned reward model)",
+  "advantage_computation": "group-relative (mean-std)——每个 prompt 采样 7 条 rollout，组内对 reward 做 (R_i - mean) / std 归一化作为共享 token-level 优势 A_i",
+  "importance_ratio_level": "token-level (标准 GRPO)",
+  "clip_strategy": "symmetric (标准 GRPO clip ratio = 0.2)",
+  "loss_aggregation": "per-token mean (标准 GRPO 每 token 平均)",
+  "kl_handling": "per-token KL penalty (KL coefficient = 1e-3，非常小)",
+  "sampling_strategy": "vanilla group，每 prompt 7 条 rollout，温度 1.0、top-p 1.0；数据集为 Skywork-Reward-Preference-80K-v0.2 (~54K) + Code-Preference-Pairs (8K) + Math-Step-DPO-10K (10K) 混合共约 64K 偏好对",
+  "critic_used": "no (GRPO critic-free)",
+  "reward_source": "rule-based verifiable (训练 RM 阶段)；部署时 RM-R1 自身作为 learned reward model 输出偏好，属于 generative outcome RM",
+  "entropy_regularization": "none (无显式 entropy term；未启用 clip-higher)",
+  "base_model": "Qwen2.5-Instruct 7B/14B/32B 与 DeepSeek-R1-Distill-Qwen 7B/14B/32B 共 6 个变体",
+  "benchmark_suite": "RewardBench (通用偏好 RM 基准)、RM-Bench (Chat/Math/Code/Safety 细分)、RMB (Multi-domain Reward Model Benchmark) 共三项",
+  "headline_metric": "RM-R1-DeepSeek-Distill-Qwen-32B 在三项基准均值达 81.5%，相对 GPT-4o (77.7% 均值) 提升 3.8 pp；细项上 RM-R1-Qwen-Instruct-32B RewardBench 91.4% (对比 GPT-4o 86.7%)、RM-R1-DeepSeek-Distill-32B RM-Bench 83.9% (math 91.8% / code 74.1%，对比 GPT-4o RM-Bench 72.5%)、RM-R1-Qwen-32B RMB 73.0%；论文摘要宣称 up to 4.9% 相对 prior SOTA、up to 13.8% 相对 baseline 的增益",
+  "vs_grpo_delta": "RM-R1 是 GRPO 的应用而非改进：用 GRPO 训练 RM。与 baseline 对比的关键数字：(1) 相对 GPT-4o 三项均值 +3.8~4.9 pp；(2) RM-R1-14B 超越 Self-taught-evaluator-Llama-70B 约 2 pp 尽管体量小 5×；(3) 超越 INF-ORM-Llama3.1-70B；(4) 消融显示 distillation 单独约 +3%，加 rubric 再 +0.7%，加 task categorization 再 +0.7%，RLVR 最终叠加至 ~+5.6 pp over baseline instruct 模型",
+  "baselines": "GPT-4o / GPT-4-Turbo / Claude-3.5-Sonnet / Llama-3.1-Nemotron-70B-Reward / INF-ORM-Llama3.1-70B / Skywork-Reward / Self-taught-evaluator-Llama-70B / baseline Qwen2.5-Instruct 和 DeepSeek-R1-Distill 未微调版本",
+  "training_steps": "蒸馏约 9K 样本单 epoch；RL 阶段在 ~64K 偏好对上训练 (具体 step 数未在 abstract 公布)",
+  "compute_cost": "论文未单独披露总 GPU 小时；训练 batch size 1024、mini-batch 128",
+  "stability_issue_addressed": "RL alone cold-start 情境下 GRPO 在 RM 训练上会不稳定/过拟合；论文通过 distillation warmstart 解决此问题",
+  "effective_tricks": [
+    "Chain-of-Rubrics：先生成 rubric/solution 再打分，相比直接输出偏好提升显著",
+    "Task Categorization：先把任务分为 Chat vs Reasoning 两类走不同模板",
+    "Distillation warmstart：从 Claude-3.7-Sonnet + O3 蒸馏 9K reasoning trace 做 SFT 冷启动，避免 RL cold-start 失败",
+    "RLVR (GRPO + 二元规则 reward)：训练过程可验证、可审计",
+    "基于已有 reasoning LLM (DeepSeek-R1-Distill) 做 base 比纯 Instruct 基座效果更好 (32B 上 RM-Bench 83.9 vs 79.1)"
+  ],
+  "ineffective_tricks": [
+    "纯 RL cold start (无 distillation warmstart)：不稳定且过拟合",
+    "传统 scalar RM head：无法捕获需要多步推理的偏好判断"
+  ],
+  "ablation_dimensions": [
+    "distillation only vs distillation + RL",
+    "with vs without Chain-of-Rubrics",
+    "with vs without task categorization (Chat/Reasoning)",
+    "Qwen2.5-Instruct base vs DeepSeek-R1-Distill base",
+    "模型 size 7B/14B/32B 的 scaling"
+  ],
+  "reproducibility": "yes (GitHub https://github.com/RM-R1-UIUC/RM-R1 开源代码、训练脚本；HuggingFace collection gaotang/rm-r1-681128cdab932701cad844c8 发布 6 个模型权重；训练数据 Skywork-Reward-Preference-80K-v0.2 + Code-Preference-Pairs + Math-Step-DPO-10K 均为公开数据集)",
+  "follow_up_citation_count": "arXiv 2025 年 5 月首发，截至 2026-04 已被 ICLR 2026 接收并在 RLVR/生成式 RM 方向被广泛引用；具体计数待定",
+  "_sources": [
+    "https://arxiv.org/abs/2505.02387",
+    "https://arxiv.org/html/2505.02387v4",
+    "https://github.com/RM-R1-UIUC/RM-R1",
+    "https://www.emergentmind.com/papers/2505.02387",
+    "https://huggingface.co/collections/gaotang/rm-r1-681128cdab932701cad844c8"
+  ],
+  "_evidence": {
+    "title": "arXiv abs page 2505.02387",
+    "authors": "arXiv abs page 2505.02387 author list",
+    "venue": "arXiv abs 显示 'Accepted to ICLR 2026'",
+    "key_contribution": "论文 abstract：'outperforming much larger open-weight models (e.g., INF-ORM-Llama3.1-70B) and proprietary ones (e.g., GPT-4o) by up to 4.9%' + 'up to 13.8%' over baselines",
+    "method_summary": "论文 html v4 Section 2-3 训练 pipeline 描述",
+    "base_model": "论文释出 6 个变体：Qwen2.5-Instruct {7,14,32}B + DeepSeek-R1-Distill-Qwen {7,14,32}B",
+    "headline_metric": "论文 html 表格：RM-R1-Qwen-32B RewardBench 91.4 / RMB 73.0；RM-R1-DSR-Distill-32B RM-Bench 83.9 (math 91.8, code 74.1)；三项均值 81.5 vs GPT-4o 77.7",
+    "advantage_computation": "论文 Section 'GRPO Hyperparameters'：group of 7 rollouts，mean-std normalization",
+    "kl_handling": "论文：KL coefficient 1e-3",
+    "clip_strategy": "论文：clip ratio 0.2",
+    "reward_source": "论文：'correctness-based reward: +1 if predicted preference matches ground truth, -1 otherwise'",
+    "effective_tricks": "论文 ablation：distillation +3%，+rubric +0.7%，+task categorization +0.7%，total +5.6 pp over baseline",
+    "vs_grpo_delta": "论文 abstract 宣称 'up to 4.9%' over prior SOTA，'up to 13.8%' over baselines",
+    "reproducibility": "GitHub README 确认代码与训练脚本开源；HuggingFace collection 6 个权重",
+    "code_repo": "https://github.com/RM-R1-UIUC/RM-R1"
+  },
+  "uncertain": [
+    "vs_grpo_delta 的精确拆分：'up to 4.9%' 是在 3 个 benchmark 均值 vs GPT-4o (~3.8 pp) 还是 vs INF-ORM-Llama3.1-70B (未见单项数字)——论文 abstract 模糊表述，具体细项按 HTML v4 表格给出",
+    "follow_up_citation_count 精确数字未获取 (Semantic Scholar 未检索)",
+    "RL 阶段的总 step 数、总 rollout tokens、总 GPU 小时论文未明确披露，仅给出 batch size/mini-batch"
+  ]
+}

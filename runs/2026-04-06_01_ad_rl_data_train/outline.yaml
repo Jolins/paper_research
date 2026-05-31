@@ -1,0 +1,165 @@
+topic: "自动驾驶领域强化学习数据组织与训练效率提升"
+topic_ids: [ad-reinforcement-learning]
+research_mode: question
+research_question: "自动驾驶领域强化学习相关数据如何组织，如何提高训练效率"
+run_id: "2026-04-06_01_ad_rl_data_train"
+run_num: 1
+items:
+  # === 问题 1: 数据组织 ===
+
+  # 1a. Offline RL 数据收集与质量控制
+  - name: "AD4RL: Autonomous Driving Benchmarks for Offline Reinforcement Learning with Value-based Dataset"
+    type: dataset_or_benchmark
+    category: "Offline RL 数据收集与质量控制"
+    venue: "arXiv 2025"
+    description: "提供 19 个 AD offline RL 数据集（含真实人类驾驶数据）和 7 种算法基准，唯一的标准化 benchmark"
+    url: "https://arxiv.org/abs/2404.02429"
+
+  - name: "Mining the Long Tail: A Comparative Study of Data-Centric Criticality Metrics for Robust Offline RL in Autonomous Motion Planning"
+    type: paper
+    category: "Offline RL 数据收集与质量控制"
+    venue: "arXiv 2025"
+    description: "通过 data-centric criticality metrics 从大规模数据中挖掘长尾安全关键场景，提升 offline RL 数据质量"
+    url: "https://arxiv.org/abs/2508.18397"
+
+  # 1b. Offline RL / Offline-to-Online 数据利用
+  - name: "ZTRS: Zero-Imitation End-to-end Autonomous Driving with Trajectory Scoring"
+    type: paper
+    category: "Offline-to-Online 数据利用"
+    venue: "arXiv 2025"
+    description: "首个完全抛弃 imitation learning 的 E2E AD 框架，纯粹通过 offline RL + Exhaustive Policy Optimization 从 reward 学习"
+    url: "https://arxiv.org/abs/2510.24108"
+
+  - name: "The Three Regimes of Offline-to-Online Reinforcement Learning"
+    type: paper
+    category: "Offline-to-Online 数据利用"
+    venue: "arXiv 2026"
+    description: "系统性分析 offline-to-online RL 的三阶段范式，为预训练后在线微调提供理论指导"
+    url: "https://arxiv.org/abs/2510.01460"
+
+  # 1c. 生成式数据增强与场景合成
+  - name: "Gen-Drive: Enhancing Diffusion Generative Driving Policies with Reward Modeling and RL Fine-tuning"
+    type: paper
+    category: "生成式数据增强与场景合成"
+    venue: "ICRA 2025"
+    description: "NVIDIA 提出 generation-then-evaluation 范式，用 VLM 辅助收集偏好数据训练场景评估器，再用 RL 微调 diffusion 模型"
+    url: "https://research.nvidia.com/labs/avg/publication/huang.weng.etal.icra2025/"
+
+  - name: "DiffusionDriveV2: RL-Constrained Truncated Diffusion Modeling in End-to-End Autonomous Driving"
+    type: paper
+    category: "生成式数据增强与场景合成"
+    venue: "arXiv 2025"
+    description: "用 GRPO 对 diffusion 模型做 RL 微调，NAVSIM v1 PDMS 91.2 SOTA，有开源代码"
+    url: "https://arxiv.org/abs/2512.07745"
+
+  # 1d. 经验回放与数据采样策略
+  - name: "Prioritized Generative Replay"
+    type: paper
+    category: "经验回放与数据采样"
+    venue: "ICLR 2025 Oral"
+    description: "用条件 diffusion 模型参数化 agent 记忆，结合 curiosity/value-based relevance function 引导生成，提升 sample efficiency"
+    url: "https://openreview.net/forum?id=5IkDAfabuo"
+
+  - name: "Efficient Diversity-based Experience Replay (EDER)"
+    type: paper
+    category: "经验回放与数据采样"
+    venue: "IJCAI 2025"
+    description: "用行列式点过程（DPP）建模样本多样性，优先回放多样性高的样本，显著提升效率"
+    url: "https://www.ijcai.org/proceedings/2025/788"
+
+  # === 问题 2: 训练效率 ===
+
+  # 2a. Model-based RL 与世界模型加速训练
+  - name: "DreamerAD: Efficient Reinforcement Learning via Latent World Model for Autonomous Driving"
+    type: paper
+    category: "世界模型加速训练"
+    venue: "arXiv 2026"
+    description: "首个潜在世界模型 RL 框架，shortcut forcing 将 diffusion 采样从 100 步压缩到 1 步（80x 加速），NavSim v2 EPDMS 87.7 SOTA"
+    url: "https://arxiv.org/abs/2603.24587"
+
+  - name: "AdaWM: Adaptive World Model based Planning for Autonomous Driving"
+    type: paper
+    category: "世界模型加速训练"
+    venue: "ICLR 2025"
+    description: "解决世界模型 pretrain-finetune 中的分布偏移问题，通过 mismatch identification + LoRA alignment 实现高效自适应"
+    url: "https://openreview.net/forum?id=NEu8wgPctU"
+
+  - name: "Raw2Drive: Reinforcement Learning with Aligned World Models for End-to-End Autonomous Driving"
+    type: paper
+    category: "世界模型加速训练"
+    venue: "NeurIPS 2025"
+    description: "首个从原始多视图图像直接做 MBRL 的 E2E 框架，dual-stream 世界模型对齐机制，CARLA Leaderboard 2.0 唯一 RL 方法"
+    url: "https://arxiv.org/abs/2505.16394"
+
+  # 2b. Foundation Model 预训练 + RL 微调
+  - name: "Robust Autonomy Emerges from Self-Play (GIGAFLOW)"
+    type: paper
+    category: "Foundation Model + RL 微调"
+    venue: "ICML 2025"
+    description: "Apple 在 GIGAFLOW 模拟器中大规模自博弈 RL（1.6B km 驾驶数据），无需人类数据即达三个 benchmark SOTA"
+    url: "https://arxiv.org/abs/2502.03349"
+
+  - name: "MindDrive: VLA for Autonomous Driving via Online Reinforcement Learning"
+    type: paper
+    category: "Foundation Model + RL 微调"
+    venue: "arXiv 2025"
+    description: "小米，首个证明 online RL 对 VLA 有效的工作，双 LoRA 架构将 reward 反馈到推理空间"
+    url: "https://arxiv.org/abs/2512.13636"
+
+  - name: "DiffusionDrive: Truncated Diffusion Model for Real-Time End-to-End Autonomous Driving"
+    type: paper
+    category: "Foundation Model + RL 微调"
+    venue: "CVPR 2025 Highlight"
+    description: "Diffusion 模型用于 E2E 驾驶的基础方法，将去噪步骤截断实现实时推理"
+    url: "https://github.com/hustvl/DiffusionDrive"
+
+  # 2c. 课程学习与自适应训练
+  - name: "CurricuVLM: Safe Autonomous Driving via Personalized Safety-Critical Curriculum Learning with VLMs"
+    type: paper
+    category: "课程学习与自适应训练"
+    venue: "arXiv 2025"
+    description: "首次用 VLM 进行动态课程生成，分析 agent 行为弱点并生成定制训练场景，有开源代码"
+    url: "https://arxiv.org/abs/2502.15119"
+
+  - name: "Diverse and Adaptive Behavior Curriculum for Autonomous Driving"
+    type: paper
+    category: "课程学习与自适应训练"
+    venue: "ICRA 2025"
+    description: "Student-teacher 框架，teacher 用图网络 MARL 生成多样化交通行为，student 通过自适应课程学习"
+    url: "https://arxiv.org/abs/2507.19146"
+
+  # 2d. Sim-to-Real 与高效迁移
+  - name: "InDRiVE: Reward-Free World-Model Pretraining for Autonomous Driving via Latent Disagreement"
+    type: paper
+    category: "Sim-to-Real 与高效迁移"
+    venue: "arXiv 2025"
+    description: "DreamerV3 风格 MBRL agent，用潜在集成分歧作为内在动机进行 reward-free 预训练，实现 zero-shot 迁移"
+    url: "https://arxiv.org/abs/2512.18850"
+
+  - name: "V-Max: A Reinforcement Learning Framework for Autonomous Driving"
+    type: paper
+    category: "Sim-to-Real 与高效迁移"
+    venue: "RLC 2025"
+    description: "基于 Waymax + ScenarioNet 的开源 RL 框架，全 JAX 实现，训练-仿真一体化"
+    url: "https://arxiv.org/abs/2503.08388"
+
+  # 2e. 安全 RL 与多目标优化
+  - name: "Multi-Objective Reinforcement Learning for Adaptable Personalized Autonomous Driving"
+    type: paper
+    category: "安全 RL 与多目标优化"
+    venue: "ICRA 2025"
+    description: "MORL + preference-driven 优化，运行时通过连续权重向量调整驾驶风格，无需重训"
+    url: "https://arxiv.org/abs/2505.05223"
+
+  # 2f. Diffusion + RL 规划
+  - name: "Diffusion Planner: Diffusion-Based Planning for Autonomous Driving with Flexible Guidance"
+    type: paper
+    category: "Diffusion + RL 规划"
+    venue: "ICLR 2025 Oral"
+    description: "Transformer-based diffusion planner，联合建模预测与规划，通过 classifier guidance 实现安全自适应规划，nuPlan SOTA"
+    url: "https://arxiv.org/abs/2501.15564"
+
+execution:
+  batch_size: 3
+  items_per_agent: 2
+  output_dir: ./results

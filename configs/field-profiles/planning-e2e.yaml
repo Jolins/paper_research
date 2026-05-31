@@ -1,0 +1,52 @@
+# configs/field-profiles/planning-e2e.yaml
+# 规划与端到端驾驶特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 规划特化
+    fields:
+      - name: planning_paradigm
+        description: "规划范式: modular / end-to-end / hybrid / hierarchical"
+        required: true
+        detail_level: brief
+      - name: input_representation
+        description: "输入表示: raw sensor / BEV / vectorized scene / language + sensor"
+        required: true
+        detail_level: moderate
+      - name: output_representation
+        description: "输出表示: waypoints / trajectory / control commands / cost map"
+        required: true
+        detail_level: moderate
+      - name: action_space
+        description: "动作空间: waypoint / trajectory / control / hybrid"
+        required: true
+        detail_level: moderate
+      - name: safety_mechanism
+        description: "安全机制: rule-based fallback / learned constraint / shield / none"
+        required: false
+        detail_level: moderate
+      - name: interpretability
+        description: "可解释性: attention map / language explanation / intermediate representation / none"
+        required: false
+        detail_level: moderate
+      - name: simulator_or_real_world
+        description: "训练/评测环境: CARLA / nuPlan / Waymax / real-world / 混合"
+        required: true
+        detail_level: brief
+      - name: closed_loop_eval
+        description: "是否有闭环评测: yes / no"
+        required: true
+        detail_level: brief
+      - name: driving_score
+        description: driving score 数值（如有）
+        required: false
+        detail_level: brief
+      - name: route_completion
+        description: route completion 数值（如有）
+        required: false
+        detail_level: brief
+      - name: collision_rate
+        description: collision rate 数值（如有）
+        required: false
+        detail_level: brief

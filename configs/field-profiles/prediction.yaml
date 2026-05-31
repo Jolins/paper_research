@@ -1,0 +1,44 @@
+# configs/field-profiles/prediction.yaml
+# 运动预测特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 预测特化
+    fields:
+      - name: prediction_target
+        description: "预测对象: vehicle / pedestrian / cyclist / multi-class"
+        required: true
+        detail_level: brief
+      - name: prediction_type
+        description: "预测类型: marginal / joint / conditional / goal-conditioned"
+        required: true
+        detail_level: brief
+      - name: output_representation
+        description: "输出表示: trajectory / occupancy / heatmap / waypoints"
+        required: true
+        detail_level: moderate
+      - name: multimodality
+        description: "多模态预测: yes / no，模态数量"
+        required: false
+        detail_level: moderate
+      - name: horizon
+        description: 预测时间范围（如 3s / 5s / 8s）
+        required: false
+        detail_level: brief
+      - name: interaction_modeling
+        description: "交互建模: graph / attention / pooling / social force / none"
+        required: false
+        detail_level: moderate
+      - name: map_encoding
+        description: "地图编码方式: rasterized / vectorized / lane graph / polyline"
+        required: false
+        detail_level: moderate
+      - name: benchmark_dataset
+        description: 使用的数据集（如 Argoverse / nuScenes / Waymo / ETH-UCY）
+        required: true
+        detail_level: brief
+      - name: prediction_metrics
+        description: "预测指标: minADE / minFDE / miss rate / brier-minFDE"
+        required: false
+        detail_level: detailed

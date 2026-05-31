@@ -1,0 +1,134 @@
+{
+  "title": "V-Max: A Reinforcement Learning Framework for Autonomous Driving",
+  "authors": [
+    "Valentin Charraut",
+    "Wael Doulazmi",
+    "Thomas Tournaire",
+    "Thibault Buhet"
+  ],
+  "year": 2025,
+  "venue": "RLC 2025（Reinforcement Learning Conference / Reinforcement Learning Journal, vol. 6, pp. 2427-2451）",
+  "venue_tier": "tier_3",
+  "arxiv_id": "2503.08388",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2503.08388",
+  "code_repo": "https://github.com/valeoai/V-Max",
+  "project_page": null,
+  "problem_type": "系统论文",
+  "task": "urban driving（城市自动驾驶运动规划与决策）",
+  "key_contribution": "提出首个基于 Waymax 的全 JAX 实现开源 RL 研究框架 V-Max，集成 ScenarioMax 多数据集支持（WOMD/nuPlan/Argoverse 2）、可配置观测与奖励函数、多种 Transformer 编码器和标准 RL/IL 算法（SAC/PPO/BC），在单 L4 GPU 上实现训练-仿真一体化，SAC 策略在 WOMD 验证集上达到 97.86% 完成准确率和 0.892 V-Max 综合评分。",
+  "research_question": "如何构建一个标准化、高效、可扩展的 RL 研究框架，使自动驾驶 RL 研究能够在硬件加速仿真环境中系统地评估观测函数、奖励塑形、训练数据选择、网络架构和学习算法对性能和样本效率的影响？",
+  "learning_paradigm": "RL（支持在线 RL: SAC/PPO；同时支持 IL: BC 及混合 BC+SAC）",
+  "modality": "multi-modal（BEV 表示：轨迹特征 + 路网特征 + 交通灯特征 + 路径目标特征，自车坐标系）",
+  "method_summary": "V-Max 将 Waymax 硬件加速仿真器与 ScenarioMax 数据标准化工具相结合，构建端到端全 JAX 计算图。观测空间采用自车坐标系 BEV 表示，包含最近 8-16 个物体的轨迹特征（速度、朝向、尺寸）、2 米间隔采样的路网特征（方向、限速）、5 个最近交通灯状态、以及 10 个间隔 5 米的 SDC 路径目标点。动作空间为连续的加速度和转向角，通过自行车模型映射到车辆动力学。奖励函数采用三级层次结构：安全（碰撞/出路/闯红灯）、导航（安全+路线偏离+进度）、行为（导航+舒适性+限速）。框架重新实现了 nuPlan 评测指标并新增红灯违规和多车道占用检测，通过加权混合计算 V-Max 综合评分。",
+  "dataset": "Waymo Open Motion Dataset（WOMD，41,872 验证场景）；nuPlan 数据集（跨数据集泛化验证）；Argoverse 2（通过 ScenarioMax 支持）",
+  "metrics": {
+    "WOMD_closed_loop_non_reactive": {
+      "SAC_accuracy": "97.86%",
+      "SAC_collision_rate": "0.89%",
+      "SAC_vmax_score": 0.892,
+      "Expert_accuracy": "98.26%",
+      "Expert_collision_rate": "0.49%",
+      "Expert_vmax_score": 0.945,
+      "PDM_accuracy": "93.60%",
+      "PDM_collision_rate": "0.96%",
+      "PDM_vmax_score": 0.887,
+      "BC_accuracy": "79.42%",
+      "BC_collision_rate": "13.14%",
+      "BC_vmax_score": 0.721,
+      "PPO_accuracy": "90.75%",
+      "PPO_collision_rate": "7.81%",
+      "PPO_vmax_score": 0.784
+    },
+    "encoder_comparison": {
+      "LQ_accuracy": "97.45+-0.22%",
+      "LQ_collision": "1.73+-0.15%",
+      "LQ_vmax_score": "0.87+-0.01",
+      "Wayformer_accuracy": "96.08+-0.42%",
+      "MTR_accuracy": "95.94+-0.24%",
+      "MLP_accuracy": "87.54+-0.48%"
+    },
+    "cross_dataset": {
+      "WOMD_trained_on_nuPlan_accuracy": "87.73+-0.64%",
+      "WOMD_trained_on_nuPlan_vmax_score": "0.76+-0.01"
+    },
+    "reactive_eval": {
+      "SAC_accuracy": "98.5%",
+      "Expert_accuracy": "98.4%"
+    },
+    "adversarial_ReGentS": {
+      "SAC_accuracy": "76%",
+      "PDM_accuracy": "53%",
+      "IDM_accuracy": "43%"
+    },
+    "来源": "Table 5（基准对比）, Table 2（编码器对比）, Table 3（奖励塑形）, Table 4（跨数据集）, Table 6（反应式评估）, Table 7（对抗评估）"
+  },
+  "baselines": [
+    "Expert（专家轨迹上界）",
+    "SAC（Soft Actor-Critic）",
+    "PPO（Proximal Policy Optimization）",
+    "BC（Behavioral Cloning，Wayformer 编码器）",
+    "BC+SAC（混合训练）",
+    "PDM-Closed（基于规则的规划器）",
+    "IDM（Intelligent Driver Model）"
+  ],
+  "code_available": "yes",
+  "limitations": "1) 非反应式评估中当智能体偏离专家轨迹时导致不真实交互（如减速后被追尾）；2) 策略仍无法优化舒适性指标；3) SDC 路径重建在 JAX jitted 函数中可能存在误差；4) 驾驶难度呈长尾分布，大多数场景容易解决而少数场景挑战性极高；5) 设计为单智能体 RL，多智能体学习不如 GPUDrive；6) 框架不预设通用目标，需实践者自定义期望行为。",
+  "rl_paradigm": "online RL（SAC / PPO；同时支持 IL 基线 BC）",
+  "policy_type": "SAC（最优配置）/ PPO / actor-critic（Transformer 编码器 + MLP 策略头）",
+  "reward_design": "手工设计（三级层次化二值指示函数组合）",
+  "reward_components": [
+    "安全层：碰撞惩罚（-1）",
+    "安全层：出路惩罚（-1）",
+    "安全层：闯红灯惩罚（-1）",
+    "导航层：安全 + 偏离路线惩罚（-0.2）+ 行进进度奖励（+0.2）",
+    "行为层：导航 + 舒适性奖励（+0.2）+ 超速惩罚（-0.1）"
+  ],
+  "reward_conflict_handling": "层次化：三级嵌套结构，安全奖励为最底层（必须满足），导航奖励在安全基础上叠加路线与进度，行为奖励在导航基础上叠加舒适性与限速。导航奖励（进度 0.2 + 偏离 -0.2）通过网格搜索确定为最优配置。",
+  "curriculum_design": null,
+  "exploration_strategy": "SAC 的最大熵探索（自动温度调节，初始 alpha=0.2）；PPO 使用标准熵正则化（alpha=0.2）",
+  "action_space": "连续（加速度 + 转向角，通过自行车模型映射到车辆动力学）",
+  "observation_space": "vectorized（自车坐标系 BEV 向量化表示：最近 8-16 个物体的轨迹特征（速度/朝向/尺寸）+ 路网特征（2m 间隔采样的方向/限速）+ 5 个最近交通灯状态 + 10 个路径目标点（5m 间隔）；空间过滤：前方 50m、后方 5m、两侧 20m；时序上下文 1-5 步）",
+  "expert_data_source": "human driving（WOMD / nuPlan 真实驾驶日志，用于场景初始化和专家轨迹参考）",
+  "simulator_or_real_world": "Waymax（基于 WOMD 真实场景的硬件加速仿真器）",
+  "closed_loop_eval": "yes",
+  "driving_score": null,
+  "route_completion": "97.86%（SAC，WOMD 验证集闭环非反应式，Table 5 中 Accuracy 指标）",
+  "collision_rate": "0.89%（SAC，WOMD 验证集闭环非反应式，Table 5）",
+  "intervention_rate": null,
+  "long_horizon_planning": "未提及",
+  "data_source_type": "real-world logs（WOMD / nuPlan / Argoverse 2 真实驾驶日志，通过 ScenarioMax 统一格式化）",
+  "data_scale": "WOMD 验证集 41,872 场景；多智能体扩展 31,379 场景（平均 8.72 个可控智能体/场景）；每场景 9 秒时长、10 Hz 频率",
+  "training_efficiency_metric": "SAC 仅需 25M 步达到最优性能（对比 BC/PPO 需 200M 步）；单 L4 GPU 12-48 小时训练；V-Max 全流水线批处理吞吐量 4,609 SPS（32 场景批次），比 CPU 仿真器（nuPlan/MetaDrive/Nocturne）快 2-3 个数量级；反应式评估中 SAC 98.5% 准确率超过专家 98.4%",
+  "reward_design_method": "hand-crafted（三级层次化二值指示函数，通过网格搜索优化权重）",
+  "world_model_type": "none（无世界模型，直接在线 model-free RL）",
+  "sim_platform": "Waymax（通过 ScenarioMax 扩展支持 WOMD/nuPlan/Argoverse 2）",
+  "curriculum_strategy": "none",
+  "open_source_status": "code（GitHub 开源全部框架代码 + HuggingFace 托管预处理数据集）",
+  "uncertain": [
+    "doi",
+    "project_page",
+    "driving_score",
+    "intervention_rate",
+    "curriculum_design"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2503.08388",
+    "https://arxiv.org/html/2503.08388v3",
+    "https://github.com/valeoai/V-Max",
+    "https://rlj.cs.umass.edu/2025/papers/Paper295.html"
+  ],
+  "_evidence": {
+    "metrics.WOMD_closed_loop_non_reactive": "Table 5（论文原文）",
+    "metrics.encoder_comparison": "Table 2（论文原文）",
+    "metrics.cross_dataset": "Table 4（论文原文）",
+    "metrics.reactive_eval": "Table 6（论文原文）",
+    "metrics.adversarial_ReGentS": "Table 7（论文原文）",
+    "reward_components": "Section 4.3 / Equation 1-3（论文原文，三级奖励层次）",
+    "training_efficiency_metric.SPS": "Table 8（论文原文，吞吐量基准）",
+    "training_efficiency_metric.sample_efficiency": "Table 11（论文原文，SAC 25M vs BC/PPO 200M 步）",
+    "action_space": "Section 4.1（论文原文，连续自行车模型）",
+    "observation_space": "Section 4.2 / Table 1（论文原文，观测特征配置）",
+    "code_repo": "GitHub valeoai/V-Max（136 stars, 17 forks, Apache 许可证）"
+  }
+}

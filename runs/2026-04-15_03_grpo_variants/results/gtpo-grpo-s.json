@@ -1,0 +1,100 @@
+{
+  "title": "GTPO and GRPO-S: Token and Sequence-Level Reward Shaping with Policy Entropy",
+  "authors": [
+    "Hongze Tan",
+    "Zihan Wang",
+    "Jianfei Pan",
+    "Jinghao Lin",
+    "Hao Wang",
+    "Yifan Wu",
+    "Tao Chen",
+    "Zhihang Zheng",
+    "Zhihao Tang",
+    "Haihua Yang"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2508.04349",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2508.04349",
+  "url": "https://arxiv.org/abs/2508.04349",
+  "code_repo": "[uncertain: 论文未明确给出 GitHub 仓库链接]",
+  "author_lab": "[uncertain: 论文未在公开摘要/HTML 元数据中披露具体机构，作者姓名暗示国内团队]",
+  "problem_type": "GRPO 变体 — 基于 policy entropy 的 token/sequence 级 reward shaping",
+  "key_contribution": "指出 GRPO/DAPO 的 '粗粒度信用分配' 缺陷 — 同一 response 内所有 token 共享相同的 outcome reward，忽视了推理过程中关键决策点 (高熵 token) 与常规 token 的差异。提出两个 entropy-aware reward shaping 变体：(1) **GTPO (Group Token Policy Optimization)** 按 token 熵占比重新分配 reward (高熵 token 获更大正向奖励/更严苛惩罚)；(2) **GRPO-S** 按序列平均熵 Ĥ_i 做组内 reward 重分布。在 Qwen2.5-7B/32B base 上 AIME24 从 GRPO 的 46.01 提升到 GTPO 的 64.89 (7B) / 68.91 (32B)，超越 DAPO (54.16) 与 vanilla GRPO。",
+  "research_question": "GRPO/DAPO 把 outcome reward 均匀分给 response 所有 token 是否合理？能否用 policy entropy 区分关键推理决策点与常规 token，给关键点更强的学习信号？",
+  "improvement_axis": [
+    "reward_design",
+    "advantage_normalization",
+    "loss_aggregation"
+  ],
+  "learning_paradigm": "RL-zero / RLVR (pure RL from base model，rule-based verifiable reward + entropy-aware reshaping)",
+  "method_summary": "GTPO/GRPO-S 都基于 GRPO 框架，核心修改在 reward 分配：(1) **GTPO 公式**：对成功 response (o_i ∈ O⁺) 的 token t，shaped reward r̃_{i,t}⁺ = α_1·r_i + α_2·(H_{i,t}/Σ_k H_{k,t})·d_t，其中 H 为 token entropy，d_t 为该 step 中成功序列数；对失败 response，用倒数熵 1/H 作为惩罚权重 r̃_{j,t}⁻ = α_1·(-1) + α_2·((1/H_{j,t})/Σ_k(1/H_{n+k,t}))·h_t·(-1)，即高熵失败 token 反而被更轻惩罚 (因为它可能只是探索性试错)，低熵 (高自信) 的失败 token 被重罚。(2) **GRPO-S 公式**：按序列平均熵 Ĥ_i 做 reward shaping，r̂_i⁺ = β_1·r_i + β_2·(Ĥ_i/Σ_k Ĥ_k)·n。默认超参 α_1=β_1=1, α_2=β_2=0.1 (entropy 项权重较小，作为主 reward 的软调制)。底层 PPO clip 为 symmetric (1-ε, 1+ε)，advantage 仍按组内归一化。",
+  "base_algorithm": "GRPO (继承 group-relative advantage) + entropy-aware reward shaping",
+  "advantage_computation": "group-relative (mean-std) on shaped rewards：先对每个 token/sequence 做 entropy-aware reward shaping 得到 r̃ 或 r̂，再按组内正/负子集分别归一化 advantage；即 shaping 发生在 reward 层，advantage 计算保持 GRPO 组内 mean-std 结构。",
+  "importance_ratio_level": "token-level (GTPO) 与 sequence-level (GRPO-S) 两种变体分别对应 token/sequence 粒度的 importance ratio w_{i,t} 与 w̃_i",
+  "clip_strategy": "symmetric PPO-style clipping：clip(w, 1−ε, 1+ε)，未采用 Clip-Higher 非对称设计",
+  "loss_aggregation": "GTPO 用 token-level 聚合 (1/Σ|o_k| 按全部 token 总数归一)；GRPO-S 用 sequence-level 聚合 (1/G 按组大小归一)；两个变体分别代表两种 loss aggregation 选择",
+  "kl_handling": "[uncertain: 论文未显式讨论 KL 处理，可能继承 GRPO 默认的 per-token KL penalty 或完全移除]",
+  "sampling_strategy": "vanilla group — 标准 GRPO 组采样，group size G=16 (共 16 response per prompt)",
+  "critic_used": "no (critic-free, 继承 GRPO 的去 value network 设计)",
+  "reward_source": "rule-based verifiable outcome (base reward r_i ∈ {+1, -1}) + entropy-aware shaping term (α_2/β_2 · entropy weight · scale factor)，混合 base outcome + shaped entropy 信号；仍属 RLVR 范畴，未使用 learned RM 或 PRM",
+  "entropy_regularization": "explicit via reward shaping — 不同于传统 entropy bonus (加到 loss)，本文将 policy entropy 作为 reward 重分配权重嵌入到 reward 信号本身，实现 token/sequence 级差异化 credit assignment",
+  "base_model": "Qwen2.5-7B base, Qwen2.5-32B base (与 Dr. GRPO、DAPO 同基座以便横向对比)",
+  "benchmark_suite": [
+    "AIME 2024 (主指标 Pass@32)",
+    "AIME 2025 (Pass@32)",
+    "MATH 500"
+  ],
+  "headline_metric": "Qwen2.5-7B base 上：GTPO AIME24=64.89 / AIME25=26.67 / MATH500=80.16；GRPO-S AIME24=64.76 / AIME25=23.33 / MATH500=80.07。Qwen2.5-32B base 上：GTPO AIME24=68.91 / AIME25=36.67 / MATH500=85.72；GRPO-S AIME24=67.19 / AIME25=34.33 / MATH500=85.79。所有对比均为 Pass@32。",
+  "vs_grpo_delta": "Qwen2.5-7B AIME24: GTPO 64.89 vs vanilla GRPO 46.01 = **+18.88 点**; vs DAPO (Forking) 54.16 = +10.73 点；GRPO-S AIME24 64.76 与 GTPO 相近。MATH500 上 GTPO 80.16 vs GRPO 78.62 = +1.54 点 (MATH500 已高位，增益有限)。Qwen2.5-32B AIME24: GTPO 68.91 vs DAPO 较大提升。",
+  "baselines": [
+    "vanilla GRPO (Qwen2.5-7B AIME24=46.01)",
+    "DAPO (Forking, Qwen2.5-7B AIME24=54.16)",
+    "其他 GRPO 变体 (未全列 [uncertain])"
+  ],
+  "training_steps": "约 210 步收敛到最佳性能 (论文 §实验设置)",
+  "compute_cost": "64 GPUs，global batch 128，group size 16 (每 prompt 16 response)，lr 1e-6，prompt max 2048 / response max 4096 tokens",
+  "stability_issue_addressed": "GRPO/DAPO 的 **粗粒度 credit assignment** 问题：(1) 同 response 内所有 token 共享 reward，关键推理 step 与填充 token 被等同对待；(2) 高熵 (关键决策) token 与低熵 token 的学习信号无差异，导致 exploration 低效；(3) 失败 response 的硬性 -1 惩罚压制所有 token，包括正确的早期 step。GTPO/GRPO-S 通过 entropy 权重实现差异化信用分配缓解此问题。",
+  "effective_tricks": [
+    "Token-level entropy-aware reward shaping (GTPO): 按 H_{i,t} 重分配 reward，高熵成功 token 获更大正向信号",
+    "Inverse entropy penalty for failure tokens: 低熵 (高自信) 错误 token 被重罚，高熵错误 token 被轻罚 (保护探索)",
+    "Sequence-level entropy shaping (GRPO-S): 以序列平均熵 Ĥ_i 为粒度，适合长 CoT 稳定性",
+    "α_1=β_1=1, α_2=β_2=0.1 超参 (entropy 项作为软调制而非主信号)",
+    "保留 GRPO 的 group-relative advantage 骨架，只改 reward 层，兼容现有训练栈",
+    "正/负子集分别 normalization 避免两类梯度互相抵消"
+  ],
+  "ineffective_tricks": [
+    "过大的 entropy 权重 (β_2 > 0.1): Figure 5 敏感性分析显示 β_2 过大时性能下降，'excessive entropy bonus detracts from primary objective'",
+    "未区分成功/失败子集的 entropy shaping (单一全局归一化) — 会让两类梯度互抵"
+  ],
+  "ablation_dimensions": [
+    "entropy 权重 α_2/β_2 敏感性扫描 (0, 0.05, 0.1, 0.2, 0.5)",
+    "token-level (GTPO) vs sequence-level (GRPO-S) 聚合粒度",
+    "正/负子集分别 normalization vs 联合 normalization",
+    "方差减少理论证明 (Appendix B.1) 与 reward 守恒性证明 (Prop 2.2)",
+    "渐近一致性证明 (Prop 2.3)"
+  ],
+  "reproducibility": "partial — 论文给出完整公式、超参、训练 setup，可由社区按 ROLL/OpenRLHF 框架复现；但作者未在公开摘要/HTML 元数据中给出 GitHub 仓库链接，模型权重发布状态不明 [uncertain]",
+  "follow_up_citation_count": "低-中 — 2025-08 发布较新，v6 修订到 2026-02，引用尚未广泛累积 [uncertain: 具体数字]",
+  "uncertain": [
+    "code_repo",
+    "author_lab",
+    "kl_handling",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2508.04349",
+    "https://arxiv.org/abs/2508.04349v6",
+    "https://arxiv.org/pdf/2508.04349",
+    "https://arxiv.org/html/2508.04349v6",
+    "https://huggingface.co/papers/2508.04349"
+  ],
+  "_evidence": {
+    "headline_metric": "arXiv 2508.04349 v6 实验表：Qwen2.5-7B GTPO AIME24=64.89, GRPO-S=64.76, DAPO Forking=54.16, GRPO=46.01; Qwen2.5-32B GTPO AIME24=68.91, MATH500=85.72",
+    "vs_grpo_delta": "arXiv 2508.04349 实验表横向对比，GTPO 相对 vanilla GRPO 在 Qwen2.5-7B AIME24 上 +18.88 点",
+    "advantage_computation": "arXiv 2508.04349 §2 公式 r̃_{i,t}⁺ = α_1·r_i + α_2·(H_{i,t}/Σ H)·d_t 为 reward shaping；§2 Prop 2.2/2.3 证明 reward 守恒与渐近一致性",
+    "loss_aggregation": "arXiv 2508.04349 GTPO 为 1/Σ|o_k| token-level，GRPO-S 为 1/G sequence-level",
+    "training_steps": "arXiv 2508.04349 §实验设置：~210 step 收敛，64 GPUs，global batch 128，group size 16，lr 1e-6",
+    "ablation_dimensions": "arXiv 2508.04349 §敏感性分析 Figure 5：β_2 > 0.1 性能下降"
+  }
+}

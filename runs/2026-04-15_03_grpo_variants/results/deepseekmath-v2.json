@@ -1,0 +1,120 @@
+{
+  "title": "DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning",
+  "authors": "Zhihong Shao, Yuxiang Luo, Chengda Lu, Z.Z. Ren, Jiewen Hu, Tian Ye, Zhibin Gou, Shirong Ma, Xiaokang Zhang 等（DeepSeek-AI 团队；Zhihong Shao 与 Zhibin Gou 为原始 DeepSeekMath / GRPO 论文 arXiv:2402.03300 的核心作者）",
+  "year": 2025,
+  "venue": "arXiv preprint (2025-11)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2511.22570",
+  "url": "https://arxiv.org/abs/2511.22570",
+  "code_repo": "https://github.com/deepseek-ai/DeepSeek-Math-V2 ; 模型权重 https://huggingface.co/deepseek-ai/DeepSeek-Math-V2 （Apache 2.0，开源权重）",
+  "author_lab": "DeepSeek-AI",
+  "problem_type": "GRPO 变体 / learned verifier-based reward / 自验证推理",
+  "key_contribution": "DeepSeekMath 原团队（GRPO 起源团队）对自己 GRPO 路线的 v2 答卷。核心创新：将“静态规则奖励（final answer rule-based）”升级为“动态可验证奖励（LLM verifier + meta-verifier 联合打分）”，用 generator ↔ verifier 双模型迭代 GRPO 训练。首次在 685B MoE 规模实现开源权重的金牌级自然语言定理证明：Putnam 2024 118/120（超过人类最高 90 分）、IMO 2025 gold（6 题中做对 5 题）、CMO 2024 gold；并把 IMO-ProofBench 等 proof-based benchmark 作为核心评测。",
+  "research_question": "当最终答案奖励（rule-based final-answer reward）饱和后，如何继续提升模型的严格推理 / 证明能力？是否可以用 LLM 本身充当 reward model，用可扩展的 verifier + meta-verifier 联合为 proof-based 问题提供可靠奖励，并通过 generator ↔ verifier 的迭代优化实现“自可验证”的数学推理？",
+  "improvement_axis": [
+    "reward_design",
+    "sampling",
+    "advantage_normalization",
+    "loss_aggregation",
+    "infra"
+  ],
+  "learning_paradigm": "RLVR（verifiable reward）+ RL with learned LLM verifier（非静态 rule）+ 迭代自训练（generator/verifier 轮换）",
+  "method_summary": "基于 DeepSeek-V3.2-Exp-Base（685B 总参 MoE）。训练分为：(1) 用人类专家标注的 17,503 道 Art of Problem Solving + 奥数题（带 0/0.5/1 质量分）训练 LLM-based verifier（读题 + 候选证明 → 自然语言分析 + 离散分数）；(2) 训练 meta-verifier，读题 + 证明 + verifier 分析，评估 verifier 的分析是否忠实、是否真正指出了缺陷，使 meta-evaluated 平均分从 ≈0.85 提升到 ≈0.96；(3) 用 verifier + meta-verifier 的联合信号作为 reward，对 generator 做 GRPO 训练，奖励 = α·verifier_score + (1−α)·自评/meta 一致性，报告中 α=0.76 / β=0.24；(4) 用新 generator 产出的证明 + 自动化 meta 验证生成新的训练数据，进入下一轮 GRPO 迭代——“verifier 先行 → generator 跟进 → 数据自洽 → rejection fine-tune → 下一轮”；(5) 测试时对每题采 64 条候选证明 + 每条 64 份验证分析，保留 top-64 候选并进行 16 轮 refine 或直至通过全部 64 份验证。verifier 与 generator 共享同一 685B 基座权重，交替训练。",
+  "base_algorithm": "iterative GRPO with learned verifier loop（vanilla GRPO + 动态 learned reward + curriculum self-training；verifier 与 meta-verifier 也用 GRPO 训练）",
+  "advantage_computation": "group-relative（标准 GRPO：组内归一化，无 value 网络）",
+  "importance_ratio_level": "token-level（沿用 GRPO 标准 token-level importance ratio）[uncertain：论文未明确强调是否做改造]",
+  "clip_strategy": "symmetric PPO-style clipping（沿用 GRPO 标准，论文未声明 Clip-Higher 等非对称扩展）[uncertain]",
+  "loss_aggregation": "per-token mean（GRPO 默认）",
+  "kl_handling": "per-token KL penalty（GRPO 默认，相对 reference policy）[uncertain：是否被 reward 内化]",
+  "sampling_strategy": "两段：(a) 训练期 group sampling；(b) 测试期显式做 test-time scaling——每题 64 条初始证明候选 + 每条 64 份独立验证分析，保留 top-64，随后每条 top proof 采 8 份随机分析进行 16 轮迭代 refine 或直至通过全部 64 份验证（该“pool-of-proofs + iterative refinement”是其 Putnam 118/120 的关键）",
+  "critic_used": "no（沿用 GRPO 的无 critic 路线；但存在一个 LLM-based verifier 作为外部 reward model，二者是不同概念——verifier 不参与 policy 梯度，仅产生 reward）",
+  "reward_source": "learned verifier（iterative, self-generated）。具体是 ORM/OV-PRM 混合——verifier 对 **整篇证明** 输出 3 档离散分数（1 完整严谨 / 0.5 主线正确但局部有误 / 0 根本性错误），更接近 outcome-level 但通过自然语言分析实现了 step-level 诊断。Meta-verifier 再对 verifier 的分析本身打分，抑制幻觉式批判。reward = α · verifier_score + (1−α) · meta / self-agreement（α≈0.76, β≈0.24）。训练数据早期来自人类专家打分，后期通过自动化 meta 共识自举扩充。",
+  "entropy_regularization": "沿用 GRPO 默认（无显式 entropy bonus）[uncertain]",
+  "base_model": "DeepSeek-V3.2-Exp-Base（685B 总参数 MoE；官方 Hugging Face page 列出 Apache 2.0）",
+  "benchmark_suite": [
+    "Putnam 2024 (120 分满分，undergraduate)",
+    "IMO 2025 (国际数学奥林匹克，6 题 42 分满分)",
+    "CMO 2024 (中国数学奥林匹克)",
+    "IMO-ProofBench (proof-based evaluation)",
+    "IMO 2024 [uncertain]",
+    "HMMT / AIME [uncertain—论文重点不在 final-answer benchmark]"
+  ],
+  "headline_metric": "Putnam 2024: 118/120（scaled test-time compute；人类最高为 90 分）；IMO 2025: 解出 6 题中的 5 题，gold medal 水平；CMO 2024: gold medal 水平（含部分得分）；IMO-ProofBench 上取得 SOTA [uncertain: 具体数值]；meta-verified 平均质量从 ≈0.85 提升到 ≈0.96。",
+  "vs_grpo_delta": "相对 vanilla GRPO / DeepSeek-R1：论文明确指出“R1 风格的 final-answer RL”对 AIME/HMMT 等 quantitative benchmark 已饱和，但并没有自然发展出证明验证能力，在不涉及数值答案的严格推导题（如 IMO 证明题）上表现羸弱。DeepSeekMath-V2 用 verifier 作为动态 reward，使模型获得“自我验证 + 迭代修复”能力，从而在 Putnam 2024 达到 118/120（远超 DeepSeek-R1 在 proof-based 题目的水平）并在 IMO 2025 / CMO 2024 达到 gold medal。论文未给出与 DeepSeek-R1 在完全相同 proof benchmark 上的并列数值 [uncertain]。",
+  "baselines": [
+    "DeepSeek-R1 (原 final-answer GRPO reasoning 模型)",
+    "DeepSeek-V3 base",
+    "DeepSeekMath v1 (arXiv 2402.03300)",
+    "Gemini 2.5 Pro (IMO 2025 对照) [uncertain]",
+    "OpenAI o1 / o3 系列 (proof benchmark 对照) [uncertain]",
+    "人类 IMO / Putnam / CMO 选手得分"
+  ],
+  "training_steps": "未披露具体 step 数；迭代 curriculum 由若干轮 verifier→generator→rejection-FT 构成，每轮都从前一轮 generator 产出的证明和 meta 共识中构造新训练数据 [uncertain]",
+  "compute_cost": "未披露 GPU 小时；测试时显式消耗大量算力（每题 64 条 proof × 64 份分析 × 16 轮 refine），“scaled test-time compute”是 Putnam 118/120 的前提 [uncertain: 具体 FLOPs]",
+  "stability_issue_addressed": [
+    "final-answer RL 饱和后无法继续提升严格推理（reward saturation）",
+    "rule-based reward 对 proof 无法评分（reward 可扩展性）",
+    "verifier 幻觉 / 假批判（由 meta-verifier 的二级评估抑制，质量从 0.85 升到 0.96）",
+    "reward hacking（verifier + meta 联合一致性约束）",
+    "hard-to-verify proof 的自动化标注（自动化 meta 共识代替人工）",
+    "长证明的 context 限制（通过把前一轮 proof + analysis 作为上下文做 sequential refinement）"
+  ],
+  "effective_tricks": [
+    "LLM-based verifier with 3-level discrete score (0/0.5/1)：将自然语言分析与离散 reward 解耦",
+    "Meta-verifier 做 verifier 的二级一致性检查，压制幻觉式差评",
+    "Verifier 与 generator 共享基座、交替 GRPO 训练（迭代 self-improvement）",
+    "奖励加权 α=0.76 给 verifier score, β=0.24 给自评一致性",
+    "17,503 道 AoPS 与 post-2010 奥数题 + 人类专家打分作为 verifier 冷启数据",
+    "自动化 meta 共识：n 次独立验证 + 每份分析 m 次 meta 验证 + 多数共识 → 为 hard-to-verify proof 自动打标",
+    "Test-time scaling：pool of 64 proofs × 64 verifications × 16 轮 refinement（Putnam 118/120 的直接原因）",
+    "Sequential refinement 把前一轮 proof + 分析作为下一轮 context（突破长证明的单次 context 限制）"
+  ],
+  "ineffective_tricks": [
+    "单纯 final-answer rule reward（DeepSeek-R1 路线）：论文明确指出该路线在 proof-based 严格推理上已饱和、无法继续进步，是 V2 改造的动因",
+    "纯人工标注 verifier 数据：规模不可扩展，必须由 meta 共识自动化扩充 [uncertain: 论文是否明确以“无效”措辞"
+  ],
+  "ablation_dimensions": [
+    "verifier vs no-verifier（是否使用 learned verifier 作为 reward）",
+    "meta-verifier 的有无（质量从 0.85 → 0.96 的归因）",
+    "reward 加权系数 α/β",
+    "test-time pool 大小 / refinement 轮数（64 samples × 16 iters）",
+    "verifier 训练数据规模 (17,503 人工样本 + 自动化扩充)",
+    "GRPO 迭代轮数（verifier → generator → rejection FT）"
+  ],
+  "reproducibility": "partial → yes（模型权重在 Hugging Face 以 Apache 2.0 开源：https://huggingface.co/deepseek-ai/DeepSeek-Math-V2；GitHub https://github.com/deepseek-ai/DeepSeek-Math-V2 提供说明与推理代码；训练代码与 verifier 数据开源情况需进一步确认）",
+  "follow_up_citation_count": "2025-11 发布，截至 2026-04 时间较短，已被视为 GRPO/verifier-loop 路线 v2 代表并被讨论，但精确引用数未记入 [uncertain]",
+  "_sources": [
+    "https://arxiv.org/abs/2511.22570",
+    "https://arxiv.org/pdf/2511.22570",
+    "https://arxiv.org/html/2511.22570v1",
+    "https://huggingface.co/deepseek-ai/DeepSeek-Math-V2",
+    "https://huggingface.co/papers/2511.22570",
+    "https://github.com/deepseek-ai/DeepSeek-Math-V2",
+    "https://www.marktechpost.com/2025/11/28/deepseek-ai-releases-deepseekmath-v2-the-open-weights-maths-model-that-scored-118-120-on-putnam-2024/",
+    "https://www.emergentmind.com/papers/2511.22570",
+    "https://zhihongshao.github.io/"
+  ],
+  "_evidence": {
+    "base_model": "HuggingFace deepseek-ai/DeepSeek-Math-V2 README + MarkTechPost: '685B parameter mixture of experts built on DeepSeek-V3.2-Exp-Base'",
+    "verifier_training": "arXiv 2511.22570 abstract + MarkTechPost: verifier trained with GRPO, reads problem + candidate proof, outputs natural language analysis + discrete score (0/0.5/1); 17,503 AoPS/olympiad problems with human expert labels",
+    "meta_verifier": "arXiv 2511.22570 + MarkTechPost: meta-verifier raises average meta-evaluated quality from ~0.85 to ~0.96",
+    "reward_weighting": "MarkTechPost: 'α = 0.76 for proof quality and β = 0.24 for self-analysis components'",
+    "putnam_score": "arXiv 2511.22570 abstract: '118/120 on Putnam 2024 with scaled test-time compute' (human max 90)",
+    "imo_cmo": "arXiv 2511.22570 abstract: 'gold-level scores on IMO 2025 and CMO 2024'; MarkTechPost: '5 of 6 problems on IMO 2025'",
+    "test_time_compute": "arXiv 2511.22570 HTML + MarkTechPost: 64 initial proofs × 64 verifications, iteratively refined top-64 over 16 iterations",
+    "vs_deepseek_r1": "arXiv 2511.22570: R1-style final-answer RL saturated on AIME/HMMT, does not develop proof-verification ability, motivates V2",
+    "open_weights": "HuggingFace deepseek-ai/DeepSeek-Math-V2: Apache 2.0 license; GitHub deepseek-ai/DeepSeek-Math-V2"
+  },
+  "uncertain": [
+    "token-level 还是 sequence-level importance ratio（论文未强调）",
+    "是否使用 Clip-Higher 等非对称 clipping（未声明，默认对称 GRPO 风格）",
+    "KL 处理细节",
+    "entropy regularization 细节",
+    "与 DeepSeek-R1 在 proof-based benchmark 上的并列数值",
+    "训练总 step / GPU 小时",
+    "IMO-ProofBench 的具体 SOTA 数值",
+    "“纯人工标注 verifier 数据不可持续”这一观点论文措辞",
+    "follow-up citation 数量",
+    "HMMT/AIME 等 final-answer benchmark 是否在论文中给出"
+  ]
+}

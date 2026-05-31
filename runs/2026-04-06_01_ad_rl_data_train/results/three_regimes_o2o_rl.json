@@ -1,0 +1,97 @@
+{
+  "title": "The Three Regimes of Offline-to-Online Reinforcement Learning",
+  "authors": [
+    "Lu Li",
+    "Tianwei Ni",
+    "Yihao Sun",
+    "Pierre-Luc Bacon"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2025 (ICLR 2026 投稿，OpenReview 可查，2026-02 更新至 v3)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2510.01460",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2510.01460",
+  "code_repo": null,
+  "project_page": null,
+
+  "problem_type": "方法论文（系统性实证研究）",
+  "task": "offline-to-online 强化学习的在线微调策略选择（通用控制任务: locomotion, navigation, manipulation, multi-task）",
+  "key_contribution": "提出 stability-plasticity 原则，将 offline-to-online RL 的在线微调行为系统性划分为三个范式 (Superior / Inferior / Comparable Regime)。通过 63 组实验设置的大规模实证研究验证该框架，在 45/63 场景中预测正确（71%），仅 3 例出现反向错误。为实践者提供了基于预训练策略与离线数据相对性能的微调策略选择指南。",
+  "research_question": "为什么 offline-to-online RL 中，同一微调策略在不同设置下表现不一致？能否建立一个统一框架来解释并指导微调策略选择？",
+
+  "learning_paradigm": "offline RL + online RL (offline-to-online fine-tuning)",
+  "modality": "低维状态向量 (D4RL 标准观测)",
+  "method_summary": "本文提出将 offline-to-online RL 的最终性能分解为 '先验知识 + 稳定性（知识退化） + 可塑性（在线新知识）'。基于预训练策略 J(pi_0) 与离线数据集隐含策略 J(pi_D) 的相对性能，定义三个范式：(1) Superior Regime: J(pi_0) > J(pi_D)，应优先保护预训练策略的知识；(2) Inferior Regime: J(pi_0) < J(pi_D)，应优先保护离线数据集的知识；(3) Comparable Regime: J(pi_0) ≈ J(pi_D)，两种策略表现相近。论文使用 CalQL、ReBRAC 和 BC 三种预训练算法，在 D4RL 四个领域 21 种数据-任务组合上进行实验，比较 6 种代表性微调方法（最小基线、在线数据预热、离线 RL 正则化、离线数据回放、带参数重置的回放、混合方法），每组 10 个随机种子，共 500k 环境步数的在线微调。",
+
+  "dataset": "D4RL benchmark: MuJoCo locomotion (halfcheetah, hopper, walker2d; random/medium/expert 变体)、AntMaze navigation (large-diverse, large-play, ultra-diverse)、Adroit manipulation (pen, door, relocate; binary 变体)、Kitchen multi-task (partial, mixed, complete)",
+  "metrics": "J(pi): 期望折扣回报；Stability(l): 相对基线 l 的最差性能下降；Plasticity: 训练过程中最大改善幅度；IQM (Interquartile Mean) 用于鲁棒性能对比；双侧 t 检验 (alpha=0.05) 用于统计显著性；Confusion Matrix 准确率: 45/63 正确 (71%)，仅 3/63 反向错误 (5%) (Table 1)",
+  "baselines": [
+    "Minimal baseline (标准在线 RL 无修改)",
+    "pi_0-centric: 在线数据预热 (5000 步)",
+    "pi_0-centric: 离线 RL 正则化",
+    "D-centric: 离线数据回放 (alpha=0.5)",
+    "D-centric: 离线数据回放 + 参数重置",
+    "Mixed: 离线回放 + 正则化"
+  ],
+
+  "code_available": "no",
+  "limitations": "将行为离散化为三个范式是一种简化，实际系统往往处于连续谱上；其他数据集特征（如覆盖度、多样性）虽然重要但难以一致性地捕捉；Comparable Regime 中性能差距较小，结果对实现细节敏感；未涉及自动驾驶或高维输入等复杂场景",
+
+  "rl_paradigm": "offline-to-online",
+  "policy_type": "CalQL / ReBRAC / BC（预训练阶段使用，在线微调阶段使用各类微调策略）",
+  "reward_design": "手工设计（使用 D4RL 标准环境内置 reward）",
+  "reward_components": "D4RL 各环境标准 reward（locomotion 的速度/能耗、AntMaze 的目标到达、Adroit 的操作成功、Kitchen 的子任务完成）",
+  "reward_conflict_handling": null,
+  "curriculum_design": null,
+  "exploration_strategy": "在线微调阶段的探索策略是论文研究的核心变量之一: 包括在线数据预热、离线数据回放、正则化约束等不同组合",
+
+  "action_space": "连续（D4RL MuJoCo/AntMaze/Adroit/Kitchen 标准连续动作空间）",
+  "observation_space": "低维状态向量（D4RL 标准 vectorized 观测）",
+  "expert_data_source": "D4RL 标准离线数据集（包含 random/medium/expert 等不同质量的数据）",
+  "simulator_or_real_world": "MuJoCo 仿真器（D4RL 标准环境）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": null,
+  "route_completion": null,
+  "collision_rate": null,
+  "intervention_rate": null,
+  "long_horizon_planning": "未提及",
+
+  "data_source_type": "simulator (D4RL 标准离线数据集，由仿真器中不同质量策略采集)",
+  "data_scale": "D4RL 标准规模; 在线微调阶段每组 500k 环境步数",
+  "training_efficiency_metric": null,
+  "reward_design_method": "hand-crafted (D4RL 环境内置 reward)",
+  "world_model_type": "none",
+  "sim_platform": "custom (MuJoCo/D4RL 标准环境)",
+  "curriculum_strategy": "none",
+  "open_source_status": "none",
+
+  "uncertain": [
+    "doi",
+    "code_repo",
+    "project_page",
+    "venue_tier",
+    "reward_conflict_handling",
+    "driving_score",
+    "route_completion",
+    "collision_rate",
+    "intervention_rate",
+    "training_efficiency_metric",
+    "curriculum_design"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2510.01460",
+    "https://arxiv.org/html/2510.01460v1",
+    "https://openreview.net/forum?id=qkddTMfmdn",
+    "https://huggingface.co/papers/2510.01460",
+    "https://mila.quebec/en/directory/lu-li"
+  ],
+  "_evidence": {
+    "metrics": "arXiv 论文原文 Table 1 (Confusion Matrix: 45/63 正确, 5% 反向错误)",
+    "method_summary": "arXiv 论文原文 Section 3 (stability-plasticity 分解公式) 及 Section 4 (三个范式定义)",
+    "baselines": "arXiv 论文原文 Section 5.2 (6 种微调方法定义)",
+    "dataset": "arXiv 论文原文 Section 5.1 (21 种 D4RL 数据-任务组合)",
+    "limitations": "arXiv 论文原文 Section 7 (Limitations and Discussion)"
+  }
+}

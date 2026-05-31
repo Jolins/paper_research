@@ -1,0 +1,338 @@
+field_categories:
+- category: 论文基本信息
+  fields:
+  - name: title
+    description: 论文完整标题
+    required: true
+    detail_level: brief
+  - name: authors
+    description: 作者列表
+    required: true
+    detail_level: brief
+  - name: year
+    description: 发表年份
+    required: true
+    detail_level: brief
+  - name: venue
+    description: 发表会议或期刊名称
+    required: true
+    detail_level: brief
+  - name: venue_tier
+    description: 'venue 层级: tier_1/tier_2/tier_3/tier_4，参考 venue-prior.yaml'
+    required: false
+    detail_level: brief
+  - name: arxiv_id
+    description: arXiv ID（如 2301.12345）
+    required: false
+    detail_level: brief
+  - name: doi
+    description: DOI
+    required: false
+    detail_level: brief
+  - name: url
+    description: 论文链接（优先 arXiv/OpenReview/venue page）
+    required: true
+    detail_level: brief
+  - name: code_repo
+    description: 官方代码仓库链接
+    required: false
+    detail_level: brief
+  - name: project_page
+    description: 项目主页链接
+    required: false
+    detail_level: brief
+- category: 研究定位
+  fields:
+  - name: problem_type
+    description: '问题类型: 方法论文 / 系统论文 / 综述 / benchmark / 数据集'
+    required: true
+    detail_level: brief
+  - name: task
+    description: '具体任务（如: urban driving, manipulation, navigation）'
+    required: true
+    detail_level: moderate
+  - name: key_contribution
+    description: 核心贡献（1-3 句话）
+    required: true
+    detail_level: moderate
+  - name: research_question
+    description: 论文试图回答的核心研究问题
+    required: false
+    detail_level: moderate
+- category: 方法概述
+  fields:
+  - name: learning_paradigm
+    description: '学习范式: IL / RL / offline RL / supervised / self-supervised / unsupervised
+      / hybrid'
+    required: true
+    detail_level: brief
+  - name: modality
+    description: '输入模态: camera / lidar / radar / language / multi-modal'
+    required: true
+    detail_level: brief
+  - name: method_summary
+    description: 方法简述（3-5 句话）
+    required: true
+    detail_level: detailed
+- category: 评估与结果
+  fields:
+  - name: dataset
+    description: 使用的数据集
+    required: true
+    detail_level: moderate
+  - name: metrics
+    description: 使用的评估指标及数值
+    required: true
+    detail_level: detailed
+  - name: baselines
+    description: 对比的 baseline 方法
+    required: false
+    detail_level: moderate
+- category: 可复现性
+  fields:
+  - name: code_available
+    description: '代码是否可用: yes / partial / no'
+    required: false
+    detail_level: brief
+  - name: limitations
+    description: 论文自述局限性
+    required: false
+    detail_level: moderate
+- category: 溯源
+  fields:
+  - name: _sources
+    description: 信息来源 URL 列表
+    required: false
+    detail_level: brief
+  - name: _evidence
+    description: 关键字段的证据出处映射
+    required: false
+    detail_level: brief
+- category: RL 方法特化
+  fields:
+  - name: rl_paradigm
+    description: 'RL 范式: online RL / offline RL / offline-to-online / model-based
+      RL / inverse RL / safe RL'
+    required: true
+    detail_level: brief
+  - name: policy_type
+    description: '策略类型: behavior cloning / decision transformer / diffusion policy
+      / actor-critic / PPO / SAC / CQL / IQL / 其他'
+    required: true
+    detail_level: moderate
+  - name: reward_design
+    description: 'reward 设计方式: 手工设计 / learned reward / inverse RL / language-guided
+      / multi-objective / 混合'
+    required: true
+    detail_level: detailed
+  - name: reward_components
+    description: reward 函数的具体组成部分（如安全性、效率、舒适性、规则遵守等）
+    required: false
+    detail_level: detailed
+  - name: reward_conflict_handling
+    description: 多目标 reward 冲突的处理方式（如加权、约束、Pareto、层次化等）
+    required: false
+    detail_level: detailed
+  - name: curriculum_design
+    description: 课程学习设计（如场景难度递进、任务分解、自适应等）
+    required: false
+    detail_level: detailed
+  - name: exploration_strategy
+    description: 探索策略设计
+    required: false
+    detail_level: moderate
+- category: 驾驶特化
+  fields:
+  - name: action_space
+    description: '动作空间: 连续 / 离散 / waypoint / trajectory / 分层'
+    required: true
+    detail_level: moderate
+  - name: observation_space
+    description: '观测空间: raw sensor / BEV / occupancy / vectorized / latent'
+    required: true
+    detail_level: moderate
+  - name: expert_data_source
+    description: '专家数据来源: human driving / rule-based planner / privileged agent /
+      none'
+    required: false
+    detail_level: moderate
+  - name: simulator_or_real_world
+    description: '训练/评测环境: CARLA / nuPlan / Waymax / MetaDrive / real-world / 混合'
+    required: true
+    detail_level: brief
+- category: 驾驶评测指标
+  fields:
+  - name: closed_loop_eval
+    description: '是否有闭环评测: yes / no'
+    required: true
+    detail_level: brief
+  - name: driving_score
+    description: driving score 数值（如有）
+    required: false
+    detail_level: brief
+  - name: route_completion
+    description: route completion 数值（如有）
+    required: false
+    detail_level: brief
+  - name: collision_rate
+    description: collision rate 数值（如有）
+    required: false
+    detail_level: brief
+  - name: intervention_rate
+    description: intervention rate 数值（如有）
+    required: false
+    detail_level: brief
+  - name: long_horizon_planning
+    description: '是否涉及长视野规划: yes / no / 未提及'
+    required: false
+    detail_level: brief
+- category: 规划特化
+  fields:
+  - name: planning_paradigm
+    description: '规划范式: modular / end-to-end / hybrid / hierarchical'
+    required: true
+    detail_level: brief
+  - name: input_representation
+    description: '输入表示: raw sensor / BEV / vectorized scene / language + sensor'
+    required: true
+    detail_level: moderate
+  - name: output_representation
+    description: '输出表示: waypoints / trajectory / control commands / cost map'
+    required: true
+    detail_level: moderate
+  - name: action_space
+    description: '动作空间: waypoint / trajectory / control / hybrid'
+    required: true
+    detail_level: moderate
+  - name: safety_mechanism
+    description: '安全机制: rule-based fallback / learned constraint / shield / none'
+    required: false
+    detail_level: moderate
+  - name: interpretability
+    description: '可解释性: attention map / language explanation / intermediate representation
+      / none'
+    required: false
+    detail_level: moderate
+  - name: simulator_or_real_world
+    description: '训练/评测环境: CARLA / nuPlan / Waymax / real-world / 混合'
+    required: true
+    detail_level: brief
+  - name: closed_loop_eval
+    description: '是否有闭环评测: yes / no'
+    required: true
+    detail_level: brief
+  - name: driving_score
+    description: driving score 数值（如有）
+    required: false
+    detail_level: brief
+  - name: route_completion
+    description: route completion 数值（如有）
+    required: false
+    detail_level: brief
+  - name: collision_rate
+    description: collision rate 数值（如有）
+    required: false
+    detail_level: brief
+- category: RL 训练与架构
+  fields:
+  - name: rl_algorithm
+    description: '具体 RL 算法: PPO / SAC / TD3 / TQC / CrossQ / DreamerV3 / CQL / IQL / DT / GRPO / DPO / 其他'
+    required: true
+    detail_level: brief
+  - name: world_model_type
+    description: '世界模型类型: none / RSSM / DreamerV3 / latent diffusion / BEV world model / video diffusion'
+    required: false
+    detail_level: moderate
+  - name: world_model_modality
+    description: '世界模型预测模态: BEV / raw image / latent / vector state / LiDAR'
+    required: false
+    detail_level: brief
+  - name: intrinsic_motivation
+    description: 是否使用内在动机/disagreement/curiosity（如 InDRiVE / Plan2Explore）
+    required: false
+    detail_level: moderate
+  - name: il_regularization
+    description: IL 是否作为正则项/KL 约束混入 RL 训练（yes/no + 形式）
+    required: false
+    detail_level: moderate
+  - name: rl_for_ft_only
+    description: RL 是否仅用于微调预训练 IL/VL 模型（yes/no；区分 AlphaDrive/Poutine/AutoVLA 这类 RLFT 风格）
+    required: false
+    detail_level: brief
+  - name: safety_constraint_method
+    description: '安全约束方法: CMDP / Lagrangian / shield / control barrier function / VLM-guided / none'
+    required: false
+    detail_level: moderate
+  - name: pareto_frontier
+    description: 是否显式处理 Pareto 多目标（如 EvaDrive）
+    required: false
+    detail_level: moderate
+  - name: reward_decomposition
+    description: 是否使用 reward 分解/分项学习（如 READ、EvaDrive）
+    required: false
+    detail_level: moderate
+  - name: pretraining_strategy
+    description: 'policy/world model 预训练策略: IL warm-start / reward-free intrinsic / VLT next-token / scratch'
+    required: false
+    detail_level: moderate
+  - name: human_feedback_source
+    description: '人类反馈来源: synthetic / labeled / GPT-as-judge / VLM-as-judge / preference dataset / none'
+    required: false
+    detail_level: moderate
+  - name: vlm_backbone
+    description: '若 LLM/VLM 驱动，backbone 模型（如 Qwen-VL-3B / LLaVA / InternVL）'
+    required: false
+    detail_level: brief
+- category: RL 训练规模
+  fields:
+  - name: gpu_hours
+    description: 训练总 GPU 小时 / GPU-days 以及硬件规格
+    required: false
+    detail_level: moderate
+  - name: sample_count
+    description: 总环境采样步数（如 CaRL 300M/500M、CarPlanner 规模）
+    required: false
+    detail_level: brief
+  - name: parallel_envs
+    description: 并行环境/batch 维度
+    required: false
+    detail_level: brief
+  - name: realtime_fps
+    description: 推理 FPS / latency 以及硬件（如 DiffusionDrive 45 FPS@4090；WoTE 18.7 ms@L20）
+    required: false
+    detail_level: brief
+- category: 扩展评测指标
+  fields:
+  - name: pdms_score
+    description: NAVSIM v1 PDMScore
+    required: false
+    detail_level: brief
+  - name: epdms_score
+    description: NAVSIM v2 Extended PDMScore
+    required: false
+    detail_level: brief
+  - name: bench2drive_score
+    description: Bench2Drive 多能力驾驶分数（含 Driving Score / Success Rate）
+    required: false
+    detail_level: brief
+  - name: nuplan_val14_score
+    description: nuPlan Val14 闭环分数（reactive / non-reactive 分开记录）
+    required: false
+    detail_level: brief
+  - name: reactive_traffic
+    description: 评测是否使用 reactive 交通 vs log-replay（yes/no）
+    required: false
+    detail_level: brief
+  - name: closed_loop_horizon
+    description: 闭环评测 rollout 时长（秒）
+    required: false
+    detail_level: brief
+  - name: novel_view_synthesis
+    description: 是否使用 3DGS/NeRF/合成新视图（RAD、NAVSIM v2）
+    required: false
+    detail_level: brief
+  - name: infraction_breakdown
+    description: 分类违规计数（collision-veh / collision-ped / red-light / off-route）
+    required: false
+    detail_level: moderate
+uncertain: []

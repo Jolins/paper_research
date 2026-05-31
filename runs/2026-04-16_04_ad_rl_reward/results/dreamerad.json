@@ -1,0 +1,191 @@
+{
+  "paper_info": {
+    "title": "DreamerAD: Efficient Reinforcement Learning via Latent World Model for Autonomous Driving",
+    "authors": [
+      "Pengxuan Yang",
+      "Yupeng Zheng",
+      "Deheng Qian",
+      "Zebin Xing",
+      "Qichao Zhang",
+      "Linbo Wang",
+      "Yichen Zhang",
+      "Shaoyu Guo",
+      "Zhongpu Xia",
+      "Qiang Chen",
+      "Junyu Han",
+      "Lingyun Xu",
+      "Yifeng Pan",
+      "Dongbin Zhao"
+    ],
+    "year": 2026,
+    "venue": "arXiv preprint",
+    "venue_tier": "tier_4",
+    "arxiv_id": "2603.24587",
+    "doi": "10.48550/arXiv.2603.24587",
+    "url": "https://arxiv.org/abs/2603.24587",
+    "code_repo": "未公开",
+    "project_page": "无"
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "城市自动驾驶（闭环规划）",
+    "key_contribution": "提出 DreamerAD，首个将扩散采样从 100 步压缩至 1 步（80 倍加速）的潜空间世界模型框架，包含三项核心创新：(1) Shortcut Forcing 递归多分辨率步骤压缩，(2) 自回归稠密奖励模型（AD-RM）在潜空间中进行细粒度信用分配，(3) 高斯词汇表采样约束 GRPO 探索至物理可行轨迹。在 NAVSIM v2 上达到 87.7 EPDMS SOTA。",
+    "research_question": "如何在保持视觉可解释性的同时大幅降低扩散世界模型的推理延迟，使其支持高频 RL 交互训练？如何设计适合潜空间的稠密奖励模型和物理约束的策略优化方法？"
+  },
+  "method_overview": {
+    "learning_paradigm": "model-based RL",
+    "modality": "multi-modal（环视 8 相机图像 + LiDAR 点云辅助）",
+    "method_summary": "DreamerAD 基于 Epona 自回归扩散世界模型（ICCV 2025），通过三项关键技术实现高效潜空间 RL 训练：(1) Shortcut Forcing（SF-WM）：在 rectified flow 框架下采用 teacher-student 蒸馏进行递归多分辨率步骤压缩（步长从 d~1/U({1,2,4,8,...,K_max}) 采样），将 100 步扩散推理压缩至 1 步（延迟从 2s/帧降至 0.03s/帧），损失加权全局结构（0.9t）和局部细节（0.1）。(2) 自回归稠密奖励模型（AD-RM）：在潜空间中预测 8 个时间窗口（0-4.0s，0.5s 间隔）的 8 维奖励向量（NC, DAC, DDC, TLC, EP, TTC, LK, HC），使用可学习查询将 L=512 空间 token 压缩至 l=32 维，交叉注意力解码器 + MLP 头输出。(3) 高斯词汇表采样：从 8192 候选轨迹筛选 K=256 条物理可行轨迹（ΔY≤5m, ΔX≤10m, Δθ≤20°），混合 softmax 判别采样和高斯邻域局部探索，用 GRPO 进行策略优化。"
+  },
+  "evaluation": {
+    "dataset": "NAVSIM v2 + NAVSIM v1（基于 nuPlan 数据集）",
+    "metrics": {
+      "NAVSIM_v2_主要结果（Table 1）": {
+        "DreamerAD_EPDMS": "87.7",
+        "DreamerAD_NC": "98.0",
+        "DreamerAD_DAC": "97.2",
+        "DreamerAD_DDC": "99.5",
+        "DreamerAD_TLC": "99.8",
+        "DreamerAD_EP": "87.8",
+        "DreamerAD_TTC": "97.4",
+        "DreamerAD_LK": "97.5",
+        "DreamerAD_HC": "98.3",
+        "DreamerAD_EC": "72.4",
+        "Epona_Baseline_EPDMS": "85.1"
+      },
+      "NAVSIM_v1_结果（Table 2）": {
+        "DreamerAD_PDMS": "88.7",
+        "DreamerAD_NC": "98.0",
+        "DreamerAD_DAC": "97.2",
+        "DreamerAD_TTC": "94.3",
+        "DreamerAD_Comfort": "100.0",
+        "DreamerAD_EP": "83.1",
+        "Epona_Baseline_PDMS": "86.2"
+      },
+      "组件消融（Table 3）": {
+        "Epona_Baseline": "85.1 EPDMS",
+        "+SF-WM": "86.4 EPDMS",
+        "+SF-WM+AD-RM": "87.0 EPDMS",
+        "+所有组件（词汇表采样）": "87.7 EPDMS",
+        "+SF-WM+AD-RM+WorldRFT": "86.6 EPDMS",
+        "+SF-WM+AD-RM+Flow-GRPO": "87.0 EPDMS"
+      },
+      "推理步数消融": {
+        "16步_延迟": "0.40s/帧",
+        "16步_EPDMS": "87.7",
+        "4步_延迟": "0.10s/帧",
+        "4步_EPDMS": "87.8",
+        "1步_延迟": "0.03s/帧",
+        "1步_EPDMS": "87.7"
+      },
+      "奖励模型数据效率": {
+        "20%数据_EPDMS": "87.5",
+        "40%数据_EPDMS": "87.5",
+        "100%数据_EPDMS": "87.7"
+      }
+    },
+    "baselines": [
+      "Epona（ICCV 2025，自回归扩散世界模型）",
+      "WorldRFT（86.7 EPDMS）",
+      "DriveVLA-W0（86.1 EPDMS）",
+      "DiffusionDrive（84.5 EPDMS）",
+      "ipad（84.1 EPDMS）",
+      "DriveSuprim（83.1 EPDMS）"
+    ]
+  },
+  "可复现性": {
+    "code_available": "no",
+    "limitations": "安全优化导致自车进度（EP）相比基线下降 0.8 个百分点；需要预筛选的轨迹词汇表（空间约束）防止幻觉；依赖底层视频生成模型（Epona）的质量；训练资源需求大（32 块 H20 GPU）。"
+  },
+  "provenance": {
+    "_sources": [
+      "https://arxiv.org/abs/2603.24587",
+      "https://arxiv.org/html/2603.24587"
+    ],
+    "_evidence": {
+      "NAVSIM_v2": "Table 1",
+      "NAVSIM_v1": "Table 2",
+      "组件消融": "Table 3",
+      "推理步数消融": "Table 4",
+      "数据效率消融": "Table 5",
+      "可视化": "Figure 1 (奖励可视化), Figure 2 (PCA 潜特征), Figure 3 (RL 训练架构), Figure 4 (1步 vs 16步推理), Figure 5 (RL 前后定性对比)"
+    }
+  },
+  "rl_method": {
+    "rl_paradigm": "model-based RL",
+    "policy_type": "GRPO（Group Relative Policy Optimization，带高斯词汇表采样）",
+    "reward_design": "learned reward（自回归稠密奖励模型在潜空间中预测多维奖励）",
+    "reward_components": {
+      "NC（No Collisions）": "无碰撞",
+      "DAC（Drivable Area Compliance）": "可行驶区域合规",
+      "DDC（Driving Direction Compliance）": "行驶方向合规",
+      "TLC（Traffic Light Compliance）": "交通信号灯合规",
+      "EP（Ego Progress）": "自车行进进度",
+      "TTC（Time-to-Collision）": "碰撞时间",
+      "LK（Lane Keeping）": "车道保持",
+      "HC（History Comfort）": "历史舒适度",
+      "聚合方式": "安全 L = Σ w_i * log(sigmoid(r_i))，任务 S = log(Σ w_j * r_j)，总奖励 r_total = L + S"
+    },
+    "reward_conflict_handling": "decomposed（安全指标和任务指标分别用对数 sigmoid 和对数线性聚合后相加）",
+    "curriculum_design": "未提及",
+    "exploration_strategy": "高斯词汇表采样：混合 softmax 判别采样（g₁ 条轨迹）+ 高斯邻域局部探索（g₂ 条轨迹），Mahalanobis 距离度量，约束探索在物理可行轨迹空间内"
+  },
+  "driving_specific": {
+    "action_space": "trajectory（3D 轨迹输出 τ ∈ R^(B×T×3)，包含 x, y, θ 位姿）",
+    "observation_space": "环视图像：8 相机 512×1024 分辨率，3 帧历史上下文，DCAE 编码至 L=512 空间 token",
+    "expert_data_source": "none（在潜空间世界模型想象中训练，不使用专家数据）",
+    "simulator_or_real_world": "NAVSIM（基于 nuPlan 的非反应式模拟评测）"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "yes（NAVSIM 非反应式闭环评测）",
+    "driving_score": "EPDMS 87.7（NAVSIM v2，Table 1）/ PDMS 88.7（NAVSIM v1，Table 2）",
+    "route_completion": "EP（Ego Progress）87.8（NAVSIM v2）",
+    "collision_rate": "NC（No Collisions）98.0（NAVSIM v2）",
+    "intervention_rate": "未提及",
+    "long_horizon_planning": "yes（8 个时间窗口 0-4.0s 的自回归稠密奖励预测）"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end",
+    "input_representation": "环视多相机图像（8 相机 512×1024）+ 历史帧序列",
+    "output_representation": "trajectory（3D 轨迹 x, y, θ）",
+    "action_space": "trajectory（从 K=256 物理可行候选中采样）",
+    "safety_mechanism": "learned constraint（高斯词汇表采样约束轨迹在物理可行空间 ΔY≤5m, ΔX≤10m, Δθ≤20°）",
+    "interpretability": "intermediate representation（潜空间 PCA 可视化展示空间/语义一致性，Figure 2）",
+    "simulator_or_real_world": "NAVSIM（基于 nuPlan）",
+    "closed_loop_eval": "yes",
+    "driving_score": "EPDMS 87.7",
+    "route_completion": "EP 87.8",
+    "collision_rate": "NC 98.0"
+  },
+  "world_model_specific": {
+    "model_type": "latent dynamics（基于 Epona 的自回归扩散潜空间模型）",
+    "generation_modality": "latent（DCAE 编码的潜空间 token，L=512 空间 token）",
+    "conditioning": "action-conditioned（轨迹 + 历史帧条件生成）",
+    "rollout_horizon": "自回归多步展开，奖励模型覆盖 8 个时间窗口（0-4.0s，0.5s 间隔）",
+    "controllability": "trajectory（通过轨迹条件控制潜空间生成）",
+    "downstream_use": "RL training（在潜空间想象中训练 GRPO 策略）",
+    "fidelity_metrics": "Shortcut Forcing 1 步推理保持与 16 步相同 EPDMS（87.7 vs 87.7），Figure 4 定性对比显示 SF-WM 维持清晰度",
+    "architecture": "autoregressive + diffusion（Epona 自回归扩散模型 + rectified flow + Shortcut Forcing 压缩）",
+    "temporal_consistency": "yes（自回归生成维护时序一致性，历史帧条件约束）"
+  },
+  "il_method": {
+    "il_paradigm": "其他（SFT 初始化后 RL 微调，非纯 IL）",
+    "expert_data_source": "none（纯 RL 在潜空间训练）",
+    "distribution_shift_handling": "none",
+    "policy_architecture": "Transformer（Epona 骨干的轨迹预测头）",
+    "temporal_modeling": "autoregressive（自回归时序建模，3 帧历史上下文）"
+  },
+  "uncertain": [
+    "doi"
+  ],
+  "reward_type": "world-model-predicted",
+  "reward_granularity": "dense",
+  "reward_source": "hand-crafted",
+  "reward_aggregation": "weighted-sum",
+  "reward_space": "latent-space",
+  "reward_automation_level": "fully-manual",
+  "reward_robustness": "不适用",
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none"
+}

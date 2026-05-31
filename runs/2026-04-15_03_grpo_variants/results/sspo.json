@@ -1,0 +1,93 @@
+{
+  "title": "SSPO: Subsentence-level Policy Optimization",
+  "authors": [
+    "Kun Yang",
+    "Zikang Chen",
+    "[其余作者 uncertain]"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint (2511.04256)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2511.04256",
+  "url": "https://arxiv.org/abs/2511.04256",
+  "code_repo": "[uncertain: 论文摘要未披露仓库地址]",
+  "author_lab": "[uncertain: 机构归属未在 abstract 披露]",
+  "problem_type": "GRPO 变体 / importance ratio 粒度",
+  "key_contribution": "填补 GRPO (token-level) 与 GSPO (sequence-level) 之间的空缺粒度：提出 **subsentence-level importance ratio**，每个子句内的 token 共享一个 IS weight。论点：(1) GRPO 的 token-level ratio 存在 instability — 单 token ratio 可能极端；(2) GSPO 的 sequence-level ratio 会把极端 token ratio 稀释到整条序列；(3) subsentence 级别是二者之间的折中，既保留部分 token 粒度差异，又避免单 token 极端值。在 Qwen2.5-1.5B/7B-Math 上超过 GRPO (43.01) / GSPO (44.42)，SSPO 达 46.72（5 数据集平均）。7B-Math 在 5 个 baseline 上获最高平均分。",
+  "research_question": "GRPO (token-level) 和 GSPO (sequence-level) 之间的 importance ratio 粒度是否存在最优中间点？subsentence 级别能否兼得二者优点？",
+  "improvement_axis": [
+    "importance_ratio",
+    "loss_aggregation"
+  ],
+  "learning_paradigm": "RLVR (rule-based verifiable reward, critic-free)",
+  "method_summary": "SSPO 核心结构：(1) **Subsentence 划分** — 将 response 切为若干子句（具体划分标准 [uncertain: 可能基于标点或语法]）；(2) **Subsentence-level IS weight** — 每个子句内的 token 共享单一 IS ratio，相当于 per-clause 几何平均或其他聚合；(3) **Subsentence-level clipping** — clipping 发生在子句级别而非 token 级别；(4) 保留 GRPO 的 group-relative baseline 与 rule-based reward 框架；(5) 效果上：兼具 GRPO 的 token 级精细度 (single token ratio 不被稀释到整句) 与 GSPO 的稳定性 (极端单 token ratio 被子句内其他 token 稀释，但不被整句稀释)。直接填补 token/sequence 粒度光谱。",
+  "base_algorithm": "GRPO 家族 (subsentence-level importance ratio)",
+  "advantage_computation": "group-relative (mean-std) on outcome reward",
+  "importance_ratio_level": "subsentence-level (per-clause) — 每个子句内的 token 共享一个 IS ratio",
+  "clip_strategy": "subsentence-level clipping [uncertain: 具体 ε 阈值未在 abstract 披露]",
+  "loss_aggregation": "subsentence-level (每个子句按子句内 token 数聚合)",
+  "kl_handling": "[uncertain]",
+  "sampling_strategy": "vanilla group rollouts [uncertain]",
+  "critic_used": "no (critic-free)",
+  "reward_source": "rule-based verifiable (RLVR)",
+  "entropy_regularization": "[uncertain]",
+  "base_model": "Qwen2.5-Math-1.5B, Qwen2.5-Math-7B",
+  "benchmark_suite": [
+    "5 个数学 benchmark 平均分 (具体包含哪 5 个未在 abstract 披露，推测含 AIME / MATH / AMC / OlympiadBench / Minerva)"
+  ],
+  "headline_metric": "Qwen2.5-Math-1.5B 上 5-dataset 平均：SSPO **46.72** vs GSPO 44.42 vs GRPO 43.01 (+3.71 over GRPO, +2.30 over GSPO)；Qwen2.5-Math-7B 上在 5 个 baseline 方法中获最高平均分",
+  "vs_grpo_delta": "1.5B-Math 5-dataset 平均：SSPO 46.72 vs GRPO 43.01 = **+3.71 点**；vs GSPO 44.42 = +2.30 点；也超过 GRPO+clip-high / GRPO+CLIP-Cov / Dr. GRPO [uncertain: 具体 delta 分项需查 PDF]",
+  "baselines": [
+    "vanilla GRPO (1.5B-Math: 43.01)",
+    "GSPO (1.5B-Math: 44.42)",
+    "Dr. GRPO",
+    "GRPO + clip-high (Clip-Higher)",
+    "GRPO + CLIP-Cov"
+  ],
+  "training_steps": "[uncertain]",
+  "compute_cost": "[uncertain]",
+  "stability_issue_addressed": "token-level ratio 的单 token 极端值不稳定 (GRPO 问题) 与 sequence-level ratio 的极端稀释 (GSPO 问题) 之间的权衡。subsentence 级别提供中间点。",
+  "effective_tricks": [
+    "Subsentence-level importance ratio (兼顾 token 粒度与 sequence 稳定性)",
+    "Subsentence-level clipping",
+    "在 Qwen2.5-Math 两个 scale (1.5B / 7B) 跨 5 baseline 稳健超越",
+    "填补 token ↔ sequence 粒度光谱空缺"
+  ],
+  "ineffective_tricks": [
+    "纯 token-level ratio (GRPO) 在 1.5B-Math 上只达 43.01，低于 SSPO 46.72",
+    "纯 sequence-level ratio (GSPO) 44.42，也低于 SSPO 46.72",
+    "Clip-higher (DAPO trick) + GRPO 在 1.5B-Math 上被 SSPO 超越"
+  ],
+  "ablation_dimensions": [
+    "粒度：token vs subsentence vs sequence",
+    "subsentence 划分方法",
+    "clip 阈值",
+    "[uncertain: 完整 ablation 需查 PDF]"
+  ],
+  "reproducibility": "[uncertain]",
+  "follow_up_citation_count": "[uncertain: 2025-11 发布，引用尚未稳定]",
+  "uncertain": [
+    "code_repo",
+    "author_lab",
+    "clip_strategy",
+    "kl_handling",
+    "sampling_strategy",
+    "entropy_regularization",
+    "vs_grpo_delta",
+    "training_steps",
+    "compute_cost",
+    "reproducibility",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2511.04256",
+    "https://arxiv.org/pdf/2511.04256",
+    "https://huggingface.co/papers/2511.04256"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2511.04256 Abstract：'computes importance ratios at the subsentence level'",
+    "headline_metric": "arXiv 2511.04256 Abstract：'SSPO achieved 46.72 across five datasets, compared to GRPO (43.01) and GSPO (44.42)'",
+    "base_model": "arXiv 2511.04256 Abstract：'Qwen2.5-1.5B-Math and Qwen2.5-7B-Math'",
+    "importance_ratio_level": "arXiv 2511.04256 Abstract：'strikes a balance' between token-level (GRPO) and sequence-level (GSPO)"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "title": "Part II: ROLL Flash — Accelerating RLVR and Agentic Training with Asynchrony",
+  "authors": [
+    "Han Lu",
+    "[其余作者 uncertain，团队与 LitePPO / Part I: Tricks or Traps 同属 Alibaba ROLL]"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint (2510.11345)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2510.11345",
+  "url": "https://arxiv.org/abs/2510.11345",
+  "code_repo": "https://github.com/alibaba/ROLL",
+  "author_lab": "Alibaba ROLL (LitePPO / Part I: Tricks or Traps 同团队)",
+  "problem_type": "系统加速 / 异步 RLVR infra",
+  "key_contribution": "LitePPO / Part I: Tricks or Traps 团队的正式 **Part II** — 但侧重**系统级加速**而非算法续篇。核心贡献：(1) **Fine-grained parallelism** — 细粒度并行化 RL 训练 pipeline；(2) **Rollout-train decoupling** — 解耦 rollout 与训练阶段，实现 fully asynchronous 架构；(3) **Flexible programming interfaces** — 通过 queue scheduling 与 environment-level asynchronous execution 支持高效 rollout。性能：相对 synchronous RL post-training baseline，**RLVR 任务 2.24× 提速，agentic 任务 2.72× 提速** (相同 GPU 预算)；同时验证 off-policy 算法在异步训练下性能与同步训练持平。重要含义：**算法版 Part II 截至 2026-04 未发布**——社区期待的 'Tricks or Traps 第二部分' 是系统层面而非算法层面。",
+  "research_question": "如何在不损失训练效果的前提下加速 RLVR / agentic RL 训练？同步与异步 rollout-train 架构能否等效？",
+  "improvement_axis": [
+    "infra"
+  ],
+  "learning_paradigm": "RLVR + agentic RL (适配 GRPO / PPO / off-policy 各类 RL 算法)",
+  "method_summary": "ROLL Flash 作为系统架构论文，核心构建：(1) **Fine-grained parallelism** — 把 RL pipeline 拆解成更细粒度的并行单元，每个单元独立调度；(2) **Rollout-train decoupling** — rollout 与 policy update 解耦，可在不同步骤独立推进，避免 GPU 空闲等待；(3) **Queue scheduling** — 高级调度策略管理 rollout 队列；(4) **Environment-level async** — agentic 任务的环境交互也异步化，不阻塞 policy update；(5) **Off-policy 支持** — 异步架构天然需要 off-policy 稳定性，论文实证验证多个 off-policy 算法在异步下与同步持平；(6) 不直接改变 RL 算法本身，是 pure system layer。相对同步 baseline 在 RLVR 提速 2.24×，agentic 2.72×。",
+  "base_algorithm": "系统架构层，兼容多种 RL 算法 (GRPO / PPO / 各类 off-policy)",
+  "advantage_computation": "继承底层 RL 算法",
+  "importance_ratio_level": "继承底层 RL 算法",
+  "clip_strategy": "继承底层 RL 算法",
+  "loss_aggregation": "继承底层 RL 算法",
+  "kl_handling": "继承底层 RL 算法",
+  "sampling_strategy": "asynchronous rollout with queue scheduling + environment-level async execution",
+  "critic_used": "继承底层 RL 算法",
+  "reward_source": "rule-based verifiable (RLVR) + agentic task rewards",
+  "entropy_regularization": "继承底层 RL 算法",
+  "base_model": "[uncertain: 具体 base model 未在 abstract 披露]",
+  "benchmark_suite": [
+    "RLVR 任务 (加速 ratio 作为主指标)",
+    "Agentic 任务 (加速 ratio 作为主指标)",
+    "[uncertain: 具体 accuracy benchmark 需查 PDF]"
+  ],
+  "headline_metric": "相同 GPU 预算下：RLVR 任务 **2.24×** 提速，agentic 任务 **2.72×** 提速 vs synchronous baseline；off-policy 算法与同步训练性能持平",
+  "vs_grpo_delta": "不改变 algorithm，不给出 vs GRPO 的 accuracy delta；只给出速度 delta：2.24× (RLVR) / 2.72× (agentic) vs synchronous baseline",
+  "baselines": [
+    "同团队的 synchronous ROLL / LitePPO 基线",
+    "[uncertain: 完整对比列表需查 PDF]"
+  ],
+  "training_steps": "[uncertain: 系统论文，step 数不是核心 metric]",
+  "compute_cost": "**相同 GPU 预算**下 2.24×-2.72× 提速是论文核心 claim",
+  "stability_issue_addressed": "RL 训练的 GPU 利用率 bottleneck：同步架构下 rollout 阶段 GPU 常空闲，policy update 阶段 inference GPU 常空闲；ROLL Flash 通过细粒度并行化 + rollout-train 解耦把两者重叠。",
+  "effective_tricks": [
+    "Fine-grained parallelism (RL pipeline 细粒度拆分)",
+    "Rollout-train decoupling (异步执行两阶段)",
+    "Queue scheduling for rollout management",
+    "Environment-level async for agentic tasks",
+    "Off-policy algorithms 在异步下性能不降",
+    "RLVR 2.24× 与 agentic 2.72× 提速 (vs 同步 baseline)"
+  ],
+  "ineffective_tricks": [
+    "同步 rollout-train pipeline — GPU 利用率低下",
+    "[uncertain: 系统论文不太讨论具体 negative results]"
+  ],
+  "ablation_dimensions": [
+    "同步 vs 异步架构",
+    "并行粒度 (coarse vs fine)",
+    "rollout queue 调度策略",
+    "off-policy algorithm 在异步下的稳定性"
+  ],
+  "reproducibility": "yes — 通过 Alibaba ROLL 开源框架 (github.com/alibaba/ROLL) 提供，同 Part I: Tricks or Traps 与 LitePPO",
+  "follow_up_citation_count": "[uncertain: 2025-10 发布]",
+  "uncertain": [
+    "base_model",
+    "benchmark_suite",
+    "training_steps",
+    "ineffective_tricks",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2510.11345",
+    "https://arxiv.org/pdf/2510.11345",
+    "https://github.com/alibaba/ROLL",
+    "https://huggingface.co/papers/2510.11345"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2510.11345 Abstract：'asynchronous training architecture' + 'queue scheduling and environment-level asynchronous execution'",
+    "headline_metric": "arXiv 2510.11345 Abstract：'up to 2.24x speedup on RLVR tasks and 2.72x on agentic tasks, using the same GPU budget as synchronous baselines'",
+    "stability_issue_addressed": "arXiv 2510.11345 Abstract：验证 off-policy 算法在异步下与同步持平",
+    "author_lab": "arXiv 2510.11345 题目中标注 'Part II'，与 LitePPO Part I: Tricks or Traps 同团队 (Alibaba ROLL)"
+  }
+}

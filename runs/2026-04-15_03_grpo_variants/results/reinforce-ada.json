@@ -1,0 +1,87 @@
+{
+  "title": "Reinforce-Ada: An Adaptive Sampling Framework under Non-linear RL Objectives",
+  "authors": [
+    "Wei Xiong",
+    "Hanze Dong",
+    "[其余作者 uncertain]"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint (2510.04996)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2510.04996",
+  "url": "https://arxiv.org/abs/2510.04996",
+  "code_repo": "https://github.com/RLHFlow/Reinforce-Ada",
+  "author_lab": "RLHFlow（开源社区，Wei Xiong 为首作）[uncertain: 具体学术隶属需查 PDF]",
+  "problem_type": "采样策略 / adaptive budget allocation",
+  "key_contribution": "提出 Reinforce-Ada — 一个 adaptive sampling 框架：基于 successive elimination 思想在线动态分配推理预算，把更多 rollouts 给难度适中的 prompt（正负样本比接近 1:1），而不是把预算均分给所有 prompt。相对 GRPO 的 uniform sampling 在相同总推理预算下收敛速度最多提升 **2×**，平均高 1-3 Avg@32 点。是 DAPO Dynamic Sampling 的升级版——DAPO 只 skip 全对/全错 group，Reinforce-Ada 主动按难度排序并分配。设计为一个可与 GRPO/PPO 等标准 RL 算法组合的 enhancement layer。",
+  "research_question": "在固定推理预算下，如何最优分配每个 prompt 的 rollout 数？按难度动态分配能比均匀分配节省多少计算？",
+  "improvement_axis": [
+    "sampling"
+  ],
+  "learning_paradigm": "RLVR (与 GRPO/PPO 等 critic-free RL 组合)",
+  "method_summary": "Reinforce-Ada 核心结构：(1) **Successive elimination 排序** — 在线对 prompt 按采样难度排序，类似 multi-armed bandit 的 arm elimination；(2) **Adaptive rollout 分配** — 把更多 rollouts 给难度适中的 prompt (正负样本比接近 1:1，梯度信号最强)，跳过全对/全错的 prompt (DAPO Dynamic Sampling 已做过)；(3) 不同于 DAPO 的『过采样直到 batch 满足』的简单策略，Reinforce-Ada 有显式的 budget optimization 目标；(4) 作为 'enhancement layer' 架在现有 RL 算法之上，不修改 loss / clipping / advantage 计算。效果：相同总 inference 预算下，收敛速度最多 2× 于 GRPO uniform sampling；平均 benchmark 比 GRPO 高 1-3 个 Avg@32 点。",
+  "base_algorithm": "适配层 (可用于 GRPO / PPO / 其他 on-policy RL)",
+  "advantage_computation": "继承底层算法 (GRPO 的 group-relative 或其他)",
+  "importance_ratio_level": "继承底层算法",
+  "clip_strategy": "继承底层算法",
+  "loss_aggregation": "继承底层算法",
+  "kl_handling": "继承底层算法",
+  "sampling_strategy": "adaptive successive elimination — 在线按难度分配 rollout 预算，最多 2× 速度优势",
+  "critic_used": "继承底层算法 (通常 no)",
+  "reward_source": "rule-based verifiable (RLVR 标准)",
+  "entropy_regularization": "继承底层算法",
+  "base_model": "[uncertain: 具体 base model 未在 abstract 披露，可能 Qwen2.5 系列]",
+  "benchmark_suite": [
+    "AIME 系列 (Avg@32)",
+    "[uncertain: 完整 benchmark 列表需查 PDF]"
+  ],
+  "headline_metric": "相对 uniform sampling (GRPO) 在相同 inference 预算下，收敛速度最多 **2×**；benchmark 平均 Avg@32 高 1-3 点",
+  "vs_grpo_delta": "Reinforce-Ada 对 GRPO 的 uniform sampling 实现 +1-3 Avg@32 点，收敛速度最多 2× [uncertain: 具体 benchmark 分项需查 PDF]",
+  "baselines": [
+    "vanilla GRPO (uniform sampling)",
+    "DAPO Dynamic Sampling (隐含对比)",
+    "[uncertain]"
+  ],
+  "training_steps": "[uncertain]",
+  "compute_cost": "相同 inference budget 下比 uniform sampling 收敛更快",
+  "stability_issue_addressed": "Uniform sampling 的推理预算浪费：GRPO 把所有 prompt 给相同 rollout 数，而全对/全错 prompt 贡献零梯度，浪费预算；同时难度适中的 prompt 未获足够 rollouts 导致信号稀疏。Reinforce-Ada 主动按难度分配解决两者。",
+  "effective_tricks": [
+    "Successive elimination 式 adaptive sampling",
+    "按 prompt 难度 (正负样本比) 分配 rollout 预算",
+    "作为 enhancement layer 不侵入底层 RL 算法",
+    "相同总 inference budget 下收敛速度最多 2×"
+  ],
+  "ineffective_tricks": [
+    "Uniform sampling (vanilla GRPO) — 浪费全对/全错 prompt 的预算",
+    "DAPO Dynamic Sampling 的 'skip 后过采样' 简化版 — 不够精细，Reinforce-Ada 是它的升级"
+  ],
+  "ablation_dimensions": [
+    "budget 分配策略 (uniform vs proportional vs successive elimination)",
+    "单 prompt rollout 上限",
+    "与底层 RL (GRPO vs PPO) 的组合",
+    "[uncertain]"
+  ],
+  "reproducibility": "yes — 代码开源于 github.com/RLHFlow/Reinforce-Ada",
+  "follow_up_citation_count": "[uncertain]",
+  "uncertain": [
+    "author_lab",
+    "base_model",
+    "benchmark_suite",
+    "vs_grpo_delta",
+    "training_steps",
+    "ineffective_tricks",
+    "ablation_dimensions",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2510.04996",
+    "https://arxiv.org/pdf/2510.04996",
+    "https://github.com/RLHFlow/Reinforce-Ada",
+    "https://huggingface.co/papers/2510.04996"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2510.04996 Abstract：'dynamically allocates inference budgets based on prompt difficulty' + 'recovering lost signals and accelerating convergence by up to 2× while maintaining the same total inference budget'",
+    "headline_metric": "arXiv 2510.04996 Abstract：相对 GRPO 收敛速度 up to 2× speedup",
+    "code_repo": "arXiv 2510.04996 Abstract：'Code is available at github.com/RLHFlow/Reinforce-Ada'"
+  }
+}

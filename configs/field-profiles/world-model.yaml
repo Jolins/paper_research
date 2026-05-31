@@ -1,0 +1,44 @@
+# configs/field-profiles/world-model.yaml
+# 世界模型特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 世界模型特化
+    fields:
+      - name: model_type
+        description: "模型类型: video prediction / latent dynamics / neural simulator / hybrid"
+        required: true
+        detail_level: brief
+      - name: generation_modality
+        description: "生成模态: video / point cloud / BEV / occupancy / latent"
+        required: true
+        detail_level: brief
+      - name: conditioning
+        description: "条件输入: action-conditioned / language-conditioned / unconditional / multi-conditional"
+        required: true
+        detail_level: moderate
+      - name: rollout_horizon
+        description: 预测步数/时间跨度
+        required: false
+        detail_level: moderate
+      - name: controllability
+        description: 可控生成的维度（如 trajectory / layout / weather / actor behavior）
+        required: false
+        detail_level: moderate
+      - name: downstream_use
+        description: "下游用途: RL training / data augmentation / planning / evaluation / closed-loop simulation"
+        required: true
+        detail_level: moderate
+      - name: fidelity_metrics
+        description: 生成质量指标（如 FID / FVD / LPIPS / scene consistency）
+        required: false
+        detail_level: detailed
+      - name: architecture
+        description: 模型架构（如 diffusion / autoregressive / VAE / GAN / NeRF）
+        required: true
+        detail_level: moderate
+      - name: temporal_consistency
+        description: "时序一致性处理: yes / no / 未提及"
+        required: false
+        detail_level: brief

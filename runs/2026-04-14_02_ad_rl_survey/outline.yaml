@@ -1,0 +1,228 @@
+topic: "自动驾驶强化学习 2024-2026 高质量论文综述"
+topic_ids: [ad-reinforcement-learning, planning-e2e]
+research_mode: survey
+research_question: "搜索最近2年的自动驾驶强化学习上的一些高质量论文，输出文档"
+run_id: "2026-04-14_02_ad_rl_survey"
+run_num: 2
+time_range: "2024-01 至 2026-04"
+venue_priority: [NeurIPS, ICML, ICLR, CoRL, RSS, ICRA, CVPR, ICCV, ECCV]
+
+screening_summary:
+  total_input: 18
+  total_accepted: 14
+  total_override: 0
+  total_tier_cut: 4
+  total_citation_cut: 0
+  tier_1_2_ratio: 1.0
+  tier_ratio_threshold: 0.80
+  tier_ratio_passed: true
+  screened_at: "2026-04-14"
+  candidates_path: "candidates.yaml"
+  screening_path: "screening.yaml"
+
+items:
+  # ============ 核心 RL 方法（Model-based / Model-free / Offline） ============
+  - name: "Think2Drive: Efficient Reinforcement Learning by Thinking with Latent World Model for Autonomous Driving (in CARLA-v2)"
+    type: paper
+    category: model-based RL
+    venue: "ECCV 2024"
+    description: "首个清除 CARLA Leaderboard 2.0 的模型基 RL；DreamerV3 风格 latent imagination + PPO；单 A6000 3 天完成训练。arXiv 2402.16720"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: seminal
+    _read_priority: P0
+    _quality_score: 0.8972
+
+  - name: "CaRL: Learning Scalable Planning Policies with Simple Rewards"
+    type: paper
+    category: model-free RL (PPO scale-up)
+    venue: "CoRL 2025"
+    description: "证明简单 PPO + 简化 reward 能 scale 到 300M/500M 样本；CARLA Longest6 v2 DS=64；nuPlan Val14 91.3/90.6。arXiv 2504.17838"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: recent_sota
+    _read_priority: P1
+    _quality_score: 0.7015
+
+  - name: "Raw2Drive: Reinforcement Learning with Aligned World Models for End-to-End Autonomous Driving (in CARLA v2)"
+    type: paper
+    category: model-based RL + distillation
+    venue: "NeurIPS 2025"
+    description: "首个原始传感器输入的 E2E RL 驾驶；dual-stream 世界模型 + privileged-to-raw 对齐；Bench2Drive DS 4.12 vs IL 0.92。arXiv 2505.16394"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: recent_sota
+    _read_priority: P1
+    _quality_score: 0.8455
+
+  - name: "CtRL-Sim: Reactive and Controllable Driving Agents with Offline Reinforcement Learning"
+    type: paper
+    category: offline RL
+    venue: "CoRL 2024"
+    description: "Return-conditioned 离线 RL 产生可控反应式交通智能体；基于 Nocturne。arXiv 2403.19918"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: representative
+    _read_priority: P1
+    _quality_score: 0.7173
+
+  - name: "CarPlanner: Consistent Auto-regressive Trajectory Planning for Large-scale Reinforcement Learning in Autonomous Driving"
+    type: paper
+    category: large-scale RL planner
+    venue: "CVPR 2025"
+    description: "首个在 nuPlan 上 RL planner 超越 IL/rule-based SOTA；自回归轨迹一致性 + 大规模 RL。arXiv 2502.19908"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: recent_sota
+    _read_priority: P0
+    _quality_score: 0.8642
+
+  - name: "Closed-Loop Supervised Fine-Tuning of Tokenized Traffic Models (CAT-K)"
+    type: paper
+    category: closed-loop SFT / rollout
+    venue: "CVPR 2025 Oral"
+    description: "Closest-Among-Top-K 闭环微调 tokenized 交通模型；WOSAC 2024 冠军。arXiv 2412.05334"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: recent_sota
+    _read_priority: P0
+    _quality_score: 0.8545
+
+  - name: "RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based Reinforcement Learning"
+    type: paper
+    category: 3DGS RL / sim2real
+    venue: "NeurIPS 2025"
+    description: "使用 3DGS 重建的真实场景进行大规模 RL；4305 个真实场景；对比 IL-only 碰撞率下降 3x。arXiv 2502.13144"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: recent_sota
+    _read_priority: P1
+    _quality_score: 0.7045
+
+  - name: "CarDreamer: Open-Source Learning Platform for World Model based Autonomous Driving"
+    type: paper
+    category: 开源 world-model RL 平台
+    venue: "RA-L / arXiv 2024"
+    description: "DreamerV2/V3 + Plan2Explore on CARLA 的开源基准；内置 lane change / overtaking 等任务。arXiv 2405.09111"
+    _screening_status: accepted
+    _tier: tier_2
+    _role: benchmark
+    _read_priority: P2
+    _quality_score: 0.689
+
+  - name: "AdaWM: Adaptive World Model based Planning for Autonomous Driving"
+    type: paper
+    category: model-based RL + domain adaptation
+    venue: "ICLR 2025"
+    description: "LoRA-based 世界模型微调；mismatch identification；解决 MBRL 分布偏移问题。arXiv 2501.13072"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: representative
+    _read_priority: P2
+    _quality_score: 0.6977
+
+  - name: "InDRiVE: Reward-Free World-Model Pretraining for Autonomous Driving via Latent Disagreement"
+    type: paper
+    category: reward-free 预训练
+    venue: "arXiv 2025"
+    description: "DreamerV3 风格内在 motivation 预训练；CARLA 零/少样本迁移；为 reward design 提供新视角。arXiv 2503.05573"
+    _screening_status: tier_cut
+    _tier: tier_4
+    _cut_reason: "tier_4 preprint 拒绝: 作者不在 author-prior 白名单 (University of Michigan-Dearborn); 未被 tier_1/2 论文引用"
+
+  - name: "EvaDrive: Evolutionary Adversarial Policy Optimization for End-to-End Autonomous Driving"
+    type: paper
+    category: multi-objective RL
+    venue: "arXiv 2025"
+    description: "将多目标 RL 建模为 adversarial generator-evaluator 共演化 + Pareto frontier 选择；NAVSIM v1 PDMS 94.9，Bench2Drive DS 64.96。arXiv 2508.09158"
+    _screening_status: tier_cut
+    _tier: tier_4
+    _cut_reason: "tier_4 preprint 拒绝: 顶尖团队（Tsinghua）但发表 ≥ 6 个月 (245 天前); 未被 tier_1/2 论文引用"
+
+  # ============ World-model 评估与选择 ============
+  - name: "End-to-End Driving with Online Trajectory Evaluation via BEV World Model (WoTE)"
+    type: paper
+    category: BEV world model trajectory eval
+    venue: "ICCV 2025"
+    description: "BEV 空间在线轨迹评估；NAVSIM + Bench2Drive 验证；L20 上 18.7 ms 推理。arXiv 2504.01941"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: representative
+    _read_priority: P2
+    _quality_score: 0.6902
+
+  - name: "ReSim: Reliable World Simulation for Autonomous Driving"
+    type: paper
+    category: world model + reward estimation
+    venue: "NeurIPS 2025 Spotlight"
+    description: "真实+CARLA 联合训练可控世界模型；提出 Video2Reward (V2R) 用于策略选择；NAVSIM 视觉保真度 +44%，策略选择 +25%。arXiv 2506.09981"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: recent_sota
+    _read_priority: P1
+    _quality_score: 0.8365
+
+  # ============ Benchmarks & Frameworks ============
+  - name: "Bench2Drive: Towards Multi-Ability Benchmarking of Closed-Loop End-To-End Autonomous Driving"
+    type: dataset_or_benchmark
+    category: 闭环驾驶 benchmark
+    venue: "NeurIPS 2024 D&B"
+    description: "220 routes / 44 scenarios / 12 towns 的多能力闭环 CARLA 基准；用 Think2Drive 作为 RL expert。arXiv 2406.03877"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: benchmark
+    _read_priority: P0
+    _quality_score: 0.9295
+
+  - name: "GPUDrive: Data-driven, multi-agent driving simulation at 1 million FPS"
+    type: dataset_or_benchmark
+    category: 高吞吐多智能体仿真
+    venue: "ICLR 2025"
+    description: "Madrona-based >1M FPS 多 agent 仿真；Waymo Open Motion Dataset；比 Nocturne 25-40x 快。arXiv 2408.01584（注：实际为 ICLR 2025）"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: benchmark
+    _read_priority: P1
+    _quality_score: 0.844
+
+  - name: "V-Max: A Reinforcement Learning Framework for Autonomous Driving"
+    type: method_family
+    category: 开源 RL 框架 (JAX)
+    venue: "RLC 2025 / RLJ"
+    description: "Waymax 的 JAX-based 即插即用 RL 扩展；内置 PPO/SAC/TQC/CrossQ 等算法。arXiv 2503.08388"
+    _screening_status: tier_cut
+    _tier: unknown
+    _cut_reason: "unknown venue: 'Reinforcement Learning Journal 2025 / RLC' 不在 venue-prior 白名单（tier_1/2/3/4 均无 RLJ/RLC）"
+
+  # ============ LLM/VLM + RL 代表 ============
+  - name: "AlphaDrive: Unleashing the Power of VLMs in Autonomous Driving via Reinforcement Learning and Reasoning"
+    type: paper
+    category: VLM + GRPO RL
+    venue: "arXiv 2025"
+    description: "首个将 GRPO RL 与 VLM 驾驶推理结合；4 种 GRPO-based reward；20k 样本下 +35.31% 优于 SFT。arXiv 2503.07608"
+    _screening_status: tier_cut
+    _tier: tier_4
+    _cut_reason: "tier_4 preprint 拒绝: 作者（HUST）不在 author-prior 白名单; 未被 tier_1/2 论文引用"
+
+  - name: "AutoVLA: A Vision-Language-Action Model for End-to-End Autonomous Driving with Adaptive Reasoning and Reinforcement Fine-Tuning"
+    type: paper
+    category: VLA + RL fine-tuning
+    venue: "NeurIPS 2025"
+    description: "Fast/slow thinking + GRPO-based RL 微调；nuPlan + nuScenes + Waymo + CARLA 多 benchmark；WOD-E2E 挑战高排名。arXiv 2506.13757"
+    _screening_status: accepted
+    _tier: tier_1
+    _role: representative
+    _read_priority: P2
+    _quality_score: 0.691
+
+execution:
+  batch_size: 3
+  items_per_agent: 2
+  output_dir: ./results
+
+notes:
+  - "全部为 RL 范式或 RL-enhanced 论文（纯 IL 已排除：PLUTO / VADv2 / Hydra-MDP / DiffusionDrive / GoalFlow 未纳入）"
+  - "18 篇覆盖 model-based RL (5)、model-free RL (2)、offline RL (1)、大规模 RL planner (2)、closed-loop SFT/rollout (2)、world-model + 评估 (2)、benchmark/framework (3)、LLM+RL (2)"
+  - "部分论文（如 Raw2Drive / AutoVLA / ReSim）为 2025 年最新 NeurIPS 工作，深度抽取时应特别注意 ICLR / NeurIPS OpenReview 页面"
+  - "screened on 2026-04-14：14 篇通过 paper-screen 进入深度抽取阶段；4 篇因 venue tier 不达标被刷掉（详见 _cut_reason）"
+  - "AutoVLA 因 recent_sota 配额上限（max=6）从 recent_sota 调整为 representative 角色；本质仍为 NeurIPS 2025 SOTA"

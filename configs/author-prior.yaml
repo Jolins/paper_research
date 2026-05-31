@@ -1,0 +1,106 @@
+# configs/author-prior.yaml
+# 顶尖团队白名单 —— paper-screen 的 tier_4 破例与 author prior 加权的唯一数据源。
+#
+# 本文件仅影响两件事：
+#   1. tier_4 preprint (arXiv / OpenReview) 是否能被 paper-screen 破例放行
+#      （必要条件：作者隶属本文件中某个 team AND 发表 < 6 个月）
+#   2. paper-screen Step 4 的 author prior 加权（上限 0.15，占 quality_score 15%）
+#
+# **绝不用于拯救低 relevance / low-tier / low-citation 论文**。
+# author prior 仅在 venue_gate + citation_gate 都通过的基础上做边缘重排。
+#
+# 匹配规则：
+#   - affiliation_keywords 中任一关键词出现在候选论文的 affiliations 字段中（大小写不敏感）
+#   - OR pis 中任一姓名出现在候选论文的 authors 字段中
+# 命中则该论文被标记为 "top team"。
+
+industrial_labs:
+  - name: Waymo Research
+    affiliation_keywords: [waymo]
+    domains: [autonomous_driving, prediction, planning]
+  - name: Wayve
+    affiliation_keywords: [wayve]
+    domains: [autonomous_driving, world_model, e2e_driving]
+  - name: NVIDIA Research
+    affiliation_keywords: [nvidia]
+    domains: [autonomous_driving, robotics, llm, perception]
+  - name: DeepMind
+    affiliation_keywords: [deepmind, google deepmind]
+    domains: [llm, robotics, world_model, embodied, reinforcement_learning]
+  - name: Google Research
+    affiliation_keywords: [google research, google brain]
+    domains: [llm, robotics, perception]
+  - name: Meta FAIR
+    affiliation_keywords: [meta ai, fair, facebook ai research, meta platforms]
+    domains: [llm, robotics, embodied, world_model]
+  - name: OpenAI
+    affiliation_keywords: [openai]
+    domains: [llm, embodied]
+  - name: Anthropic
+    affiliation_keywords: [anthropic]
+    domains: [llm]
+  - name: Tesla AI
+    affiliation_keywords: [tesla]
+    domains: [autonomous_driving, perception]
+  - name: Mobileye
+    affiliation_keywords: [mobileye]
+    domains: [autonomous_driving, perception]
+  - name: Boston Dynamics AI Institute
+    affiliation_keywords: [boston dynamics, bdai]
+    domains: [robotics, embodied]
+  - name: Toyota Research Institute
+    affiliation_keywords: [toyota research, tri]
+    domains: [autonomous_driving, robotics]
+
+academic_labs:
+  - name: Stanford SAIL / IRIS
+    affiliation_keywords: [stanford]
+    pis: [Fei-Fei Li, Chelsea Finn, Dorsa Sadigh, Jiajun Wu, Percy Liang]
+    domains: [robotics, embodied, llm, perception]
+  - name: UC Berkeley BAIR
+    affiliation_keywords: [uc berkeley, berkeley]
+    pis: [Pieter Abbeel, Sergey Levine, Jitendra Malik, Trevor Darrell]
+    domains: [robotics, embodied, autonomous_driving, reinforcement_learning]
+  - name: MIT CSAIL
+    affiliation_keywords: [mit, massachusetts institute of technology]
+    pis: [Daniela Rus, Antonio Torralba, Leslie Kaelbling, Tomas Lozano-Perez]
+    domains: [robotics, llm, embodied]
+  - name: CMU Robotics Institute
+    affiliation_keywords: [carnegie mellon, cmu, robotics institute]
+    pis: [Deva Ramanan, Abhinav Gupta, Jeff Schneider]
+    domains: [robotics, autonomous_driving, perception]
+  - name: ETH Zurich
+    affiliation_keywords: [eth zurich, eth zürich]
+    pis: [Marco Hutter, Luc Van Gool, Andreas Krause]
+    domains: [robotics, perception, autonomous_driving]
+  - name: University of Oxford
+    affiliation_keywords: [oxford]
+    pis: [Ingmar Posner, Philip Torr, Nando de Freitas]
+    domains: [autonomous_driving, robotics, llm]
+  - name: University of Toronto
+    affiliation_keywords: [toronto, vector institute]
+    pis: [Raquel Urtasun, Sanja Fidler]
+    domains: [autonomous_driving, perception]
+  - name: 清华 MARS Lab
+    affiliation_keywords: [tsinghua, mars lab]
+    pis: [Hang Zhao, Yue Wang]
+    domains: [autonomous_driving, robotics]
+  - name: 上海交通大学 ReThinklab / MVIG
+    affiliation_keywords: [shanghai jiao tong, sjtu]
+    pis: [Cewu Lu, Junchi Yan]
+    domains: [autonomous_driving, robotics, perception]
+  - name: 港中文 MMLab
+    affiliation_keywords: [chinese university of hong kong, cuhk, mmlab]
+    pis: [Xiaogang Wang, Dahua Lin, Hongsheng Li]
+    domains: [autonomous_driving, perception, llm]
+  - name: 北京大学
+    affiliation_keywords: [peking university, pku]
+    pis: [Yadong Mu, Jianyu Wang]
+    domains: [autonomous_driving, perception]
+
+# 维护规则（供人工 review）：
+#   - 新增一个 team 必须有 ≥ 2 篇 tier_1/2 论文支撑（证明这不是热度团队）
+#   - pis 字段仅列长期坐镇的 PI；学生换导师或 PI 跳槽应及时 review
+#   - 本白名单不是静态真理；建议每 6 个月 review 一次
+#   - 删除一个 team 不会影响已做过的 screening 结果（那些结果已经写到磁盘）
+#   - 领域 (domains) 字段目前仅供 audit，不参与硬判定（未来可能用于"领域相关性加权"）

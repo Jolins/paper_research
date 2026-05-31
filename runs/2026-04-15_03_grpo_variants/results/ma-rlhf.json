@@ -1,0 +1,104 @@
+{
+  "title": "MA-RLHF: Reinforcement Learning from Human Feedback with Macro Actions",
+  "authors": [
+    "Yekun Chai",
+    "Haoran Sun",
+    "Huang Fang",
+    "Shuohuan Wang",
+    "Yu Sun",
+    "Hua Wu"
+  ],
+  "year": 2024,
+  "venue": "ICLR 2025 (accepted as conference paper); arXiv 2410.02743 (v1 2024-10-03, v2 2025-02-14)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2410.02743",
+  "url": "https://arxiv.org/abs/2410.02743",
+  "code_repo": "https://github.com/ernie-research/MA-RLHF",
+  "author_lab": "Baidu Inc. (ERNIE Research / NLP team), Chai 与 Sun 并列一作, Sun 为在 Baidu 实习期间完成",
+  "problem_type": "PPO 变体 (temporal abstraction / macro-action granularity) — 通过 Semi-MDP 粒度改变 PPO 的 action 单位,不是 GRPO 家族但针对 token-level credit assignment 维度提出 token-level 与 sequence-level 之间的第三种粒度",
+  "key_contribution": "把 RLHF 的 action 粒度从单 token 提升到 macro action (token 块),形成 Semi-MDP 框架: 每个 macro action 作为一次决策,使 reward 到 action 的时间距离显著缩短,缓解 token-level 长序列 credit assignment 的方差放大问题。在 summarization / dialogue / QA / code 四类任务上一致超过 vanilla RLHF,并且训练速度快 1.7-2 倍,不增加推理开销",
+  "research_question": "token-level PPO 在 RLHF 中受长距离 credit assignment 之苦,gradient 方差大且收敛慢;能否用 macro action (token 块) 作为中间粒度,在保留细粒度信用分配的同时降低 episode 有效长度?哪种 segmentation 方法 (n-gram / perplexity / parsing) 效果最好?",
+  "improvement_axis": [
+    "loss_aggregation",
+    "advantage_normalization",
+    "sampling"
+  ],
+  "learning_paradigm": "RLHF (标准 SFT → Reward Model → PPO 三段式,与 MA 改动只在 PPO 阶段)",
+  "method_summary": "方法在 Semi-MDP 框架下工作: state s_τ={s_0,a_0,...,a_{t_τ-1}},macro action ω_τ={a_{t_τ},a_{t_τ+1},...,a_{t_{τ+1}-1}} 是一段连续 tokens。Macro advantage A^π(s_τ,ω_τ)=Q^π(s_τ,ω_τ)-V^π(s_τ),macro reward R_τ=Σ ρ^i r_{t_τ+i} (ρ=1)。重要性比在 macro action 级聚合: π_θ(ω_τ|s_τ)/π_θ_old(ω_τ|s_τ)=Π_t π_θ(a_t|a_<t)/π_θ_old(a_t|a_<t) (即 macro 内每 token 概率的连乘)。MA-PPO loss: E_τ[min(ratio·Â_τ, clip(ratio,1-ε,1+ε)·Â_τ)],clipping 发生在 macro action 粒度。核心 trick 是 segmentation: 提供 n-gram (固定长度 n∈{3,5,10,∞})、perplexity-based (PBS: 加入 token 使 ppl 上升即终止)、parsing-based (constituency parser DFS,每非终端节点阈值 C=5) 三种 segmenter。与 GSPO (sequence-level) 和 DAPO (token-level clip-higher) 构成 granularity 光谱的完整三点 (sequence / macro / token)",
+  "base_algorithm": "PPO (standard three-stage RLHF) — 不是 GRPO 家族,但与 GRPO 里的 token/sequence level 争议高度相关,属于 RLHF 粒度维度的中间方案",
+  "advantage_computation": "GAE with value function on macro-action Semi-MDP (critic 估计 V^π(s_τ),Â_τ 通过 macro-action level GAE 得到。这是 group-relative 之外的另一路,仍保留 critic,但 action 粒度改变)",
+  "importance_ratio_level": "macro-action level (每个 macro action 的 ratio 是其内部 token 概率乘积: π_θ(ω_τ|s_τ)/π_θ_old(ω_τ|s_τ)=Π_t π_θ(a_t)/π_θ_old(a_t),实际是 token-level ratio 的乘积,但在 macro 粒度做一次 clip/advantage 乘法;与 token-level PPO 逐 token 独立 clip 不同,也与 GSPO 的 sequence-level 完整 clip 不同)",
+  "clip_strategy": "symmetric macro-action level clip (L^MA-PPO(θ)=E_τ[min(ratio·Â_τ, clip(ratio,1-ε,1+ε)·Â_τ)]) — 同 PPO 一样的对称 ε-clip,但在 macro 粒度而非 token 粒度。ε 沿用 PPO 默认 [uncertain: 具体 ε 值未披露,推断为 0.2]",
+  "loss_aggregation": "macro-action level (per-segment) — 论文的核心创新维度。每个 macro action 贡献一条 loss 项,与 token-level PPO (每 token 一条) 和 sequence-level (每 sequence 一条) 形成三种粒度。宏动作内部 k 个 token 的梯度通过 log-prob 求和汇总成单个粒度的 advantage 乘法,显著降低 episode 长度与 gradient 方差",
+  "kl_handling": "KL in reward (reshaping): R(x,y)=r_φ(x,y) - β·D_KL(π_θ(·|x)||π_sft(·|x)),与经典 RLHF-PPO 完全一致,KL 在 reward 外层加入 (InstructGPT / Anthropic 做法)。未在 loss 中额外加 KL,粒度改动不涉及 KL",
+  "sampling_strategy": "vanilla online PPO rollout (正常 on-policy 采样,没有 dynamic sampling / 难度过滤;但由于 macro action 把有效序列长度缩短,每次 rollout 包含的决策点更少,等价于更少 steps 就能走完一个 trajectory,提速 1.7-2 倍)",
+  "critic_used": "yes (保留 value function V^π(s_τ) 并在 macro-action 粒度上估计 critic。Appendix D.1 披露 critic 架构细节)",
+  "reward_source": "outcome reward model (标准 RLHF reward model: TL;DR 用 Stiennon 2020 RM,HH-RLHF 用 Anthropic RM,WebGPT 用 OpenAI WebGPT RM,APPS 用 code correctness/unit test rule-based reward) — 与 GRPO 的 rule-based 差异在任务域,非算法创新点",
+  "entropy_regularization": "none (未显式使用 entropy bonus,依赖 macro action 粒度自身的梯度稳定性)",
+  "base_model": "Gemma-2B 与 Gemma-7B (TL;DR / HH-RLHF / WebGPT);CodeGemma-1.1-2B 与 CodeGemma-1.1-7B (APPS);Gemma-2-27B (部分扩展实验) — 全部走 SFT → RM → PPO 标准流程",
+  "benchmark_suite": "TL;DR summarization (Stiennon 2020),HH-RLHF helpful+harmless dialogue (Bai 2022),WebGPT ELI5 QA (Nakano 2021),APPS program synthesis (Hendrycks 2021);评估指标: Reward Model 分数、GPT-4 win rate、Human win rate、APPS pass@1/pass@5 — 与 GRPO 系主流 AIME/MATH 基准完全不同,属于 RLHF 开放文本与 code 生成评估",
+  "headline_metric": "TL;DR (Gemma-7B): RM score 2.47 (+30% vs vanilla PPO), GPT-4 win rate 86%, Human win rate 69%. HH-RLHF (Gemma-7B): RM score 1.24 (+18%), GPT-4 win rate 72%, Human win rate 56%. WebGPT (Gemma-7B): RM score -0.56 (+8%), GPT-4 win rate 64%. APPS code (CodeGemma-7B): pass@1 6.22 vs 4.26 (+46%), pass@5 8.37 vs 6.57 (+27%)。训练效率: Gemma-2B 在 TL;DR 上 1.7k MA-PPO steps 即达 vanilla PPO 3.7k steps 水平 (1.7-2x 加速)",
+  "vs_grpo_delta": "相对 vanilla token-level PPO: TL;DR 与 code 任务上 +30%,HH dialogue +18%,WebGPT QA +8%。训练速度达到等效 RM 分数快 1.7-2 倍。注: 论文未直接对比 GRPO,因为评估域(summarization/dialogue/QA/code) 与 GRPO 主战场 (AIME/MATH) 正交。不过从粒度维度看,MA-RLHF 填补了 GSPO (sequence-level) 与 DAPO (token-level) 之间的中间粒度空白,是 granularity 维度的关键参考点",
+  "baselines": [
+    "Vanilla RLHF / token-level PPO (主要对比)",
+    "SFT (起点)",
+    "不同 n (macro length) 的 MA-PPO 变体",
+    "不同 segmenter (n-gram / PBS / parsing) 的变体"
+  ],
+  "training_steps": "Gemma-2B on TL;DR: vanilla PPO 约 3.7k steps,MA-PPO 约 1.7k steps (达到同等 RM score);其余任务具体 step 数未详述 [uncertain]",
+  "compute_cost": "[uncertain] 未披露 GPU 小时;声称单步计算开销与 PPO 相同,整体因收敛快 1.7-2x 而 wall-clock 更短",
+  "stability_issue_addressed": "token-level credit assignment 在长序列下的 gradient 高方差与慢收敛 (MA-PPO 通过降低有效 episode 长度直接缓解);sequence-level reward 稀疏导致的无效 token 级噪声 (macro action 把稀疏信号批量聚合);reward hacking 风险 (论文声称 macro-level 评估对 token-level 的 Goodhart 攻击有部分抑制,但未做系统研究) [uncertain: 后半点论文未正式讨论,由第三方解读推出]",
+  "effective_tricks": [
+    "固定长度 n-gram segmentation (n∈{3,5,10,∞}) 简单且效果强,是推荐默认",
+    "随机化 n (n ∈ {2,3,5,10} uniformly sampled) 变体,进一步增强鲁棒性",
+    "perplexity-based segmentation (PBS): 当加入下一 token 会使 ppl 上升即终止,自适应边界",
+    "parsing-based segmentation: constituency parser DFS,阈值 C=5 leaf tokens per non-terminal",
+    "macro action 粒度的 clip (而非 token 级或 sequence 级) 提升梯度稳定性",
+    "critic 也在 macro 粒度估计 value",
+    "n=5 在 HH / WebGPT 上兼顾 coherence 与 RM,n=∞ (full sequence) 在 TL;DR 上 RM 分最高"
+  ],
+  "ineffective_tricks": [
+    "n 过大 (如 n=∞) 在 dialogue / code 上失去粒度优势,偶尔不如中等 n;不同任务需要不同 n,没有一个 one-size-fits-all 的 n",
+    "[uncertain] 论文未显式 report 明确无效的 trick"
+  ],
+  "ablation_dimensions": [
+    "segmentation strategy: n-gram vs PBS vs parsing-based",
+    "macro length n ∈ {3,5,10,∞,randomized}",
+    "model size: Gemma-2B / 7B / 2-27B",
+    "task domain: summarization / dialogue / QA / code",
+    "训练效率(step 数 vs RM score 曲线) 对比 vanilla PPO"
+  ],
+  "reproducibility": "yes (GitHub https://github.com/ernie-research/MA-RLHF 开源,代码、数据链接、训练脚本、主要超参均披露;base model 使用公开 Gemma / CodeGemma)",
+  "follow_up_citation_count": "[uncertain] ICLR 2025 accepted,作为 granularity 光谱中间点在后续讨论 token vs sequence level loss aggregation 的论文 (GSPO, DAPO 等) 中被引用;精确数值待更新",
+  "_sources": [
+    "https://arxiv.org/abs/2410.02743",
+    "https://arxiv.org/html/2410.02743v2",
+    "https://openreview.net/forum?id=WWXjMYZxfH",
+    "https://openreview.net/pdf?id=WWXjMYZxfH",
+    "https://github.com/ernie-research/MA-RLHF",
+    "https://iclr.cc/virtual/2025/poster/29359",
+    "https://www.semanticscholar.org/paper/MA-RLHF:-Reinforcement-Learning-from-Human-Feedback-Chai-Sun/0d49552b54a1c2e064047d332018a898fcf6d9cb",
+    "https://cyk1337.github.io/"
+  ],
+  "_evidence": {
+    "title/authors/venue": "arXiv 2410.02743 v2; ICLR 2025 poster page; Yekun Chai 个人主页",
+    "semi_mdp_formalism": "arxiv html v2 Section 3: state s_τ={s_0,a_0,...,a_{t_τ-1}}, macro action ω_τ={a_{t_τ},...,a_{t_{τ+1}-1}}",
+    "advantage_computation": "v2 Eq: A^π(s_τ,ω_τ)=Q^π(s_τ,ω_τ)-V^π(s_τ), R_τ=Σ ρ^i r_{t_τ+i} with ρ=1",
+    "importance_ratio": "π_θ(ω_τ|s_τ)/π_θ_old(ω_τ|s_τ)=Π_t π_θ(a_t|a_<t)/π_θ_old(a_t|a_<t)",
+    "clip_strategy": "L^MA-PPO(θ)=E_τ[min(ratio·Â_τ, clip(ratio,1-ε,1+ε)·Â_τ)] macro action level clipping",
+    "segmentation": "(1) n-gram 固定 n; (2) perplexity-based ppl(ω_τ)∝-1/|ω_τ|·Σ log p_a; (3) parsing-based DFS with threshold C=5",
+    "base_model": "Gemma-2B/7B/2-27B + CodeGemma-1.1-2B/7B",
+    "headline_metric": "Arxiv html v2 Table 1-4: TL;DR RM 2.47, GPT-4 win 86%, human 69%; HH RM 1.24, win 72%/56%; WebGPT RM -0.56, win 64%; APPS pass@1 6.22 vs 4.26",
+    "training_speedup": "Section 5: 'reaches parity with vanilla RLHF 1.7-2x faster', Gemma-2B TL;DR 1.7k vs 3.7k steps",
+    "kl_handling": "Section 3: R(x,y)=r_φ(x,y)-β·D_KL(π_θ||π_sft) reshaping reward, standard RLHF-PPO formulation",
+    "code_repo": "https://github.com/ernie-research/MA-RLHF (ERNIE Research)"
+  },
+  "uncertain": [
+    "clip_strategy 具体 ε 值",
+    "training_steps 除 TL;DR 外其它任务",
+    "compute_cost (GPU 小时)",
+    "follow_up_citation_count",
+    "reward_hacking 是否作为正式实验章节 (论文未显式,为第三方解读推出)",
+    "是否存在明确 ineffective_tricks 的 negative result"
+  ]
+}

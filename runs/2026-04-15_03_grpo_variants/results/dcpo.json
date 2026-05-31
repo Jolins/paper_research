@@ -1,0 +1,104 @@
+{
+  "title": "DCPO: Dynamic Clipping Policy Optimization",
+  "authors": [
+    "Shihui Yang",
+    "Chengfeng Dou",
+    "Peidong Guo",
+    "Kai Lu",
+    "Qiang Ju",
+    "Fei Deng",
+    "Rihui Xin"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2509.02333",
+  "url": "https://arxiv.org/abs/2509.02333",
+  "code_repo": "https://github.com/lime-RL/DCPO",
+  "author_lab": "Baichuan Inc.",
+
+  "problem_type": "GRPO 变体",
+  "key_contribution": "揭示 GRPO/DAPO 存在严重的零梯度问题（固定 clipping 边界 + 相同 reward 的组内标准化导致大量样本无梯度），提出两项改进：(1) 基于 token 先验概率的动态自适应 clipping (DAC)，对低概率 token 放宽 clipping 窗口以促进探索；(2) 跨累计训练步的平滑优势标准化 (SAS)，改善响应层面的有效利用率。Qwen2.5-Math-7B 上 AIME24 Avg@1 达 46.7，超越 DAPO (36.7)、GRPO (36.7) 与 GSPO (40.0)，非零优势平均提升 28%，训练效率比 DAPO 翻倍。",
+  "research_question": "为什么 GRPO/DAPO 在 RLVR 训练中大量样本贡献零梯度？如何通过改造 clipping 与 advantage 标准化来最大化每个 rollout 的有效利用率？",
+  "improvement_axis": [
+    "clipping",
+    "advantage_normalization",
+    "sampling"
+  ],
+
+  "learning_paradigm": "RLVR",
+  "method_summary": "DCPO 在 GRPO 框架上做三处关键修改。(1) Dynamic Adaptive Clipping (DAC)：clipping 边界不再固定，而是根据旧策略对 token 的先验概率 q(x) 自适应确定，上界为 0.5+0.5·sqrt(1+4ε_high/q(x))，下界为 0.5+0.5·sqrt(max(1-4ε_low/q(x),0))，使低概率 token 获得更宽的 clipping 空间以鼓励探索，比值上限统一截断到 10。(2) Smooth Advantage Standardization (SAS)：在每一步既计算当前 batch 的 (μ_new,σ_new)，也维护跨累计步的 (μ_total,σ_total)，将两套标准化加权混合（step-specific 权重 (i-1)/i，cumulative 权重 1/i），再取绝对值较小者作为最终 advantage，缓解相同 reward 被标准化后失效的问题。(3) OTM (Optimal Token Matching) 损失聚合。三项组合使 RUR（Response Utilization Ratio）显著上升并提升整体表现。",
+  "base_algorithm": "GRPO",
+
+  "advantage_computation": "group-relative (mean-std) 的平滑版本——同时维护当前步 (μ_new,σ_new) 和跨累计步 (μ_total,σ_total)，按 (i-1)/i 与 1/i 加权混合得到两组标准化 advantage，最后选绝对值较小者作为最终 advantage（即 SAS，Smooth Advantage Standardization）",
+  "importance_ratio_level": "token-level",
+  "clip_strategy": "dynamic (token-prior)——clipping 边界依赖旧策略 token 概率 q(x)，上界 0.5+0.5·sqrt(1+4ε_high/q(x))、下界 0.5+0.5·sqrt(max(1-4ε_low/q(x),0))；为与 GRPO ε=0.2 对齐取 ε_low≈0.16、ε_high≈0.2，最大比值截断到 10",
+  "loss_aggregation": "per-token mean（OTM，Optimal Token Matching 损失聚合，每个 token 等权）",
+  "kl_handling": "no KL（follow DAPO 的做法，移除显式 KL penalty）",
+  "sampling_strategy": "vanilla group + dynamic skip（每 prompt G=16 次 rollout；继承 DAPO 的全对/全错组丢弃思路） [uncertain]",
+  "critic_used": "no（critic-free，沿用 GRPO 组相对 baseline）",
+  "reward_source": "rule-based verifiable（数学题答案正确性的 0/1 可验证奖励）",
+  "entropy_regularization": "clip-higher induced——通过动态放宽低概率 token 的 clipping 上界间接维持熵，无显式 entropy term",
+
+  "base_model": "Qwen2.5-Math-7B (主结果)、Qwen2.5-14B、另外两个模型（共 4 个）",
+  "benchmark_suite": [
+    "AIME24",
+    "AIME25",
+    "MATH500",
+    "AMC23"
+  ],
+  "headline_metric": "AIME24 Avg@1 46.7 / Avg@32 38.8 (Qwen2.5-Math-7B)；AIME25 Avg@1 23.3 / Avg@32 19.0 (Qwen2.5-14B)；MATH500 82.5；AMC23 Avg@1 82.6 / Avg@32 79.8",
+  "vs_grpo_delta": "AIME24 Avg@1：DCPO 46.7 vs GRPO 36.7，+10.0 点（+27.2%）；vs DAPO 36.7，+10.0 点；vs GSPO 40.0，+6.7 点。非零优势 RUR：GRPO 平均 43.8% → DCPO 约 71.8%，绝对提升约 28%。训练效率：比 DAPO 翻倍（~2×）。token clipping 比例比 GRPO/DAPO 降低一个数量级。",
+  "baselines": [
+    "GRPO",
+    "DAPO",
+    "GSPO"
+  ],
+  "training_steps": "400 步；generation batch 512，train mini-batch 32，G=16 rollout/prompt",
+  "compute_cost": "32×H20 GPU；训练集 ~25k 问题（DAPO-Math-17K + MATH 难度 3-5 合并）",
+
+  "stability_issue_addressed": "zero-gradient problem / 训练效率低下——固定 clipping 边界叠加组内相同 reward 的 mean-std 标准化导致大量样本 advantage 为 0、梯度被截断，响应利用率 (RUR) 迅速衰减至 30-40%",
+  "effective_tricks": [
+    "Dynamic Adaptive Clipping (DAC)：token-prior 动态 clipping 边界，低概率 token 更宽窗",
+    "Smooth Advantage Standardization (SAS)：跨累计步的平滑 advantage 标准化，取两套加权结果绝对值较小者",
+    "OTM (Optimal Token Matching) 损失聚合：token 等权聚合",
+    "三者组合将 Qwen2.5-Math-7B 的 Avg@32 从 GRPO 32.1 → DCPO 38.8"
+  ],
+  "ineffective_tricks": "[uncertain]",
+  "ablation_dimensions": [
+    "clipping (DAC)",
+    "advantage normalization (SAS)",
+    "loss aggregation (OTM)",
+    "单独各项 vs 组合对比 (Avg@32)"
+  ],
+  "reproducibility": "partial",
+  "follow_up_citation_count": "[uncertain]",
+
+  "_sources": [
+    "https://arxiv.org/abs/2509.02333",
+    "https://arxiv.org/html/2509.02333v1",
+    "https://github.com/lime-RL/DCPO",
+    "https://huggingface.co/papers/2509.02333",
+    "https://www.alphaxiv.org/resources/2509.02333v2"
+  ],
+  "_evidence": {
+    "title": "arXiv 2509.02333 abstract page",
+    "authors": "arXiv 2509.02333 author list, 通讯邮箱 yangshihui@baichuan-inc.com",
+    "author_lab": "作者邮箱域名 @baichuan-inc.com",
+    "clip_strategy": "arXiv 2509.02333 HTML Eq. for dynamic clip bounds: 0.5+0.5·sqrt(1±4ε/q(x))，ε_low≈0.16, ε_high≈0.2, ratio cap=10",
+    "advantage_computation": "arXiv 2509.02333 HTML, SAS formulation: 加权混合 step-specific 与 cumulative 标准化，取绝对值较小者",
+    "headline_metric": "arXiv 2509.02333 Table (Qwen2.5-Math-7B AIME24): DCPO 46.7/38.8 vs DAPO 36.7/31.6 vs GRPO 36.7/32.1 vs GSPO 40.0/34.9",
+    "vs_grpo_delta": "arXiv 2509.02333 摘要: '28% average improvement in nonzero advantage over GRPO across four models, doubled the training efficiency over DAPO'",
+    "stability_issue_addressed": "arXiv 2509.02333: Response Utilization Ratio (RUR) 分析，GRPO 平均 43.8% → DCPO 71.8% (+28 绝对点)，Qwen2.5-Math-7B 的 GRPO RUR 在第 200 步降至 30%",
+    "training_steps": "arXiv 2509.02333: 400 训练步, generation batch 512, G=16",
+    "compute_cost": "arXiv 2509.02333: 32×H20 GPU, ~25k 训练集",
+    "code_repo": "https://github.com/lime-RL/DCPO (官方仓库，paper 引用)",
+    "effective_tricks": "arXiv 2509.02333 Ablation Table (Qwen2.5-Math-7B, Avg@32): GRPO 32.1 → +OTM 34.5 → +SAS 35.0 → +DAC 35.8 → DCPO 38.8"
+  },
+
+  "uncertain": [
+    "sampling_strategy",
+    "ineffective_tricks",
+    "follow_up_citation_count"
+  ]
+}

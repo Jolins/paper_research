@@ -1,0 +1,74 @@
+{
+  "title": "AD4RL: Autonomous Driving Benchmarks for Offline Reinforcement Learning with Value-based Dataset",
+  "authors": ["Dongsu Lee", "Chanin Eom", "Minhae Kwon"],
+  "year": 2024,
+  "venue": "ICRA 2024 (IEEE International Conference on Robotics and Automation)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2404.02429",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2404.02429",
+  "code_repo": "https://github.com/DongsuLeeTech/AD4RL",
+  "project_page": "https://sites.google.com/view/ad4rl",
+
+  "problem_type": "benchmark / 数据集",
+  "task": "城市/高速公路自动驾驶决策（highway driving, lane reduction, cut-in）",
+  "key_contribution": "提出首个面向自动驾驶的离线强化学习标准化 benchmark，提供 19 个数据集（含真实人类驾驶 NGSIM 数据）和 7 种 offline RL 算法基准，并建立统一的决策过程模型框架，填补了自动驾驶离线 RL 缺乏标准评测资源的空白。",
+  "research_question": "如何为自动驾驶场景提供包含真实人类驾驶数据的标准化离线强化学习 benchmark，使离线 RL 算法能在现实驾驶任务上被公平评估？",
+
+  "learning_paradigm": "offline RL",
+  "modality": "传感器数值特征（value-based，非图像）",
+  "method_summary": "AD4RL 构建了一个自动驾驶离线 RL benchmark 框架。基于 FLOW/SUMO 仿真平台设计了三种驾驶场景（高速公路、车道缩减、强制汇入），生成 18 个合成数据集（由 IDM 控制器、预训练 DDPG 策略、随机策略等不同质量来源生成），并预处理了 1 个真实世界 NGSIM US-101 人类驾驶数据集。每个数据集包含约一百万条 transition。同时实现了 7 种主流离线 RL 算法（BC, BCQ, CQL, IQL, EDAC, PLAS, DDPG+BC），通过统一的部分可观测决策过程模型进行公平对比评测。",
+
+  "dataset": "AD4RL 自建数据集（19 个），包含：1 个真实世界 NGSIM US-101 数据集 + 18 个合成数据集（3 场景 x 6 种数据质量：human-like, final, medium, random, final-medium, final-random）",
+  "metrics": "归一化得分（Normalized Score）和四分位距（IQR）。代表性结果（Table I）：Highway-US101-NGSIM 场景 PLAS 得分 1468.11 +/- 25.89；Lane Reduction-random 场景 PLAS 得分 1088.64 +/- 45.48；Cut-in-final 场景 IQL 得分 1737.22 +/- 244.82。PLAS 在多数场景表现最优。数据质量排序：Final >>> Final-Medium >>> Medium >>> Final-Random >>> Random。",
+  "baselines": ["BC (Behavioral Cloning)", "DDPG+BC (Imitative Learning)", "BCQ (Batch Constrained Q-learning)", "CQL (Conservative Q-learning)", "IQL (Implicit Q-learning)", "EDAC (Ensemble-Diversified Actor-Critic)", "PLAS (Policy in Latent Action Space)"],
+
+  "code_available": "yes",
+  "limitations": "评测仅在仿真环境中进行，未在真实世界部署验证；离策略评估（off-policy evaluation）方法可靠性不足；框架仅关注安全高效驾驶决策，不涉及路径规划和目的地选择；为兼容混合动作空间，对部分算法进行了量化修改。",
+
+  "rl_paradigm": "offline RL",
+  "policy_type": "BC / BCQ / CQL / IQL / EDAC / PLAS / DDPG+BC（7 种算法全面评测）",
+  "reward_design": "手工设计（multi-objective）",
+  "reward_components": "五个加权分量：R1（速度奖励，鼓励维持期望速度且不超速）、R2（变道收益，变道后行驶空间改善则给正奖励）、R3（前车安全距离惩罚）、R4（后车安全距离惩罚，仅在变道时激活）、R5（事故惩罚，碰撞或非法变道返回 -1）。总公式：r = eta1*R1 + eta2*R2 + eta3*R3 + eta4*R4 + eta5*R5 + C",
+  "reward_conflict_handling": "加权求和（weighted sum），通过调节 eta1-eta5 权重系数平衡不同目标",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "不适用（离线 RL 不涉及在线探索）",
+
+  "action_space": "混合动作空间：连续加速度 a_acc 属于 [A_min, A_max] + 离散变道动作 a_lc 属于 {-1, 0, 1}（左变道、保持、右变道）",
+  "observation_space": "部分可观测的传感器数值特征：包括自车速度 v_n、与最近前/后车的相对速度和相对距离（Δv, Δp）、车道交通密度 rho、车道存在性指示 zeta。智能体仅感知可感知范围内最近的前车和后车。",
+  "expert_data_source": "human driving（NGSIM US-101 真实人类驾驶数据）/ rule-based planner（IDM 控制器 + LC2013 变道模型生成 human-like 数据）/ 预训练 DDPG 在线 RL 策略（final/medium 数据）/ 随机策略（random 数据）",
+  "simulator_or_real_world": "FLOW/SUMO 仿真平台 + 真实世界 NGSIM 数据",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "归一化得分；PLAS 在 Highway-NGSIM 达 1468.11（Table I）",
+  "route_completion": "未提及",
+  "collision_rate": "通过 R5 事故惩罚隐式评估，具体碰撞率数值未单独报告",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "未提及",
+
+  "data_source_type": "real-world logs（NGSIM US-101）/ simulator（FLOW/SUMO 合成数据）/ human demonstration（IDM 生成 human-like 数据）",
+  "data_scale": "19 个数据集，每个数据集约 100 万条 transition；3 种驾驶场景 x 6 种数据质量 + 1 个真实数据集",
+  "training_efficiency_metric": "未提及",
+  "reward_design_method": "hand-crafted（5 个加权分量的多目标手工设计 reward）",
+  "world_model_type": "none",
+  "sim_platform": "FLOW/SUMO",
+  "curriculum_strategy": "none",
+  "open_source_status": "code / dataset",
+
+  "uncertain": ["doi", "collision_rate", "route_completion", "intervention_rate", "long_horizon_planning", "training_efficiency_metric"],
+  "_sources": [
+    "https://arxiv.org/abs/2404.02429",
+    "https://arxiv.org/html/2404.02429",
+    "https://sites.google.com/view/ad4rl",
+    "https://github.com/DongsuLeeTech/AD4RL",
+    "https://dongsuleetech.github.io/"
+  ],
+  "_evidence": {
+    "metrics": "Table I (arXiv 论文原文)",
+    "reward_components": "Section III-C Reward Design (arXiv 论文原文)",
+    "observation_space": "Section III-A State (arXiv 论文原文)",
+    "action_space": "Section III-B Action (arXiv 论文原文)",
+    "data_scale": "Section IV-B Dataset Details (arXiv 论文原文)",
+    "venue": "ICRA 2024 确认来自项目主页和作者个人主页 (https://dongsuleetech.github.io/)"
+  }
+}

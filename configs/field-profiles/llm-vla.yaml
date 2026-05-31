@@ -1,0 +1,44 @@
+# configs/field-profiles/llm-vla.yaml
+# LLM / VLA / VLM 特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 模型特化
+    fields:
+      - name: base_model
+        description: 基础模型（如 LLaMA / PaLM / GPT-4V / Qwen-VL）
+        required: true
+        detail_level: moderate
+      - name: model_role
+        description: "模型角色: planner / critic / policy / world_model / reward_model / multi-role"
+        required: true
+        detail_level: brief
+      - name: tokenization_strategy
+        description: action tokenization 方式（如 discrete bins / continuous tokens / VQ-VAE）
+        required: false
+        detail_level: detailed
+      - name: action_decoding
+        description: 动作解码策略（如 autoregressive / diffusion / direct regression）
+        required: false
+        detail_level: detailed
+      - name: reasoning_horizon
+        description: "推理层级: high-level plan / mid-level skill / low-level control / multi-level"
+        required: false
+        detail_level: moderate
+      - name: memory_mechanism
+        description: 记忆机制（如 context window / retrieval / external memory / none）
+        required: false
+        detail_level: moderate
+      - name: tool_or_api_use
+        description: "是否使用外部工具/API: yes / no"
+        required: false
+        detail_level: brief
+      - name: training_data_scale
+        description: 训练数据规模（如 episodes 数 / tokens 数）
+        required: false
+        detail_level: moderate
+      - name: generalization
+        description: 泛化能力评估（如 unseen objects / unseen tasks / cross-embodiment）
+        required: false
+        detail_level: moderate

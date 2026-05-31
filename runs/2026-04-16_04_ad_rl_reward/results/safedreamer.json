@@ -1,0 +1,101 @@
+{
+  "title": "SafeDreamer: Safe Reinforcement Learning with World Models",
+  "authors": ["Weidong Huang", "Jiaming Ji", "Borong Zhang", "Chunhe Xia", "Yaodong Yang"],
+  "year": 2024,
+  "venue": "ICLR 2024",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2307.07176",
+  "doi": "10.1007/978-3-031-72995-9",
+  "url": "https://openreview.net/forum?id=tsE5HLYtYg",
+  "code_repo": "https://github.com/PKU-Alignment/SafeDreamer",
+  "project_page": "https://sites.google.com/view/safedreamer",
+
+  "problem_type": "方法论文",
+  "task": "安全强化学习（Safe RL），涵盖导航（Goal）、按钮交互（Button）、推箱子（Push）等连续控制任务",
+  "key_contribution": "首次将 Lagrangian 约束方法融入世界模型（DreamerV3）的规划过程，提出三种变体（OSRP / OSRP-Lag / BSRP-Lag），在 Safety-Gymnasium 视觉任务上首次实现近零 cost 性能，同时维持与无约束 DreamerV3 相当的 reward 水平。",
+  "research_question": "如何在世界模型框架中有效融合安全约束，使得 Safe RL 算法在视觉观测任务上既能满足安全性（近零 cost）又能保持高任务奖励？",
+
+  "learning_paradigm": "RL",
+  "modality": "camera（视觉任务）/ 低维向量（vector 任务）",
+  "method_summary": "SafeDreamer 基于 DreamerV3 框架，核心创新在于将 Lagrangian 方法引入世界模型的规划流程。世界模型使用 RSSM（GRU 循环 + 离散 VAE 潜变量）学习环境动态，并额外训练独立的 cost 解码器 C_ϕ 和 cost 值函数 V_ψc。提出三种变体：(1) OSRP 使用约束交叉熵方法（CCEM）在线规划，对采样轨迹执行硬安全约束过滤后最大化 reward；(2) OSRP-Lag 在 OSRP 基础上引入 PID-Lagrangian 乘子动态调节 reward-cost 权衡；(3) BSRP-Lag 使用增广 Lagrangian 方法在后台通过想象 rollout（T=15 步）离线训练安全 actor，避免在线规划的时间开销。训练 2M 环境步数，单块 3090Ti GPU 即可完成。",
+
+  "dataset": "Safety-Gymnasium（PKU-Alignment 团队发布的 SafeRL 基准环境，NeurIPS 2023）",
+  "metrics": "reward（任务奖励）和 cost（安全代价）两个主要指标。SafeDreamer BSRP-Lag 相比 LAMBDA 基线实现 94.3% 的 cost 降低（论文 Figure 3），在 SafetyPointGoal1 等任务上达到近零 cost 同时 reward 与无约束 DreamerV3 相当。具体评估 5 个视觉任务和 2 个低维任务，使用 cost rate ρ_c = (∑c_t)/T 跟踪训练全程安全性。（来源：论文 Figure 3, Section 5）",
+  "baselines": ["PPO-Lag", "TRPO-Lag", "CPO", "Sauté PPO", "Sauté TRPO", "Safe SLAC", "LAMBDA", "MBPPO-Lag", "DreamerV3（无约束基线）", "MPC:sim（使用真实模拟器的 CCEM）"],
+
+  "code_available": "yes",
+  "limitations": "1. 每个任务独立训练，跨任务迁移成本高；2. OSRP 在线规划的时间开销限制了实时部署可行性；3. 有限规划视野（finite horizon）导致局部最优和潜在不安全解；4. 世界模型的预测误差在复杂场景下阻碍真正零 cost 的实现；5. OSRP 在需要精巧操控策略的场景中轨迹搜索能力不足。（来源：论文 Section 6 Limitations）",
+
+  "rl_paradigm": "model-based RL / safe RL",
+  "policy_type": "actor-critic（BSRP-Lag 变体训练安全 actor）+ 在线规划（OSRP/OSRP-Lag 变体使用 CCEM）",
+  "reward_design": "multi-objective（reward 和 cost 分离建模）",
+  "reward_components": "reward（任务目标导航奖励）和 cost（安全代价，与障碍物碰撞、违规等）两个独立信号，分别由独立解码器 R_ϕ 和 C_ϕ 预测，使用独立值函数 V_ψr 和 V_ψc 估计",
+  "reward_conflict_handling": "Lagrangian 约束优化：将安全约束 CMDP 转化为无约束对偶问题 max_π min_{λ≥0} J^R(π) - λ(J^C(π) - b)。OSRP 使用硬约束过滤（安全轨迹集 |A_s| 阈值判断）；OSRP-Lag 使用 PID-Lagrangian 动态调节乘子 λ_p；BSRP-Lag 使用增广 Lagrangian 惩罚项 Ψ(C^λ, λ_p, μ)。当安全轨迹不足时优先最小化 cost，充足时切换为最大化 reward。（来源：论文 Section 3, Algorithm 1）",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "OSRP 从高斯分布和 reward-driven actor 双重采样轨迹，CCEM 跨迭代精炼采样分布；BSRP-Lag actor 损失中包含熵正则项 η*H[π_θ] 鼓励探索",
+
+  "action_space": "连续控制（Safety-Gymnasium 环境的连续动作空间）",
+  "observation_space": "视觉任务：图像观测 o_t，经 VAE 编码为离散潜变量 z_t；低维任务：向量观测。模型状态 s_t = {h_t, z_t}（GRU 隐状态 + 潜变量拼接）",
+  "expert_data_source": "none（纯 RL，无专家数据）",
+  "simulator_or_real_world": "Safety-Gymnasium（仿真环境）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": null,
+  "route_completion": null,
+  "collision_rate": null,
+  "intervention_rate": null,
+  "long_horizon_planning": "未提及（非驾驶任务）",
+
+  "planning_paradigm": "end-to-end（世界模型内部规划）",
+  "input_representation": "raw sensor（图像）/ 低维向量，经 RSSM 编码为 latent",
+  "output_representation": "control commands（连续控制动作）",
+  "safety_mechanism": "learned constraint（Lagrangian 约束优化 + cost 值函数 + 硬安全过滤）",
+  "interpretability": "intermediate representation（RSSM 潜空间状态 + cost/reward 解码器可分别可视化）",
+
+  "model_type": "latent dynamics",
+  "generation_modality": "latent",
+  "conditioning": "action-conditioned",
+  "rollout_horizon": "H=15 步想象 rollout（BSRP-Lag）；OSRP 的规划视野 H 可调",
+  "controllability": "action（通过动作条件生成潜空间轨迹）",
+  "downstream_use": "RL training（在潜空间中训练安全 actor 和进行在线规划）",
+  "fidelity_metrics": "世界模型通过重建损失（观测解码器）、reward/cost 预测损失、KL 散度损失训练；未报告 FID/FVD 等生成质量指标",
+  "architecture": "RSSM（GRU 循环模型 + 离散 VAE 编码器/解码器 + reward 解码器 + cost 解码器）",
+  "temporal_consistency": "yes（GRU 循环状态 h_t 维持时序一致性）",
+
+  "il_paradigm": "不适用（纯 RL 方法）",
+  "expert_data_source": "none",
+  "distribution_shift_handling": "不适用",
+  "policy_architecture": "MLP（actor 和 critic 均为 MLP 网络，在 RSSM 潜空间状态上操作）",
+  "temporal_modeling": "GRU 循环模型（RSSM 的序列模型组件）",
+
+  "reward_type": "rule-based（Safety-Gymnasium 环境内置的 reward 和 cost 信号）",
+  "reward_granularity": "dense（每步都有 reward 和 cost 信号）",
+  "reward_aggregation": "constrained（reward 最大化受 cost 约束限制，通过 Lagrangian 对偶方法聚合）",
+  "reward_source": "hand-crafted（Safety-Gymnasium 环境定义的 reward 和 cost 函数）",
+  "reward_space": "observation-space（基于环境状态计算）",
+  "reward_automation_level": "fully-manual（使用环境预定义的 reward/cost）",
+  "reward_robustness": "reward-hacking-mitigation（通过 cost 约束防止 agent 以牺牲安全性换取高 reward；Lagrangian 乘子动态调整防止约束松弛）",
+
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+
+  "uncertain": ["doi"],
+  "_sources": [
+    "https://arxiv.org/abs/2307.07176",
+    "https://arxiv.org/html/2307.07176",
+    "https://openreview.net/forum?id=tsE5HLYtYg",
+    "https://github.com/PKU-Alignment/SafeDreamer",
+    "https://sites.google.com/view/safedreamer",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/file/ece182f93af26c64187ba3f7dfd4309a-Paper-Conference.pdf"
+  ],
+  "_evidence": {
+    "key_contribution": "论文 Abstract + Section 1: 'the first algorithm to achieve near-zero cost in vision-only tasks within Safety-Gymnasium'",
+    "metrics": "论文 Figure 3: 归一化 reward/cost 曲线，5 seeds 平均；Section 5 实验部分",
+    "reward_conflict_handling": "论文 Section 3 Equation 3-8, Algorithm 1",
+    "method_summary": "论文 Section 3: SafeDreamer 方法描述，三种变体 OSRP/OSRP-Lag/BSRP-Lag",
+    "limitations": "论文 Section 6: Limitations and Future Work",
+    "baselines": "论文 Section 5.1: Baseline Comparison",
+    "code_available": "GitHub 仓库 PKU-Alignment/SafeDreamer，102 stars，80+ 模型 checkpoint"
+  }
+}

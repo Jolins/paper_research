@@ -1,0 +1,100 @@
+{
+  "title": "Reinforcement Learning from Human Feedback for Lane Changing of Autonomous Vehicles in Mixed Traffic",
+  "authors": ["Yuting Wang", "Lu Liu", "Maonan Wang", "Xi Xiong"],
+  "year": 2024,
+  "venue": "arXiv preprint",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2408.04447",
+  "doi": "10.48550/arXiv.2408.04447",
+  "url": "https://arxiv.org/abs/2408.04447",
+  "code_repo": "未公开",
+  "project_page": "无",
+
+  "problem_type": "方法论文",
+  "task": "自动驾驶换道决策（障碍物避让 + 混合交通流场景）",
+  "key_contribution": "将 RLHF 范式应用于自动驾驶换道场景，通过人类偏好标注训练 LSTM-based reward model 区分保守/激进换道风格，实现可定制的类人换道行为。",
+  "research_question": "如何通过人类反馈引导 RL 策略学习不同风格（保守/激进）的换道行为，使自动驾驶车辆在混合交通流中表现出更类人的驾驶特征？",
+
+  "learning_paradigm": "RL + RLHF（hybrid）",
+  "modality": "结构化状态向量（自车速度/加速度 + 前方车辆信息 + 车道级统计信息）",
+  "method_summary": "采用三阶段 RLHF 流程：(1) 使用 PPO 预训练初始换道策略，reward 包含安全（碰撞惩罚 -10）、舒适（换道惩罚 -1）和效率（速度归一化奖励）三个分量；(2) 收集 6,000 组可视化轨迹片段，由人类标注者进行成对偏好比较，训练 LSTM 网络作为 reward model 区分保守/激进风格；(3) 用学习到的 reward model 替代手工 reward，通过 PPO 微调策略（仅优化最后两层线性层，冻结 LSTM 特征提取层）。",
+
+  "dataset": "SUMO 仿真器生成的驾驶数据；6,000 组轨迹片段用于人类偏好标注；每个场景 1,000 次仿真评估",
+  "metrics": "换道距离分布作为主要评估指标——以 40 米为阈值区分保守/激进风格。障碍物避让场景：激进 RLHF 在 0-40m 范围换道增加 49.1%，保守 RLHF 在 >40m 范围换道增加 6.7%。混合交通场景：激进 RLHF 在 0-40m 范围增加 27.4%，保守 RLHF 在 >40m 范围增加 35.5%（来源：论文评估章节，1,000 次仿真统计）。",
+  "baselines": "PPO 预训练基准模型（使用手工设计 reward 的 RL 策略）",
+
+  "code_available": "no",
+  "limitations": "仅在 SUMO 仿真器中验证，缺乏真实车辆实验；场景局限于直道换道（障碍物避让和混合交通流），未覆盖交叉口、环岛等复杂场景；人类标注者数量和标注一致性未详细报告；baselines 仅有预训练基准模型，未与其他 RLHF 或 IRL 方法对比。",
+
+  "rl_paradigm": "online RL（PPO 预训练 + RLHF 微调）",
+  "policy_type": "PPO（LSTM + 线性层）",
+  "reward_design": "learned reward（LSTM reward model 从人类偏好学习）",
+  "reward_components": "预训练阶段：安全性（碰撞惩罚 r_s = -10）、舒适性（换道惩罚 r_lc = -1）、效率（速度归一化奖励 r_e）。RLHF 阶段：学习到的 reward model 替代上述手工分量，直接从轨迹对输出偏好概率。",
+  "reward_conflict_handling": "预训练阶段采用 weighted-sum（r = r_s + r_lc + r_e，等权相加）；RLHF 阶段由学习的 reward model 隐式处理多目标权衡。",
+  "curriculum_design": "两阶段课程：先用手工 reward 预训练安全换道能力，再用人类偏好 reward model 微调风格。微调时冻结特征提取层仅训练最后两层，防止灾难性遗忘。",
+  "exploration_strategy": "PPO 标准探索（clipping range 0.2），微调阶段通过冻结特征提取层限制策略偏移幅度。",
+
+  "action_space": "离散（5 个动作：左换道、右换道、保持车道、加速 2m/s^2、减速 2m/s^2）",
+  "observation_space": "vectorized：自车速度 v_e 和加速度 a_e（2 维）+ 3 辆前方车辆各自的速度 v_i、加速度 a_i、横向偏移 Δy_i（9 维）+ K 条车道各自的车辆数 n_j 和平均速度 v̄_j（2K 维），总维度 11+2K",
+  "expert_data_source": "none（无专家数据，仅有人类偏好标注）",
+  "simulator_or_real_world": "SUMO（Simulation of Urban Mobility）",
+  "closed_loop_eval": "yes",
+  "driving_score": "未报告",
+  "route_completion": "未报告",
+  "collision_rate": "预训练 reward 中碰撞惩罚 r_s = -10，但未报告具体碰撞率数值",
+  "intervention_rate": "不适用",
+  "long_horizon_planning": "未提及",
+
+  "planning_paradigm": "end-to-end（直接从状态到离散动作）",
+  "input_representation": "vectorized scene（结构化状态向量）",
+  "output_representation": "control commands（离散换道/加减速动作）",
+  "safety_mechanism": "none（除预训练 reward 中的碰撞惩罚外无显式安全机制）",
+  "interpretability": "通过换道距离分布可视化提供行为级可解释性，可观察保守/激进风格差异",
+
+  "reward_type": "hybrid（手工设计预训练 reward + learned RLHF reward model）",
+  "reward_granularity": "dense（每步提供奖励信号）",
+  "reward_aggregation": "weighted-sum（预训练阶段 r = r_s + r_lc + r_e）→ single（RLHF 阶段统一 learned reward）",
+  "reward_source": "hand-crafted（预训练阶段）+ human-preference（RLHF 阶段，成对偏好比较）",
+  "reward_space": "observation-space（基于轨迹片段的状态序列）",
+  "reward_automation_level": "semi-auto（需要人类标注 6,000 组轨迹对，但 reward model 自动从标注中学习）",
+  "reward_robustness": "未显式讨论 reward robustness；通过冻结特征提取层微调防止策略偏移过大",
+
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+
+  "model_type": "不适用（非世界模型论文）",
+  "generation_modality": "不适用",
+  "conditioning": "不适用",
+  "downstream_use": "不适用",
+  "architecture": "不适用",
+
+  "il_paradigm": "不适用（非 IL 方法）",
+  "expert_data_source_il": "不适用",
+  "distribution_shift_handling": "不适用",
+  "policy_architecture": "LSTM + MLP（LSTM 特征提取 + 两层线性层输出动作）",
+  "temporal_modeling": "LSTM（用于捕获轨迹时序依赖）",
+
+  "uncertain": [
+    "人类标注者的具体数量和标注一致性（论文未明确报告）",
+    "LSTM reward model 的具体层数（论文仅给出 hidden=8, output=2）",
+    "PPO 预训练的总训练步数/收敛曲线",
+    "混合交通场景中车道数 K 的具体值（影响观测空间维度）"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2408.04447",
+    "https://arxiv.org/html/2408.04447v1"
+  ],
+  "_evidence": {
+    "observation_space": "论文方法章节：'S=(v_e,a_e, v_1,a_1,Δy_1,..., n_1,v̄_1,...,n_K,v̄_K)'",
+    "action_space": "论文方法章节：'{a_left, a_right, a_keep, a_acc, a_dec}'，加减速幅度 2 m/s^2",
+    "reward_function": "论文方法章节：'r_s = -C_s (C_s=10) if collision; r_lc = -C_lc (C_lc=1) if lane change; r_e = v/v_max'",
+    "reward_model": "论文 Table 2：learning rate 1e-4, batch size 32, weight decay 1e-5, hidden 8, output 2, Adam optimizer",
+    "ppo_params": "论文 Table 1：batch size 64, steps 64, epochs 64, lr 1e-4, clipping 0.2, gamma 0.99",
+    "evaluation_numbers": "论文评估章节：激进 RLHF 在障碍物场景 0-40m 换道增加 49.1%；保守 RLHF 在混合交通 >40m 增加 35.5%",
+    "scenario_1": "论文实验设置：600m 双车道，初始速度 40km/h，最高 70km/h，障碍物距入口 180m",
+    "scenario_2": "论文实验设置：1000m 多车道，3.75m 车道宽，限速 120km/h，人类车辆最高 72km/h",
+    "authors_affiliation": "Yuting Wang/Lu Liu/Xi Xiong: 同济大学道路与交通工程教育部重点实验室；Maonan Wang: 香港中文大学（深圳）理工学院",
+    "hardware": "NVIDIA RTX 4070 Ti GPU, PyTorch"
+  }
+}

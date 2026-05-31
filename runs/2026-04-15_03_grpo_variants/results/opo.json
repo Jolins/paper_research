@@ -1,0 +1,108 @@
+{
+  "title": "On-Policy RL with Optimal Reward Baseline",
+  "authors": [
+    "Yaru Hao",
+    "Li Dong",
+    "Xun Wu",
+    "Shaohan Huang",
+    "Zewen Chi",
+    "Furu Wei"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2505.23585 (v1 2025-05-29, v2 2025-06-04)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2505.23585",
+  "url": "https://arxiv.org/abs/2505.23585",
+  "code_repo": "https://github.com/microsoft/LMOps/tree/main/opo (官方 Microsoft LMOps 实现，基于 verl v0.2.0 修改 core_algos.py)；verl 主线文档 https://verl.readthedocs.io/en/latest/algo/opo.html",
+  "author_lab": "Microsoft Research (Yaru Hao / Li Dong / Xun Wu / Shaohan Huang / Zewen Chi / Furu Wei，LMOps / Natural Language Computing 方向)",
+  "problem_type": "PPO/GRPO 变体 (critic-free + reference-free) / 理论最优 baseline 推导 / 严格 on-policy",
+  "key_contribution": "OPO 指出当前 GRPO 类算法的两个系统性不稳定源头：(1) 为了省 rollout 而使用松弛 on-policy (多步更新同一批样本) → 策略与采样分布漂移，引发 entropy collapse 与 reward hacking；(2) group baseline 用 mean/std 归一，虽直觉但并非方差最小意义下的最优。OPO 的主张是：严格 on-policy (每步都用当前策略新采样) + 理论最优 baseline 就足以稳定 RL 训练，完全可以扔掉 value model、reference model、KL 正则与 entropy 正则。作者形式化最小化 policy gradient variance 的 b*=E[‖∇log π‖²·r]/E[‖∇log π‖²]，并在 token-gradient 近似正交、norm 同分布假设下化简为 '按响应长度加权的奖励平均' b* ≈ Σ l_{y_i}·r(x,y_i) / Σ l_{y_i}，从而将最优 baseline 以零额外成本集成进现有 critic-free pipeline。实验中 OPO 在 DeepSeek-R1-Distill-Qwen-7B 上相对 GRPO 得到 AIME24 +0.54、MATH500 +0.16、AIME25 -0.21 的小幅但一致的 pass@1 提升，在 pass@8/pass@16 上优势被放大 (AIME25 pass@16 85.33 vs GRPO 81.33，+4.0)，并且无需任何正则就实现更低的 KL drift 与更高的 entropy / 多样性。",
+  "research_question": "在 RLVR / LLM post-training 场景下，是否存在一种极简的 critic-free、reference-free、regularization-free 的 on-policy 目标，其唯一的设计自由度 (reward baseline) 由 'minimize policy gradient variance' 这一统计原理唯一确定？这种方案与 GRPO 的 mean-std group baseline、REINFORCE++ 的 batch-level z-score、Dr. GRPO 的 'mean-only' 相比会发生什么？",
+  "improvement_axis": [
+    "advantage_normalization",
+    "kl_regularization",
+    "sampling"
+  ],
+  "learning_paradigm": "SFT+RL / 严格 on-policy 的 RLVR：从 DeepSeek-R1-Distill-Qwen 模型出发，用 rule-based verifiable reward 做 on-policy policy gradient 训练",
+  "method_summary": "OPO 从最小化梯度方差的一阶条件出发 (d/db E[(∇log π(y|x)·(r-b))²]=0)，解出最优 baseline 的严格形式 b*=E_y[‖∇log π‖²·r]/E_y[‖∇log π‖²]。由于每个样本的梯度范数难以显式计算，作者在两条简化假设下得到可行形式：(i) 同一 prompt 内不同响应的 token-level 梯度近似正交；(ii) 每个 token 的梯度范数分布相同。在这两条下 ‖∇log π(y|x)‖² ≈ l_y · c（响应长度 × 常数），故 b*(x) ≈ Σ l_{y_i}·r(x,y_i) / Σ l_{y_i}，即 '响应长度加权的奖励平均'。OPO 目标为 J_OPO(θ)=E[(1/K) Σ log π_θ(y_i|x)·(r(x,y_i)-b*(x))]，不含 importance ratio、不含 clipping、不含 KL penalty、不含 entropy bonus、不含 ratio 之外的任何正则项。训练时每一 step 均用 π_θ 即时采样 K 条响应 (严格 on-policy)，batch=256 prompts × K=8 或 K=16，learning rate 1e-6。论文主张严格 on-policy 是稳定训练的必要条件：Table 1 对比显示松弛 off-policy 训练在 AIME24 pass@1 为 53.50 而严格 on-policy 为 55.42，off-policy 还伴随显著更高的 Rep-5 / Self-BLEU (重复 & 模板化)。",
+  "base_algorithm": "REINFORCE / critic-free policy gradient 改进版 (OPO 的骨架是 REINFORCE 而非 PPO；GRPO 被论文视作 'group baseline 的 REINFORCE 变体'，OPO 通过替换 baseline 公式实现改进)",
+  "advantage_computation": "optimal variance-minimizing baseline (derived)：A_i(x,y_i) = r(x,y_i) - b*(x)，其中 b*(x) = Σ_i l_{y_i} · r(x,y_i) / Σ_i l_{y_i} (长度加权的 reward 均值，见 §3 Eq. 9-10)。严格证明来自最小化 E[(∇log π·(r-b))²] 的一阶条件；论文在 'token-gradient 近似正交 + norm 同分布' 两条假设下把严格形式化简为长度加权。OPO 显式不减去 std (与 Dr. GRPO 一致)，也不使用 batch-level z-score (与 REINFORCE++ 区分)。",
+  "importance_ratio_level": "none — OPO 目标 J=(1/K) Σ log π_θ(y_i|x) · A_i 直接使用 log-prob 形式，没有 importance ratio 项；这是严格 on-policy 训练的必然结果 (采样策略 = 优化策略)",
+  "clip_strategy": "none — OPO 不使用 PPO/GRPO 的 min(ratio·A, clip(ratio)·A) 机制，因为没有 importance ratio (只用 log π·A)；作者在 off-policy 对照实验中保留了 clip=0.2 的 ratio，以便公平比较",
+  "loss_aggregation": "per-sequence mean (1/K Σ_i log π(y_i|x) · A_i)，在 batch 维度再做一次 mean；论文没有像 Dr. GRPO 那样强调 per-token 归一细节，而是用 REINFORCE 自然的 sequence-level 形式",
+  "kl_handling": "no KL — OPO 明确 kl_loss_coef=0，训练过程不使用任何 KL penalty 或 KL-in-reward；论文论证严格 on-policy 本身就使 π_θ 与 π_θ_old 近乎相同，自然不存在 KL 爆炸，省去了显式正则",
+  "sampling_strategy": "strict on-policy：每个 step 用当前 π_θ 采样新的 rollouts，不复用旧 batch；训练时 temperature=0.6, top-p=1.0；SFT-then-RL 主实验设定 K=8 rollouts / prompt、序列长度 24k；on/off-policy 对照实验中 K=16、序列长度 8k",
+  "critic_used": "no — OPO 完全 critic-free，没有 value network；梯度方差控制通过最优 baseline b*(x) 实现",
+  "reward_source": "rule-based verifiable (RLVR)：数学任务的自动答案校验，奖励为 ±1 或 0/1 二元信号；数据源 Skywork-OR1-RL-Data 的数学子集 (约 48k 题，经过 offline difficulty estimation 后 SFT-then-RL 主实验用 25k 题)",
+  "entropy_regularization": "none (严格 on-policy 版本 entropy coefficient=0)；论文强调 OPO 不需要 entropy 正则就能保持更高的训练 entropy —— Table 3/4 显示 OPO 的 Self-BLEU / Rep-5 均优于 GRPO；仅在 off-policy 对照基线 (公平比较用) 中启用了 0.001 entropy",
+  "base_model": "DeepSeek-R1-Distill-Qwen-7B (主实验 SFT-then-RL)；DeepSeek-R1-Distill-Qwen-1.5B (Reinforce++ 对照实验与规模扫描)；base 模型本身是 DeepSeek-R1 从 Qwen-2.5 蒸馏而来，已具备基础的数学 reasoning 能力",
+  "benchmark_suite": [
+    "MATH-500",
+    "AIME 2024",
+    "AIME 2025"
+  ],
+  "headline_metric": "DeepSeek-R1-Distill-Qwen-7B 上的 Table 2 (OPO vs GRPO vs SFT，pass@1 / pass@2 / pass@4 / pass@8)：(a) MATH-500：SFT 94.80/96.61/97.63/98.40；GRPO 95.10/96.64/97.51/98.16；OPO 95.26/97.00/97.91/98.52 (OPO 在所有 k 上都最好)；(b) AIME 2024：SFT 66.04/75.72/80.13/81.65/83.33；GRPO 67.96/75.54/79.62/81.67/83.33；OPO 68.50/76.10/80.06/82.12/84.00 (OPO 在 pass@1/2/8/16 最好)；(c) AIME 2025：SFT 46.88/57.39/68.13/76.89/83.33；GRPO 50.21/61.45/70.96/77.64/81.33；OPO 50.00/60.88/70.37/78.02/85.33 (OPO pass@1/2/4 略低于 GRPO，但 pass@16 领先 +4.0)。Table 1 on-policy vs off-policy 证据：MATH-500 off 92.97 vs on 93.90；AIME24 off 53.50 vs on 55.42；AIME25 off 36.21 vs on 38.37 —— 严格 on-policy 在 pass@1 上比松弛 off-policy 平均高 2-3 个点。",
+  "vs_grpo_delta": "在同样 '严格 on-policy + DeepSeek-R1-Distill-Qwen-7B + Skywork-OR1-Data' 控制下 (Table 2)：MATH-500 pass@1 OPO 95.26 vs GRPO 95.10 (+0.16)；AIME24 pass@1 OPO 68.50 vs GRPO 67.96 (+0.54)；AIME25 pass@1 OPO 50.00 vs GRPO 50.21 (-0.21)。pass@k 放大差异：MATH-500 pass@8 OPO 98.52 vs GRPO 98.16 (+0.36)；AIME24 pass@16 OPO 84.00 vs GRPO 83.33 (+0.67)；AIME25 pass@16 OPO 85.33 vs GRPO 81.33 (+4.00)。pass@1 的改进是边际的，但论文强调方差控制让 OPO 能维持 'improve over SFT at pass@16'，而 GRPO 在某些场景下反而使 pass@16 下降 (Table 2 AIME25 GRPO 81.33 低于 SFT 83.33)。多样性 Table 4 (Rep-5 / Self-BLEU，越低越好)：MATH500 GRPO 14.82/66.70 vs OPO 14.70/66.76；AIME24 GRPO 22.62/64.53 vs OPO 22.08/64.01；AIME25 GRPO 22.71/63.89 vs OPO 21.84/63.20 —— OPO 在 5/6 个多样性指标上更好。",
+  "baselines": [
+    "GRPO (同 pipeline 控制下，advantage 换成 (r-mean)/std)",
+    "off-policy GRPO (松弛 on-policy 作为反面对照，Table 1)",
+    "SFT (只做监督微调，不做 RL，用作 pass@k ceiling)",
+    "REINFORCE++ (Appendix B 在 DeepSeek-R1-Distill-Qwen-1.5B 上对照)"
+  ],
+  "training_steps": "严格 on-policy vs off-policy 对照实验：500 steps、batch 256 questions、K=16 rollouts、序列长度 8k；主 SFT→RL 实验：batch 256 questions、K=8 rollouts、序列长度 24k、具体总步数未直接披露 (论文以 epoch / reward 曲线展示)",
+  "compute_cost": "论文未公布具体 GPU hours；代码仓库基于 verl v0.2.0 实现，资源需求与 verl 的 GRPO 默认脚本同量级 (DeepSeek-R1-Distill-Qwen-7B 在 Skywork-OR1 数据上训练，典型 8-16 GPU 一天级)；主要成本下降点在于省掉 value model、reference model 与 KL 计算",
+  "stability_issue_addressed": "(1) entropy collapse —— 松弛 off-policy 的多步重用使 π_θ 脱离 π_{sample}，导致策略熵塌缩；OPO 严格 on-policy + 长度加权 baseline 使 entropy 自然保持更高 (论文 Fig. 2/Table 3)。(2) reward hacking / 模板化输出 —— off-policy 训练的 Self-BLEU/Rep-5 显著上升；OPO 的严格 on-policy + 最优 baseline 方案保持更低重复率。(3) KL drift —— 论文报告 OPO 的 KL(π_θ‖π_SFT) 在训练中更低，说明不引入 KL 正则也不会 '跑飞'。(4) 训练方差 —— 最优 baseline 公式直接最小化 E[(∇log π·(r-b))²]，是在梯度方差层面的改进",
+  "effective_tricks": [
+    "严格 on-policy：train_batch_size = ppo_mini_batch_size，每 step 都用当前策略新采样；Table 1 证明比松弛 off-policy 平均高 2-3 个 pass@1 点",
+    "长度加权的最优 baseline b*(x) = Σ l_{y_i}·r / Σ l_{y_i}：零额外计算成本；理论源自最小化 gradient variance 的闭式解",
+    "不使用 std 归一化：与 Dr. GRPO 一致移除 std (论文指出 std 归一并非方差最小意义下的最优，只是一种启发)；消除 Dr. GRPO 观察到的 question-level difficulty bias",
+    "移除 KL penalty、reference model、entropy bonus、clipping：让训练目标退化为最简洁的 log π · (r-b*) ；依赖严格 on-policy 天然保证 π_θ_old ≈ π_θ",
+    "配套 verl 修改：kl_loss_coef=0, entropy_coeff=0, train_batch_size=mini_batch_size；README 给出具体命令行",
+    "在 SFT-then-RL 场景使用：base 先做一次 SFT (DeepSeek-R1-Distill 本身是蒸馏模型，可看作已完成 SFT 阶段) 再做 OPO RL 是论文主实验设定，充分利用 pass@k 空间"
+  ],
+  "ineffective_tricks": [
+    "松弛 off-policy (多步更新同一 batch) —— Table 1/3 证明带来 2-3 点 pass@1 下降、显著的 Rep-5/Self-BLEU 上升与更高的 KL drift；OPO 明确拒绝这一常见加速手段",
+    "GRPO 的 std 归一 —— Table 2 的 OPO vs GRPO 同 pipeline 对照显示长度加权 baseline 比 mean/std 稍好，验证 std 归一并非最优；论文理论部分也点名其缺乏方差最小意义上的依据",
+    "[隐含批评] 给 critic-free RL 额外加 KL/entropy 正则 —— 论文声称严格 on-policy + 最优 baseline 已足够，额外正则既无必要也会压缩多样性"
+  ],
+  "ablation_dimensions": [
+    "on-policy vs off-policy (Table 1 / Table 3 多样性与 pass@k)",
+    "baseline 形式：OPO (长度加权) vs GRPO (mean-std group) vs REINFORCE++ (batch z-score，Appendix B)",
+    "K rollouts per prompt (主实验 K=8，对照 K=16)",
+    "训练长度：8k vs 24k response length",
+    "base model 规模 (1.5B vs 7B)",
+    "pass@k (k=1, 2, 4, 8, 16) 对应 ceiling/多样性指标"
+  ],
+  "reproducibility": "yes — 代码完整开源于 Microsoft/LMOps/opo，基于 verl v0.2.0 的 core_algos.py 修改 advantage 计算；README 提供严格 on-policy 的命令行配方 (train_batch_size = ppo_mini_batch_size, kl_loss_coef=0, entropy_coeff=0)；支持 GRPO / REINFORCE++ 两种骨架 + OPO 的 optimal baseline；同时已 merge 入 verl 主线 (verl.readthedocs.io/en/latest/algo/opo.html)",
+  "follow_up_citation_count": "[uncertain] 论文 2025-05 首次上线，2025-06 v2，截至 2026-04 已进入 verl 主线并被 Single-Stream Policy Optimization 等 2025Q3 论文作为对照引用；具体 Google Scholar / Semantic Scholar 数字在本次检索中未直接获取",
+  "uncertain": [
+    "follow_up_citation_count",
+    "compute_cost"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2505.23585",
+    "https://arxiv.org/html/2505.23585v2",
+    "https://arxiv.org/pdf/2505.23585",
+    "https://github.com/microsoft/LMOps/tree/main/opo",
+    "https://verl.readthedocs.io/en/latest/algo/opo.html",
+    "https://huggingface.co/papers/2505.23585",
+    "https://www.alphaxiv.org/abs/2505.23585",
+    "https://neurohive.io/en/state-of-the-art/strict-on-policy-training-with-optimal-baseline-microsoft-introduces-simplified-algorithm-for-rlhf/",
+    "https://github.com/huggingface/trl/issues/3540"
+  ],
+  "_evidence": {
+    "author_lab": "arXiv 2505.23585 v2 Abstract & GitHub microsoft/LMOps/opo README：所有作者均标注 Microsoft Research，无二级单位",
+    "key_contribution": "arXiv 2505.23585 v2 Abstract：'exact on-policy training … integrates … a practically feasible formulation of the optimal reward baseline, which minimizes the variance of policy gradient estimators, eliminating the need for auxiliary models and regularization terms'",
+    "advantage_computation": "arXiv 2505.23585 v2 §3 Eq. 9：b*(x)=E[‖∇_θ log π_θ(y|x)‖²·r(x,y)]/E[‖∇_θ log π_θ(y|x)‖²]；Eq. 10 在 token-gradient 近似正交 + norm 同分布假设下化简为 b*(x)=Σ l_{y_i}·r(x,y_i)/Σ l_{y_i}",
+    "method_summary": "arXiv 2505.23585 v2 §2-3 推导与 §4 算法 1；§4.2 Ablation on-policy vs off-policy 与 Table 1 的 pass@k 数字",
+    "headline_metric": "arXiv 2505.23585 v2 Table 2：DeepSeek-R1-Distill-Qwen-7B 上 SFT/GRPO/OPO 在 MATH-500 / AIME 2024 / AIME 2025 的 pass@1-16 完整数值矩阵",
+    "vs_grpo_delta": "arXiv 2505.23585 v2 Table 2 (OPO vs GRPO) 与 Table 4 (Rep-5 / Self-BLEU 多样性指标)",
+    "training_steps": "arXiv 2505.23585 v2 §4 实验设置：on-policy vs off-policy 500 steps、batch 256、K=16、lr 1e-6、8k 长度；SFT-then-RL 主实验 batch 256、K=8、24k 长度",
+    "code_repo": "GitHub microsoft/LMOps/opo README 与 verl.readthedocs.io/en/latest/algo/opo.html 官方文档页",
+    "kl_handling": "GitHub microsoft/LMOps/opo README：'set kl_loss_coef=0, entropy_coeff=0' 明确关闭 KL 与 entropy 正则；论文 §4 声明 'without auxiliary models or regularization terms'",
+    "reward_source": "arXiv 2505.23585 v2 §4 Dataset：Skywork-OR1-RL-Data math subset；rule-based verifiable math reward",
+    "stability_issue_addressed": "arXiv 2505.23585 v2 Table 3 off-policy vs on-policy 的 Rep-5/Self-BLEU 与 Fig. 2 训练 entropy 曲线",
+    "base_model": "arXiv 2505.23585 v2 §4：DeepSeek-R1-Distill-Qwen-7B 为主实验，DeepSeek-R1-Distill-Qwen-1.5B 为附录对照",
+    "base_algorithm": "arXiv 2505.23585 v2 §3：OPO 的目标是 J=E[(1/K) Σ log π·A_i]，属于 critic-free REINFORCE 族；与 GRPO 区别在 advantage baseline"
+  }
+}

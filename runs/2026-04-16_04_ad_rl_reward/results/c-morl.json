@@ -1,0 +1,115 @@
+{
+  "paper_info": {
+    "title": "C-MORL: Multi-Objective Reinforcement Learning through Efficient Discovery of Pareto Front",
+    "authors": ["Ruohong Liu", "Yuxin Pan", "Linjie Xu", "Lei Song", "Jiang Bian", "Pengcheng You", "Yize Chen"],
+    "year": 2025,
+    "venue": "ICLR 2025",
+    "venue_tier": "tier_1",
+    "arxiv_id": "2410.02236",
+    "doi": null,
+    "url": "https://openreview.net/forum?id=fDGPIuCdGi",
+    "code_repo": "https://github.com/RuohLiuq/C-MORL",
+    "project_page": null
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "多目标强化学习中的 Pareto 前沿高效发现（离散控制、连续控制、建筑能源管理，支持最多 9 个目标）",
+    "key_contribution": "提出 C-MORL 两阶段 Pareto 前沿发现算法，将约束优化与多目标 RL 无缝桥接。第一阶段并行训练策略集进行 Pareto 初始化，第二阶段通过约束优化步（最大化一个目标同时约束其余目标超过预设阈值）扩展 Pareto 前沿覆盖范围。时间复杂度 O(nKN) 相比 PG-MORL 的 O(KN^(n-2)) 实现线性扩展。",
+    "research_question": "如何在高维状态和偏好空间下高效发现多目标 RL 的 Pareto 前沿，避免现有方法将偏好嵌入策略/价值函数导致的可扩展性瓶颈？"
+  },
+  "method_overview": {
+    "learning_paradigm": "RL",
+    "modality": "状态向量（state-based）",
+    "method_summary": "C-MORL 分两阶段工作。Pareto 初始化阶段：使用多目标策略梯度并行训练多个策略，每个策略针对固定偏好向量优化。Pareto 扩展阶段：通过拥挤距离度量（crowd-distance metric）识别 Pareto 前沿的稀疏区域，对选中策略施加约束优化——最大化第 l 个目标的期望回报，同时约束其余目标 G_i^π >= d_i。使用 Lagrangian 松弛求解（零对偶间隙保证，Theorem 4.5），提供两种实现变体：C-MORL-CPO（信赖域约束策略优化，KL 散度约束）和 C-MORL-IPO（内点法，对数屏障函数）。关键创新在于不将偏好维度嵌入策略/价值函数输入，从而避免随目标数增长的维度灾难。"
+  },
+  "evaluation": {
+    "dataset": "离散环境：Fruit-Tree（6 目标）、MO-Lunar-Lander（4 目标）、Minecart（4 目标）；连续控制环境（基于 MuJoCo）：MO-Hopper-2d/3d、MO-Ant-2d/3d、MO-Humanoid-2d；建筑能源管理（基于 SustainGym）：Building-3d、Building-9d（9 目标）",
+    "metrics": "三大核心指标——Hypervolume (HV)、Expected Utility (EU)、Sparsity (SP，越低越好)。代表性结果（来源：论文 Table 2/3）：MO-Hopper-2d HV=1.39±0.01(×10^5) vs 最佳基线 Q-Pensieve 1.26(×10^5) 提升 10%；MO-Ant-3d HV=4.09±0.13(×10^7) vs Q-Pensieve 3.82(×10^7) 提升 7%；Building-3d HV=1.15±0.00(×10^12) vs Q-Pensieve 1.00(×10^12) 提升 15%；Building-9d HV=7.93±0.07(×10^31) vs GPI-LS 7.28(×10^31) 提升 9%。EU：MO-Hopper-2d 2.56±0.02 vs PG-MORL 2.34。SP：MO-Hopper-3d 0.28±0.09 vs GPI-LS 0.74；Fruit-Tree 0.42±0.03 vs 基线 5.29-5.46。关键发现：PG-MORL 和 GPI-LS 在 Building-9d 任务上超过 100 小时时间限制未完成，C-MORL 在合理时间内完成。",
+    "baselines": "Envelope、CAPQL、Q-Pensieve、PG-MORL、GPI-LS，在 10 个环境共 30 个 benchmark 实例上评估"
+  },
+  "可复现性": {
+    "code_available": "yes",
+    "limitations": "作者指出在某些场景下长期局部极小值可能导致 Pareto 前沿恢复困难；稀疏性指标偶尔表现不理想——当算法仅发现相似解时 sparsity 可能亚优；方法假设每个局部极小值都是可行的（Assumption 4.2）；约束系数 β 和内点屏障参数 t 需要调优。"
+  },
+  "rl_method": {
+    "rl_paradigm": "online RL（多目标强化学习 + 约束优化）",
+    "policy_type": "actor-critic（多目标策略梯度 + 约束策略优化 CPO/内点法 IPO）",
+    "reward_design": "multi-objective（多目标向量奖励，每个目标有独立回报 G_i）",
+    "reward_components": "取决于具体环境——如 MO-Hopper 中包含速度和能量效率两个目标；Building 环境中最多 9 个目标（各区域温度控制与能耗）",
+    "reward_conflict_handling": "约束优化方式（constrained）：最大化一个目标同时约束其余目标超过阈值 d_i，通过 Lagrangian 对偶求解。拥挤距离度量识别 Pareto 稀疏区域后定向扩展。",
+    "curriculum_design": "两阶段渐进设计：第一阶段 Pareto 初始化（并行策略各自优化），第二阶段 Pareto 扩展（约束优化步逐步填充 Pareto 前沿空白）",
+    "exploration_strategy": "标准策略梯度探索 + 拥挤距离引导的 Pareto 前沿稀疏区域定向搜索"
+  },
+  "driving_specific": {
+    "action_space": "连续（MuJoCo 连续控制）/ 离散（Fruit-Tree、MO-Lunar-Lander）",
+    "observation_space": "状态向量（标准 MuJoCo / Gymnasium 状态空间）",
+    "expert_data_source": "none（纯 RL 训练，无专家数据）",
+    "simulator_or_real_world": "MO-Gymnasium（MuJoCo 基础）+ SustainGym（Building 环境）",
+    "closed_loop_eval": "yes（在线 RL 环境中闭环交互评估）",
+    "driving_score": null,
+    "route_completion": null,
+    "collision_rate": null,
+    "intervention_rate": null,
+    "long_horizon_planning": "未提及"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end（RL 策略直接输出动作）",
+    "input_representation": "状态向量",
+    "output_representation": "连续/离散动作",
+    "action_space": "连续（MuJoCo）/ 离散（Gymnasium）",
+    "safety_mechanism": "约束优化提供隐式安全保障（目标约束阈值 d_i）",
+    "interpretability": "Pareto 前沿可视化提供决策权衡的可解释性",
+    "simulator_or_real_world": "MO-Gymnasium + SustainGym",
+    "closed_loop_eval": "yes",
+    "driving_score": null,
+    "route_completion": null,
+    "collision_rate": null
+  },
+  "world_model_specific": {
+    "model_type": "不涉及世界模型",
+    "generation_modality": "不涉及",
+    "conditioning": "不涉及",
+    "rollout_horizon": null,
+    "controllability": null,
+    "downstream_use": "不涉及",
+    "fidelity_metrics": null,
+    "architecture": "不涉及",
+    "temporal_consistency": "未提及"
+  },
+  "il_method": {
+    "il_paradigm": "不涉及 IL",
+    "expert_data_source": "none",
+    "distribution_shift_handling": "不涉及",
+    "policy_architecture": "MLP（标准 actor-critic 网络架构，具体超参见论文 Appendix E.2）",
+    "temporal_modeling": "未提及"
+  },
+  "reward_type": "rule-based（每个环境预定义的多目标向量奖励）",
+  "reward_granularity": "dense",
+  "reward_aggregation": "constrained（约束优化方式聚合多目标：最大化一目标、约束其余目标超过阈值）",
+  "reward_source": "hand-crafted（各环境内置的多目标奖励定义）",
+  "reward_space": "observation-space",
+  "reward_automation_level": "fully-manual（环境预定义奖励，方法本身不学习或生成奖励）",
+  "reward_robustness": "论文未专门讨论奖励鲁棒性；方法聚焦于 Pareto 前沿发现效率",
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+  "uncertain": [
+    "doi（ICLR 2025 正式 DOI 尚未确认）",
+    "reward_components（各环境的具体奖励组成部分从论文描述推断，Building-9d 的 9 个目标具体定义未完全列出）"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2410.02236",
+    "https://arxiv.org/html/2410.02236v1",
+    "https://openreview.net/forum?id=fDGPIuCdGi",
+    "https://proceedings.iclr.cc/paper_files/paper/2025/file/adb77ecc8ba1c2d3135c86a46b8f2496-Paper-Conference.pdf",
+    "https://github.com/RuohLiuq/C-MORL"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv abstract + HTML 全文 Section 1 Introduction 及 Section 4 方法部分",
+    "metrics": "arXiv HTML 全文 Table 2（HV/EU/SP 主结果）、Table 3（离散环境结果）、Table 4（消融实验）",
+    "venue_tier": "ICLR 2025 accepted，见 OpenReview 页面 forum?id=fDGPIuCdGi 及 ICLR proceedings",
+    "code_available": "GitHub 仓库 RuohLiuq/C-MORL（10 stars, 2 forks, 15 commits）",
+    "time_complexity": "论文 Section 4 理论分析 O(nKN) vs PG-MORL O(KN^(n-2))",
+    "building_9d_scalability": "论文实验部分：PG-MORL 和 GPI-LS 在 Building-9d 上超过 100 小时未完成"
+  }
+}

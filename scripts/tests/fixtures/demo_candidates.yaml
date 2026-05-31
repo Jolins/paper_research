@@ -1,0 +1,296 @@
+# Demo 候选集——证明 paper-screen 在真实混合场景上的行为。
+#
+# 构造原则：故意混入各种"边界"候选，让 screening 的每一条规则都被触发一次：
+#   - 正常 tier_1/2 论文（应 accepted）
+#   - tier_3 benchmark anchor（应 override）
+#   - tier_3 无 override（应 tier_cut）
+#   - tier_4 arXiv + 顶尖团队 + 最近（应 override）
+#   - tier_4 arXiv + 非白名单（应 tier_cut）
+#   - tier_1 但 citation 过低（应 citation_cut）
+#   - 同族版本合并（arXiv preprint → NeurIPS 版本合并成一条）
+#
+# 用例标签在 _audit 字段，方便肉眼对照实际输出。
+
+candidates:
+  # ======================================================================
+  # A. Tier_1 正常 — 应全部 accepted
+  # ======================================================================
+  - id: diffusion_drive
+    title: "DiffusionDrive: Truncated Diffusion Model for End-to-End Autonomous Driving"
+    authors: ["Bencheng Liao", "Shaoyu Chen"]
+    affiliations: ["Huazhong University of Science and Technology"]
+    venue: "CVPR 2025"
+    year: 2025
+    citation_count: 156
+    published_date: "2025-06-20"
+    relevance_score: 0.92
+    arxiv_id: "2411.15139"
+    role_hint: recent_sota
+    _audit: "tier_1, should accept"
+
+  - id: pdm
+    title: "Parting with Misconceptions about Learning-based Vehicle Motion Planning"
+    authors: ["Daniel Dauner", "Marcel Hallgarten"]
+    affiliations: ["University of Tübingen"]
+    venue: "CoRL 2023"
+    year: 2023
+    citation_count: 89
+    published_date: "2023-11-10"
+    relevance_score: 0.88
+    role_hint: representative
+    _audit: "tier_1, should accept"
+
+  - id: uniad
+    title: "Planning-oriented Autonomous Driving"
+    authors: ["Yihan Hu", "Jiazhi Yang"]
+    affiliations: ["Shanghai AI Lab"]
+    venue: "CVPR 2023"
+    year: 2023
+    citation_count: 620
+    published_date: "2023-06-20"
+    relevance_score: 0.95
+    role_hint: seminal
+    _audit: "tier_1 seminal, should accept"
+
+  - id: vadv2
+    title: "VAD: Vectorized Scene Representation for Efficient Autonomous Driving"
+    authors: ["Bo Jiang", "Shaoyu Chen"]
+    affiliations: ["HUST"]
+    venue: "ICCV 2023"
+    year: 2023
+    citation_count: 210
+    published_date: "2023-09-15"
+    relevance_score: 0.90
+    role_hint: representative
+    _audit: "tier_1, should accept"
+
+  - id: gen_drive
+    title: "GenAD: Generalized Predictive Model for Autonomous Driving"
+    authors: ["Jiazhi Yang"]
+    affiliations: ["Shanghai AI Lab"]
+    venue: "NeurIPS 2024"
+    year: 2024
+    citation_count: 72
+    published_date: "2024-12-10"
+    relevance_score: 0.89
+    role_hint: recent_sota
+    _audit: "tier_1, should accept"
+
+  # ======================================================================
+  # B. Tier_2 顶刊 — 应 accepted
+  # ======================================================================
+  - id: e2e_survey
+    title: "End-to-End Autonomous Driving: Challenges and Frontiers"
+    authors: ["Li Chen", "Penghao Wu"]
+    affiliations: ["Shanghai AI Lab"]
+    venue: "T-PAMI 2024"
+    year: 2024
+    citation_count: 180
+    published_date: "2024-08-01"
+    relevance_score: 0.91
+    role_hint: survey
+    _audit: "T-PAMI not in tier list yet — expect unknown → tier_cut. Shows the user what happens with unlisted顶刊"
+
+  - id: robot_learning_survey
+    title: "A Survey on Robot Learning from Demonstration"
+    authors: ["Brenna Argall"]
+    affiliations: ["Northwestern University"]
+    venue: "T-RO 2023"
+    year: 2023
+    citation_count: 135
+    published_date: "2023-05-10"
+    relevance_score: 0.85
+    role_hint: survey
+    _audit: "tier_2 T-RO, should accept"
+
+  # ======================================================================
+  # C. Tier_3 — 需要 override 理由
+  # ======================================================================
+  - id: nuscenes
+    title: "nuScenes: A multimodal dataset for autonomous driving"
+    authors: ["Holger Caesar"]
+    affiliations: ["Motional"]
+    venue: "CVPR 2020"
+    year: 2020
+    citation_count: 3500
+    published_date: "2020-06-20"
+    relevance_score: 0.85
+    is_benchmark_anchor: true
+    role_hint: benchmark
+    _audit: "tier_1 CVPR — should accept (not tier_3)"
+
+  - id: t_iv_benchmark
+    title: "A Benchmark for Urban Driving in Simulation"
+    authors: ["X Y"]
+    affiliations: ["Some Lab"]
+    venue: "T-IV 2022"
+    year: 2022
+    citation_count: 45
+    published_date: "2022-08-01"
+    relevance_score: 0.85
+    is_benchmark_anchor: true
+    role_hint: benchmark
+    _audit: "tier_3 benchmark anchor — should override"
+
+  - id: aaai_high_cite
+    title: "Early Behavior Cloning for Autonomous Driving"
+    authors: ["A B"]
+    affiliations: ["Some University"]
+    venue: "AAAI 2020"
+    year: 2020
+    citation_count: 280
+    published_date: "2020-02-10"
+    relevance_score: 0.78
+    role_hint: representative
+    _audit: "tier_3 with citation ≥ 200 — should override"
+
+  - id: aaai_low_cite
+    title: "Some Random AAAI Paper"
+    authors: ["C D"]
+    affiliations: ["Unknown University"]
+    venue: "AAAI 2024"
+    year: 2024
+    citation_count: 20
+    published_date: "2024-02-20"
+    relevance_score: 0.65
+    _audit: "tier_3 no override — should tier_cut"
+
+  # ======================================================================
+  # D. Tier_4 (arXiv) — 看 override 条件是否生效
+  # ======================================================================
+  - id: waymo_recent
+    title: "Waymo EMMA: Multimodal Driving Model"
+    authors: ["Jyh-Jing Hwang"]
+    affiliations: ["Waymo Research"]
+    venue: "arXiv"
+    year: 2026
+    citation_count: 8
+    published_date: "2026-02-10"
+    relevance_score: 0.88
+    role_hint: recent_sota
+    _audit: "tier_4 + Waymo + < 6 months — should override"
+
+  - id: stanford_recent
+    title: "Diffusion Policy 2: Improvements"
+    authors: ["Sergey Levine"]
+    affiliations: ["Stanford University"]
+    venue: "arXiv"
+    year: 2026
+    citation_count: 3
+    published_date: "2026-03-20"
+    relevance_score: 0.85
+    role_hint: recent_sota
+    _audit: "tier_4 + Stanford PI + recent — should override"
+
+  - id: cited_preprint
+    title: "An Early Preprint That Was Cited"
+    authors: ["E F"]
+    affiliations: ["Unknown Lab"]
+    venue: "arXiv"
+    year: 2024
+    citation_count: 50
+    published_date: "2024-10-10"
+    relevance_score: 0.80
+    cited_by_tier_1_or_2: true
+    role_hint: representative
+    _audit: "tier_4 but cited by tier_1/2 — should override"
+
+  - id: must_have_preprint
+    title: "A Preprint User Insists On"
+    authors: ["G H"]
+    affiliations: ["Tiny Lab"]
+    venue: "arXiv"
+    year: 2025
+    citation_count: 0
+    published_date: "2025-11-01"
+    relevance_score: 0.75
+    must_include: true
+    role_hint: representative
+    _audit: "tier_4 must_include — should override"
+
+  - id: random_preprint_1
+    title: "A Random Preprint From Nobody"
+    authors: ["I J"]
+    affiliations: ["Some University"]
+    venue: "arXiv"
+    year: 2025
+    citation_count: 5
+    published_date: "2025-12-15"
+    relevance_score: 0.6
+    _audit: "tier_4 non-whitelist — should tier_cut"
+
+  - id: random_preprint_2
+    title: "Another Preprint From a Non-Whitelist Team"
+    authors: ["K L"]
+    affiliations: ["Random Institution"]
+    venue: "arXiv"
+    year: 2025
+    citation_count: 12
+    published_date: "2025-06-01"
+    relevance_score: 0.7
+    _audit: "tier_4 non-whitelist — should tier_cut"
+
+  - id: old_waymo_preprint
+    title: "An Old Waymo Preprint That Never Went to Conference"
+    authors: ["M N"]
+    affiliations: ["Waymo Research"]
+    venue: "arXiv"
+    year: 2023
+    citation_count: 15
+    published_date: "2023-05-10"
+    relevance_score: 0.7
+    cited_by_tier_1_or_2: false
+    _audit: "tier_4 + Waymo but ≥ 6 months old, not cited — should tier_cut"
+
+  # ======================================================================
+  # E. Citation gate 测试
+  # ======================================================================
+  - id: old_low_cite
+    title: "An Old ICLR Paper With Few Citations"
+    authors: ["O P"]
+    affiliations: ["University"]
+    venue: "ICLR 2022"
+    year: 2022
+    citation_count: 18
+    published_date: "2022-04-01"
+    relevance_score: 0.55
+    _audit: "tier_1 but citation < 50 and > 1 year — should citation_cut"
+
+  - id: medium_age_low_cite
+    title: "A Recent CoRL Paper"
+    authors: ["Q R"]
+    affiliations: ["University"]
+    venue: "CoRL 2025"
+    year: 2025
+    citation_count: 3
+    published_date: "2025-10-10"
+    relevance_score: 0.7
+    _audit: "tier_1 but citation < 10 and 6-12 months — should citation_cut"
+
+  # ======================================================================
+  # F. Version family merge
+  # ======================================================================
+  - id: fam_arxiv_v
+    title: "SomePaper (arXiv version)"
+    authors: ["S T"]
+    affiliations: ["Some Lab"]
+    venue: "arXiv"
+    year: 2024
+    citation_count: 20
+    published_date: "2024-05-10"
+    arxiv_id: "2405.99999"
+    relevance_score: 0.85
+    _audit: "Will merge with fam_neurips_v (same arxiv_id)"
+
+  - id: fam_neurips_v
+    title: "SomePaper: The Conference Version"
+    authors: ["S T"]
+    affiliations: ["Some Lab"]
+    venue: "NeurIPS 2024"
+    year: 2024
+    citation_count: 75
+    published_date: "2024-12-10"
+    arxiv_id: "2405.99999"
+    relevance_score: 0.85
+    role_hint: representative
+    _audit: "Will merge with fam_arxiv_v and be kept as canonical (higher citation)"

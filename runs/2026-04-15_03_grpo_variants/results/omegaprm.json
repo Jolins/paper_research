@@ -1,0 +1,117 @@
+{
+  "title": "Improve Mathematical Reasoning in Language Models by Automated Process Supervision (OmegaPRM)",
+  "authors": [
+    "Liangchen Luo",
+    "Yinxiao Liu",
+    "Rosanne Liu",
+    "Samrat Phatale",
+    "Harsh Lara",
+    "Yunxuan Li",
+    "Lei Shu",
+    "Yun Zhu",
+    "Lei Meng",
+    "Jiao Sun",
+    "Abhinav Rastogi"
+  ],
+  "year": 2024,
+  "venue": "arXiv 预印本 2024-06（Google DeepMind / Google Research），v2 更新于 2024-12",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2406.06592",
+  "url": "https://arxiv.org/abs/2406.06592",
+  "code_repo": "无官方代码发布；社区非官方实现 https://github.com/sanowl/OmegaPRM（标记为 'test implementation for educational purposes'）",
+  "author_lab": "Google DeepMind / Google Research（Liangchen Luo 第一作者；Abhinav Rastogi 等资深作者；Gemini 系列模型作为训练对象）",
+
+  "problem_type": "系统/框架——自动化 PRM 数据标注 pipeline（不是 RL 算法本身，是为 RLHF/rerank 生成高质量 process supervision 的数据生成方法；输出 PRM 用于 Best-of-N / weighted majority voting 推理）",
+  "key_contribution": "提出 OmegaPRM：一种基于 divide-and-conquer MCTS 的自动 process supervision 数据收集算法。核心创新有三：(1) 用二分搜索在 CoT 上快速定位第一个错误 step，把原本 O(kM) 的 per-step MC rollout 成本降为 O(k log M)；(2) 用 MCTS 树结构在多次 error-finding 迭代之间复用 rollout，自然平衡正负样本；(3) 无需任何人工标注，自动收集 1.5M 规模的 process supervision 数据，用于训练 PRM。把 fine-tuned Gemini Pro 在 MATH500 上从 51% 提升到 69.4%（weighted majority voting + PRM），并且在 Gemma2 27B 上也证明通用性（MATH500 42.3% → 58.2%，GSM8K 74.0% → 92.2%）。OmegaPRM PRM 的质量显著超越 PRM800K (人工) 和 Math-Shepherd (per-step MC) 训练的 PRM。",
+  "research_question": "在缺乏人工 process annotation 的前提下，能否以低成本、高质量地大规模收集 chain-of-thought 步骤级标注以训练 PRM？Math-Shepherd 式的 per-step MC rollout 成本过高，PRM800K 式的人工标注难以扩展——能否用 MCTS + 二分搜索在保留 PRM800K 质量的同时获得 Math-Shepherd 的自动化优势？",
+  "improvement_axis": [
+    "reward_design"
+  ],
+
+  "learning_paradigm": "SFT+RL（准确地说是 SFT 加 reward-guided inference）——先在自动收集的 1.5M process annotation 上 fine-tune PRM；policy model（Gemini Pro 或 Gemma2）保持不变（已 SFT），在推理时用 PRM 做 weighted majority voting / rerank。不是 online RL，不更新 policy",
+  "method_summary": "OmegaPRM 由数据收集（MCTS + 二分搜索）、PRM 训练（point-wise cross-entropy on soft MC labels）、推理时使用（weighted majority voting）三阶段组成。(1) 数据收集——对每道题，policy 先 sample k 条 solution；每条 solution 用二分搜索定位第一个错误 step：在 CoT 的 midpoint 做 rollout，若至少有一次 rollout 能到正确答案（MC(s)>0）则错误在后半；若全部失败（MC(s)=0）则错误在前半，递归二分直到定位到 single step，从而把原本需要 O(kM) 次 rollout 的 per-step Math-Shepherd 降到 O(k log M)。(2) MCTS 树结构把每个问题的二分搜索组织成一棵 state-action tree：每个 state 保存 (question, prefix solution)，rollout 统计 N(s) (访问次数)、MC(s) (MC 估计值)、Q(s,r)=α^(1-MC(s))·β^(len(r)/L) (value，α、β ∈ (0,1))——Q 值偏向奖励'看起来正确但 rollout 失败'的高不确定 state，鼓励探索；selection 用 PUCT: (s,r) = argmax [Q(s,r) + U(s)]；search limit 设为 100 次/题。(3) 所有经过的 state 带着它们的 MC(s) 值构成 1.5M 的 process annotation 数据集，step 的切分不受硬规则限制（任意 token 子序列都可作为 step）。(4) PRM 训练用 point-wise 交叉熵 ℒ = Σ ŷ_i log y_i + (1-ŷ_i) log(1-y_i)，ŷ_i = MC(s_i) 为 soft label，作者对比了 soft label (70.1%) / hard label (63.3%) / pairwise Bradley-Terry (64.2%) 三种训练目标，soft label 最优。(5) 推理时用 weighted self-consistency（weighted majority voting，把 PRM 给出的 step-wise 分数聚合成 solution-level weight）对 k=64 条 sampled solution 做加权多数投票，取最终答案。(6) policy 与 PRM 同 backbone（fine-tuned Gemini Pro 或 Gemma2 27B），PRM 训练数据来自 12K 个 MATH 训练问题的 1.5M process annotation。",
+  "base_algorithm": "other——Best-of-N / weighted majority voting + PRM rerank，不继承 RL 算法。OmegaPRM 本身是 PRM 数据生成 + 训练 pipeline，不直接做 policy optimization",
+
+  "advantage_computation": "不适用——OmegaPRM 只做 PRM 数据收集 + PRM 训练 + 推理期 rerank，没有 policy optimization 阶段，因此没有 advantage function。严格来说 MCTS 里的 Q(s,r) = α^(1-MC(s))·β^(len(r)/L) 是 data collection 的 exploration score，与 RL advantage 无关",
+  "importance_ratio_level": "不适用——不做 policy update，没有 importance sampling",
+  "clip_strategy": "none——不做 policy update",
+  "loss_aggregation": "per-step pointwise BCE——PRM 训练用 point-wise 交叉熵 ℒ_pointwise = Σ [ŷ_i log y_i + (1-ŷ_i)log(1-y_i)]，ŷ_i = MC(s_i) (soft label)，per step 独立计算",
+  "kl_handling": "no KL——不做 policy update；PRM 训练纯监督",
+  "sampling_strategy": "vanilla group sampling——每题 sample k 条 solution（每条完整 CoT），用 MCTS 在每条 solution 上进行二分搜索定位错误。search limit = 100 iterations/题，总数据集 1.5M process annotation from 12K MATH training questions",
+  "critic_used": "no——不用 value network。PRM 本身可以看作 step-level 的 reward predictor，但它只用于推理期 rerank，不参与 RL 训练",
+  "reward_source": "MCTS-derived process reward (soft MC label 训练的 PRM)——reward 来自 PRM 对 CoT 每个 step 给出的 0-1 分数，而该 PRM 由 MCTS 自动收集的 process supervision 数据训练得到，本质是'下一步能到正确答案的概率'的估计。最终用于 weighted majority voting，不是 rule-based outcome reward",
+  "entropy_regularization": "none——不做 policy update",
+
+  "base_model": "Fine-tuned Gemini Pro（指令化的 Gemini Pro，已在数学数据上 distill 自 Gemini Ultra，MATH500 base 51%），以及 pretrained Gemma2 27B（MATH500 base 42.3%）。PRM 与 policy 共享 backbone，policy 冻结不更新，PRM 用 OmegaPRM 收集的 1.5M 数据做 fine-tune",
+  "benchmark_suite": "MATH500（MATH benchmark 的 500 题子集）+ GSM8K，两个数学推理 benchmark。没有竞赛级（AIME/AMC/Olympiad）报告",
+  "headline_metric": "Fine-tuned Gemini Pro 在 MATH500 上 pass@1 / weighted majority voting @ 64 samples: 51% → 69.4% (+18.4 点，相对 36% 提升)；GSM8K: 86.4% → 93.6% (+7.2 点)。Pretrained Gemma2 27B: MATH500 42.3% → 58.2% (+15.9 点)；GSM8K 74.0% → 92.2% (+18.2 点)。所有数值均为 PRM-weighted self-consistency @ k=64 推理策略",
+  "vs_grpo_delta": "不适用于 GRPO 直接对比（不是 RL 算法）。但作为 PRM 数据集 quality 对比：在同一 policy（Gemini Pro）+ 同一 weighted majority voting 推理设置下，用 OmegaPRM 数据训练的 PRM 在 MATH500 上超越 PRM800K (人工) 和 Math-Shepherd (per-step MC) 训练的 PRM。Math-Shepherd 约 67.2%，OmegaPRM 达 69.4%（相对 +2.2 点 [uncertain: 具体数值需再对核]）。效率上 OmegaPRM 的 O(k log M) 显著优于 Math-Shepherd 的 O(kM)：同等计算预算下 OmegaPRM 可收集 1.5M annotation vs brute-force 约 200K annotation（约 7.5× 效率）",
+  "baselines": [
+    "Majority voting @ 64 samples（无 PRM，纯 self-consistency）",
+    "ORM（outcome reward model）+ weighted majority voting",
+    "PRM800K-trained PRM + weighted majority voting（人工标注数据）",
+    "Math-Shepherd-trained PRM + weighted majority voting（per-step MC 数据）",
+    "MiPS-trained PRM + weighted majority voting"
+  ],
+  "training_steps": "数据收集：12,000 个 MATH 训练问题，每题 search limit = 100 MCTS iterations，收集到 >1.5M process annotations。PRM fine-tune 的总训练 step/epoch 数未在摘要层级明确说明 [uncertain]",
+  "compute_cost": "未公开 GPU 小时数 [uncertain]。相对效率：O(k log M) vs O(kM)，相同计算预算下获得约 7.5× 数据量（1.5M vs 200K）。作者未披露具体硬件配置",
+
+  "stability_issue_addressed": "none（不是 RL 训练，没有稳定性问题）——但解决了'人工 process annotation 成本高'（PRM800K）与'自动 per-step MC 标注成本高'（Math-Shepherd）之间的 trade-off；间接缓解了 PRM reward hacking 的一个前置问题：低质量 PRM 会放大 policy 的系统性错误",
+  "effective_tricks": [
+    "Divide-and-conquer 二分搜索定位第一个错误 step，把 per-step O(kM) rollout 降为 O(k log M)，效率约 7.5×",
+    "MCTS 树结构在多次 error-finding 迭代之间复用 rollout，平衡正负样本",
+    "Q(s,r) = α^(1-MC(s)) · β^(len(r)/L) 的 UCT 变体——α 偏向低 MC 的 state（高不确定区域），β 偏向短 rollout（降低 bias），α、β ∈ (0,1) 超参",
+    "用 soft label（ŷ=MC(s)）代替 hard label 训练 PRM：70.1% vs 63.3% (MATH500 rerank accuracy)",
+    "point-wise BCE 损失优于 Bradley-Terry pairwise 损失（70.1% vs 64.2%）",
+    "基于 MC(s) 的二分搜索 decision rule: cm=0 则 error 在前半，cm>0 则在后半",
+    "step 切分灵活化（任意 token 子序列都是合法 step），摆脱规则式分步对 PRM 训练的限制",
+    "search limit = 100/题 作为 budget 上限；只在 0 < MC(s) < 1 的 state 上继续 MCTS 探索（确定性 state 无信息量）",
+    "推理期用 weighted self-consistency @ k=64 替代普通 majority voting，PRM 分数作为 solution 权重"
+  ],
+  "ineffective_tricks": [
+    "Hard label（1[MC>0]）训练：63.3% vs soft label 70.1%（Table 1）——把 soft MC score 丢弃变成 binary 会显著损失信息",
+    "Bradley-Terry pairwise 损失：64.2% vs pointwise BCE 70.1%（Table 1）——对于 PRM 这种 step-level scoring 任务，pointwise 比 pairwise 更优"
+  ],
+  "ablation_dimensions": [
+    "PRM 训练目标：soft label / hard label / pairwise Bradley-Terry 三种（Table 1）",
+    "Policy model: Gemini Pro (instruction-tuned) vs Gemma2 27B (pretrained) 两种 backbone",
+    "PRM 数据集: OmegaPRM vs PRM800K (人工) vs Math-Shepherd (per-step MC) vs MiPS（Figure 3）",
+    "Step 切分分布比较：step 数量分布、step 长度（tokens）分布（Figures 4-5）",
+    "随 sample 数 k 变化的 PRM 优势稳定性——作者声明'as the number of samples increases, the performance of other PRMs gradually converges to majority vote. In contrast, our PRM model continues to demonstrate a clear margin of accuracy'"
+  ],
+  "reproducibility": "no——无官方代码/权重/数据发布。社区有非官方 educational 实现 sanowl/OmegaPRM，但不是作者发布。1.5M process annotation 数据集未公开；Gemini Pro 作为 closed-source 基座模型使得完整复现对外部研究者几乎不可行。Gemma2 27B 部分可由社区重建",
+  "follow_up_citation_count": "作为 2024 年 automated PRM data collection 的代表方法，被 PRIME (Shanghai AI Lab/Tsinghua)、rStar-Math (MSRA)、Qwen2.5-Math-PRM (Qwen Team)、ProcessBench (Qwen Team) 等后续 PRM 工作广泛引用；Qwen2.5-Math-PRM 在其评测表中直接把 OmegaPRM 的 7B 变体（OmegaPRM-7B）作为对比基线列出 [uncertain: 具体引用总数需 Semantic Scholar 查询]",
+
+  "_sources": [
+    "https://arxiv.org/abs/2406.06592",
+    "https://arxiv.org/html/2406.06592v2",
+    "https://www.emergentmind.com/papers/2406.06592",
+    "https://arxiv.org/html/2503.22233",
+    "https://huggingface.co/papers/2501.07301",
+    "https://github.com/sanowl/OmegaPRM"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2406.06592 Abstract + Section 3：divide-and-conquer MCTS + 二分搜索 + 1.5M annotation + Gemini Pro MATH500 51%→69.4%",
+    "method_summary": "arXiv 2406.06592 Section 3.1 (MCTS tree)、Section 3.2 (binary search)、Section 3.3 (training objective)，Algorithm 伪代码",
+    "advantage_computation": "Section 3.1 MCTS Q-value: Q(s,r) = α^(1-MC(s)) · β^(len(r)/L)，注意这是 exploration score，非 RL advantage",
+    "sampling_strategy": "arXiv 2406.06592 实验 setup：12K MATH questions × search_limit=100 → 1.5M annotations",
+    "headline_metric": "arXiv 2406.06592 Figure 3 / Table: Gemini Pro MATH500 51%→69.4%，GSM8K 86.4%→93.6%；Gemma2 27B MATH500 42.3%→58.2%，GSM8K 74.0%→92.2%",
+    "base_model": "Section 4 / 实验 setup：fine-tuned Gemini Pro (已从 Gemini Ultra distill) 和 pretrained Gemma2 27B",
+    "effective_tricks": "Table 1 (training objective ablation)：soft 70.1% / hard 63.3% / pairwise 64.2%",
+    "benchmark_suite": "Section 4 MATH500 + GSM8K 为主评测",
+    "reward_source": "Section 3.3 point-wise BCE + soft label from MCTS-derived MC(s)",
+    "vs_grpo_delta": "Figure 3 PRM 数据集对比 (PRM800K / Math-Shepherd / MiPS / OmegaPRM)；efficiency claim 来自 emergentmind 二手汇总: O(k log M) vs O(kM) 约 7.5× 数据效率",
+    "reproducibility": "arXiv 2406.06592 无 'code available' 声明；github.com/sanowl/OmegaPRM 是非官方第三方实现，自述为 'test implementation for educational purposes'"
+  },
+  "uncertain": [
+    "具体的 Math-Shepherd vs OmegaPRM 数值差距（67.2% vs 69.4% 来自二手汇总，需原文 Figure 3 精确核对）",
+    "Gemini Pro 的具体 fine-tuning 细节（training steps、learning rate、数据配方）未在摘要层级说明",
+    "PRM 训练的总 epoch/step 数和 learning rate",
+    "计算成本（GPU 小时、TPU 节点数）未公开",
+    "后续引用次数的具体数字（作为代表性方法广泛被引，但未得精确 Semantic Scholar 计数）",
+    "α、β 超参在 Q 函数中的具体数值",
+    "Search limit=100 之外的 ablation（是否改变 M 会影响 PRM 质量？）",
+    "Gemma2 27B 作为 pretrained 还是 instruction-tuned 版本的具体身份",
+    "code_repo 是否有内部 Google 工作版本（对外显然没有发布）"
+  ]
+}

@@ -1,0 +1,228 @@
+field_categories:
+- category: 论文基本信息
+  fields:
+  - name: title
+    description: 论文完整标题
+    required: true
+    detail_level: brief
+  - name: authors
+    description: 作者列表
+    required: true
+    detail_level: brief
+  - name: year
+    description: 发表年份
+    required: true
+    detail_level: brief
+  - name: venue
+    description: 发表会议或期刊名称
+    required: true
+    detail_level: brief
+  - name: venue_tier
+    description: 'venue 层级: tier_1/tier_2/tier_3/tier_4，参考 venue-prior.yaml'
+    required: false
+    detail_level: brief
+  - name: arxiv_id
+    description: arXiv ID（如 2301.12345）
+    required: false
+    detail_level: brief
+  - name: doi
+    description: DOI
+    required: false
+    detail_level: brief
+  - name: url
+    description: 论文链接（优先 arXiv/OpenReview/venue page）
+    required: true
+    detail_level: brief
+  - name: code_repo
+    description: 官方代码仓库链接
+    required: false
+    detail_level: brief
+  - name: project_page
+    description: 项目主页链接
+    required: false
+    detail_level: brief
+- category: 研究定位
+  fields:
+  - name: problem_type
+    description: '问题类型: 方法论文 / 系统论文 / 综述 / benchmark / 数据集'
+    required: true
+    detail_level: brief
+  - name: task
+    description: '具体任务（如: urban driving, manipulation, navigation）'
+    required: true
+    detail_level: moderate
+  - name: key_contribution
+    description: 核心贡献（1-3 句话）
+    required: true
+    detail_level: moderate
+  - name: research_question
+    description: 论文试图回答的核心研究问题
+    required: false
+    detail_level: moderate
+- category: 方法概述
+  fields:
+  - name: learning_paradigm
+    description: '学习范式: IL / RL / offline RL / supervised / self-supervised / unsupervised
+      / hybrid'
+    required: true
+    detail_level: brief
+  - name: modality
+    description: '输入模态: camera / lidar / radar / language / multi-modal'
+    required: true
+    detail_level: brief
+  - name: method_summary
+    description: 方法简述（3-5 句话）
+    required: true
+    detail_level: detailed
+- category: 评估与结果
+  fields:
+  - name: dataset
+    description: 使用的数据集
+    required: true
+    detail_level: moderate
+  - name: metrics
+    description: 使用的评估指标及数值
+    required: true
+    detail_level: detailed
+  - name: baselines
+    description: 对比的 baseline 方法
+    required: false
+    detail_level: moderate
+- category: 可复现性
+  fields:
+  - name: code_available
+    description: '代码是否可用: yes / partial / no'
+    required: false
+    detail_level: brief
+  - name: limitations
+    description: 论文自述局限性
+    required: false
+    detail_level: moderate
+- category: 溯源
+  fields:
+  - name: _sources
+    description: 信息来源 URL 列表
+    required: false
+    detail_level: brief
+  - name: _evidence
+    description: 关键字段的证据出处映射
+    required: false
+    detail_level: brief
+- category: RL 方法特化
+  fields:
+  - name: rl_paradigm
+    description: 'RL 范式: online RL / offline RL / offline-to-online / model-based
+      RL / inverse RL / safe RL'
+    required: true
+    detail_level: brief
+  - name: policy_type
+    description: '策略类型: behavior cloning / decision transformer / diffusion policy
+      / actor-critic / PPO / SAC / CQL / IQL / 其他'
+    required: true
+    detail_level: moderate
+  - name: reward_design
+    description: 'reward 设计方式: 手工设计 / learned reward / inverse RL / language-guided
+      / multi-objective / 混合'
+    required: true
+    detail_level: detailed
+  - name: reward_components
+    description: reward 函数的具体组成部分（如安全性、效率、舒适性、规则遵守等）
+    required: false
+    detail_level: detailed
+  - name: reward_conflict_handling
+    description: 多目标 reward 冲突的处理方式（如加权、约束、Pareto、层次化等）
+    required: false
+    detail_level: detailed
+  - name: curriculum_design
+    description: 课程学习设计（如场景难度递进、任务分解、自适应等）
+    required: false
+    detail_level: detailed
+  - name: exploration_strategy
+    description: 探索策略设计
+    required: false
+    detail_level: moderate
+- category: 驾驶特化
+  fields:
+  - name: action_space
+    description: '动作空间: 连续 / 离散 / waypoint / trajectory / 分层'
+    required: true
+    detail_level: moderate
+  - name: observation_space
+    description: '观测空间: raw sensor / BEV / occupancy / vectorized / latent'
+    required: true
+    detail_level: moderate
+  - name: expert_data_source
+    description: '专家数据来源: human driving / rule-based planner / privileged agent /
+      none'
+    required: false
+    detail_level: moderate
+  - name: simulator_or_real_world
+    description: '训练/评测环境: CARLA / nuPlan / Waymax / MetaDrive / real-world / 混合'
+    required: true
+    detail_level: brief
+- category: 驾驶评测指标
+  fields:
+  - name: closed_loop_eval
+    description: '是否有闭环评测: yes / no'
+    required: true
+    detail_level: brief
+  - name: driving_score
+    description: driving score 数值（如有）
+    required: false
+    detail_level: brief
+  - name: route_completion
+    description: route completion 数值（如有）
+    required: false
+    detail_level: brief
+  - name: collision_rate
+    description: collision rate 数值（如有）
+    required: false
+    detail_level: brief
+  - name: intervention_rate
+    description: intervention rate 数值（如有）
+    required: false
+    detail_level: brief
+  - name: long_horizon_planning
+    description: '是否涉及长视野规划: yes / no / 未提及'
+    required: false
+    detail_level: brief
+# === 数据组织与训练效率专用字段（Web Search 推荐） ===
+- category: 数据组织与训练效率
+  fields:
+  - name: data_source_type
+    description: '数据来源类型: real-world logs / simulator / synthetic generation /
+      human demonstration / self-play'
+    required: true
+    detail_level: moderate
+  - name: data_scale
+    description: 数据规模描述（如 1.6B km, 200h driving, 19 datasets）
+    required: false
+    detail_level: moderate
+  - name: training_efficiency_metric
+    description: 训练效率提升的量化指标（如 80x speedup, 41% collision reduction）
+    required: false
+    detail_level: detailed
+  - name: reward_design_method
+    description: 'reward 设计方式: hand-crafted / learned via IRL / LLM-generated /
+      VLM-assisted / preference-based'
+    required: false
+    detail_level: detailed
+  - name: world_model_type
+    description: '世界模型类型: latent / pixel-level / token-based / reward world model
+      / none'
+    required: false
+    detail_level: moderate
+  - name: sim_platform
+    description: '仿真平台: CARLA / nuPlan / Waymax / NAVSIM / Bench2Drive / custom'
+    required: false
+    detail_level: brief
+  - name: curriculum_strategy
+    description: '课程策略: manual / automatic / LLM-driven / VLM-driven / teacher-student
+      / none'
+    required: false
+    detail_level: moderate
+  - name: open_source_status
+    description: '开源状态: code / model / dataset / none'
+    required: false
+    detail_level: brief
+uncertain: []

@@ -1,0 +1,432 @@
+topic: "2024-2026 强化学习课程学习（curriculum learning for RL）跨领域综述：覆盖机器人/具身、LLM 推理、自动驾驶三个应用域，含 UED/ACL 课程机制理论锚点"
+topic_ids: [ad-reinforcement-learning, robot-learning, embodied-intelligence, llm-vla]
+research_mode: survey
+research_question: "我想搜索下从2024年到2026年强化学习课程学习相关的优质论文；检索并输出文档"
+run_id: "2026-05-19_05_rl_curriculum_survey"
+run_num: 5
+time_range: "2024-01 至 2026-05（含检索期内最新 arXiv preprint）"
+venue_priority: [NeurIPS, ICML, ICLR, CoRL, RSS, ICRA, "Science Robotics", "T-RO", "RA-L", "T-PAMI", EMNLP, EACL, ICAART, "IEEE IV", "Transportation Research Part C", arXiv]
+
+items:
+  # ========== 分支 A · 跨域课程机制 / UED / ACL 理论锚点 ==========
+  - name: "No Regrets: Investigating and Improving Regret Approximations for Curriculum Discovery (Sampling For Learnability, SFL)"
+    type: paper
+    category: "A-课程机制/UED理论"
+    venue: "NeurIPS 2024"
+    arxiv_id: "2408.15099"
+    description: "揭示现有 UED regret 近似实际与 success rate 相关而非 regret；提出 SFL 只在‘正解率正但不完美’的配置上训练，4 个域显著超 PLR/ACCEL，引入 CVaR-of-success 评测。ACCEL/PLR line 后最重要的理论后续。"
+
+  - name: "Evolving Curricula with Regret-Based Environment Design (ACCEL)"
+    type: method_family
+    category: "A-课程机制/UED理论"
+    venue: "ICML 2022"
+    arxiv_id: "2203.01302"
+    description: "regret-based 自动课程的理论根基（seminal 锚点）。SFL / MATS-Gym / Eurekaverse 等多篇 2024-2026 工作的对比基线与思想来源。"
+
+  - name: "Emergent Complexity and Zero-shot Transfer via Unsupervised Environment Design (PAIRED)"
+    type: method_family
+    category: "A-课程机制/UED理论"
+    venue: "NeurIPS 2020"
+    arxiv_id: "2012.02096"
+    description: "Unsupervised Environment Design 范式开创工作（seminal 锚点）。minimax-regret 双 agent 自动生成课程，驾驶/机器人课程理论线起点。"
+
+  - name: "Replay-Guided Adversarial Environment Design (Robust Prioritized Level Replay, Robust PLR)"
+    type: method_family
+    category: "A-课程机制/UED理论"
+    venue: "NeurIPS 2021"
+    arxiv_id: "2110.02439"
+    description: "Prioritized Level Replay 的 regret-based 鲁棒版（seminal 锚点）。后续 SFL / MATS-Gym 直接基于此 line。"
+
+  - name: "Automatic Curriculum Learning For Deep RL: A Short Survey"
+    type: paper
+    category: "A-课程机制/UED理论"
+    venue: "arXiv 2020 (IJCAI'20 survey track)"
+    arxiv_id: "2003.04664"
+    description: "ACL 形式化定义（自适应调整训练数据分布以匹配 agent 能力），机器人/RL ACL 文献标准引用框架（survey 锚点）。"
+
+  # ========== 分支 B · 机器人 / 具身 RL 课程学习 ==========
+  - name: "Eurekaverse: Environment Curriculum Generation via Large Language Models"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "CoRL 2024"
+    arxiv_id: "2411.01775"
+    description: "LLM 作为 UED 环境生成器：GPT-4o 迭代生成渐进式更难/更多样/更可学的环境代码，四足 parkour sim2real 超人工课程。横跨 A(UED)+C(LLM驱动)。开源。"
+
+  - name: "CurricuLLM: Automatic Task Curricula Design for Learning Complex Robot Skills using LLMs"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "ICRA 2025"
+    arxiv_id: "2409.18382"
+    description: "LLM 自动生成子任务序列 + 每子任务 reward + goal distribution（任务级课程，区别于 Eurekaverse 环境级）。manipulation/navigation/locomotion 多域，Berkeley Humanoid 真机。开源。"
+
+  - name: "DrEureka: Language Model Guided Sim-To-Real Transfer"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "RSS 2024"
+    arxiv_id: "2406.01967"
+    description: "LLM 自动构造 regularized reward + reward-aware physics prior 引导的 domain randomization（DR 即 sim2real 课程）。四足平衡/瑜伽球行走。开源。"
+
+  - name: "Eureka: Human-Level Reward Design via Coding Large Language Models"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "ICLR 2024"
+    arxiv_id: "2310.12931"
+    description: "LLM 进化式 reward 设计的奠基工作（DrEureka/Eurekaverse 同组前置锚点）。reward reflection 隐含课程化反馈，灵巧手笔转等任务。"
+
+  - name: "Humanoid Parkour Learning"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "CoRL 2024"
+    arxiv_id: "2406.10759"
+    description: "端到端视觉全身控制 parkour，无 motion prior，依赖地形随机化训练课程。人形跳 0.42m 平台、跨 0.8m 沟。人形版 parkour 课程代表锚点。"
+
+  - name: "Extreme Parkour with Legged Robots"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "ICRA 2024"
+    arxiv_id: "2309.14341"
+    description: "单目视觉四足极限 parkour，地形难度递进课程 + 双蒸馏。四足 parkour 课程标准锚点（seed anchor）。"
+
+  - name: "Robot Parkour Learning"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "CoRL 2023"
+    arxiv_id: "2309.05665"
+    description: "soft+hard dynamics 两阶段地形课程，多技能（爬/跳/钻）统一策略。parkour 课程开山锚点（seminal）。"
+
+  - name: "ANYmal Parkour: Learning Agile Navigation for Quadrupedal Robots"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "Science Robotics 2024"
+    arxiv_id: "2306.14874"
+    description: "hierarchical RL + automatic terrain curriculum，导航策略 + 多运动技能。顶刊（Science Robotics）四足敏捷导航代表作。"
+
+  - name: "Scaling Rough Terrain Locomotion with Automatic Curriculum Reinforcement Learning (LP-ACRL)"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2026-01 (ETH RSL)"
+    arxiv_id: "2601.17428"
+    description: "在线估计 learning progress 自适应任务采样，无需先验难度分布；ANYmal D 复杂地形 2.5 m/s，突破‘复杂地形只能低速’瓶颈。最新自动课程 SOTA。"
+
+  - name: "DemoStart: Demonstration-led auto-curriculum applied to sim-to-real with multi-fingered robots"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2024-09 (Google DeepMind)"
+    arxiv_id: "2409.06613"
+    description: "少量 sim 演示 + 稀疏奖励 auto-curriculum，自动调难度，零样本 sim2real（三指手），比真机演示学习少 100× 演示量。"
+
+  - name: "Learning Agility and Adaptive Legged Locomotion via Curricular Hindsight RL (CHRL)"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "Scientific Reports 2024"
+    arxiv_id: "2310.15583"
+    description: "任务难度自动课程 + 适配 legged 的 HER。真四足户外 3.45 m/s、自主跌倒恢复。ACL × HER 结合代表。注：arXiv 2310 + Sci.Rep. 2024 版本家族。"
+
+  - name: "Gait-Conditioned Reinforcement Learning with Multi-Phase Curriculum for Humanoid Locomotion"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2025-05"
+    arxiv_id: "2505.20619"
+    description: "结构化多阶段课程渐进引入 gait 复杂度与扩展 command space，单 recurrent policy 实现站/走/跑平滑切换，Unitree G1 真机。手工多阶段课程代表。"
+
+  - name: "ACDC: Adaptive Curriculum Planning with Dynamic Contrastive Control for Goal-Conditioned RL in Robotic Manipulation"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2026-03"
+    arxiv_id: "2603.02104"
+    description: "基于 agent success rate 与训练进度动态平衡 diversity 探索与 quality 利用，挑战性 manipulation 样本效率与成功率均超 SOTA。goal-conditioned 课程最新代表。"
+
+  - name: "TEACH: Temporal Variance-Driven Curriculum for Reinforcement Learning"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2025-12"
+    arxiv_id: "2512.22824"
+    description: "temporal-variance 驱动课程难度信号，跨 11 manipulation + maze 一致超 SOTA 课程/goal-selection。提供新颖难度度量信号（时间方差）。"
+
+  - name: "ExoStart: Efficient learning for dexterous manipulation with sensorized exoskeleton demonstrations"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2025-06"
+    arxiv_id: "2506.11775"
+    description: "real-to-sim-to-real 管线，dynamics filtering + auto-curriculum RL，少量演示 + 最小奖励迁移真机。DemoStart 的外骨骼演示演化版。"
+
+  - name: "Text2Touch: Tactile In-Hand Manipulation with LLM-Designed Reward Functions"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2025-09"
+    arxiv_id: "2509.07445"
+    description: "LLM 设计奖励 + tactile in-hand manipulation 真机，与 in-hand cube rotation 课程方向交叉。LLM 驱动 reward 课程的触觉操作分支。"
+
+  - name: "Sim-to-Real RL for Vision-Based Dexterous Manipulation on Humanoids"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2025-02"
+    arxiv_id: "2502.20396"
+    description: "divide-and-conquer policy distillation + 自动 real-to-sim tuning（含隐式难度课程），humanoid grasp/lift/bimanual handover。"
+
+  - name: "TTT-Parkour: Rapid Test-Time Training for Perceptive Robot Parkour"
+    type: paper
+    category: "B-机器人/具身"
+    venue: "arXiv 2026-02"
+    arxiv_id: "2602.02331"
+    description: "两阶段（预训练 + 快速 test-time training）感知运动学习用于极难地形 parkour。代表‘训练时课程→部署时自适应课程’新方向。"
+
+  # ========== 分支 C · LLM 推理 RL 课程学习 ==========
+  - name: "Training Large Language Models for Reasoning through Reverse Curriculum RL (R³)"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "ICML 2024"
+    arxiv_id: "2402.05808"
+    description: "2024 早期 seminal：从演示中间步骤反向构建课程（靠近答案的状态起步逐步后退），仅 outcome 监督达到 process 监督效果。LLM 推理课程历史脉络起点。"
+
+  - name: "DAPO: An Open-Source LLM Reinforcement Learning System at Scale"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "NeurIPS 2025"
+    arxiv_id: "2503.14476"
+    description: "dynamic sampling（过滤全对/全错样本）作为隐式数据课程，是四大技术之一；ByteDance Seed+清华 AIR，开源 verl。隐式课程工业实践代表。"
+
+  - name: "Online Difficulty Filtering for Reasoning Oriented Reinforcement Learning"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "EACL 2026"
+    arxiv_id: "2504.03380"
+    description: "理论核心：证明期望策略提升被 task-level 成功率方差下界约束，平衡过滤最大化该下界，比 GRPO 少一半步数 +12%。为 DAPO dynamic sampling 提供理论基础。同行评审。"
+
+  - name: "GRPO-LEAD: A Difficulty-Aware Reinforcement Learning Approach"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "EMNLP 2025 main"
+    arxiv_id: "2504.09696"
+    description: "难度感知 advantage/reward 加权（difficulty-aware advantage scaling），隐式课程通过 advantage reshaping 实现。同行评审顶会。"
+
+  - name: "Self-Evolving Curriculum for LLM Reasoning (SEC)"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-05"
+    arxiv_id: "2505.14970"
+    description: "课程选择形式化为非平稳多臂老虎机，policy gradient absolute advantage 作即时学习增益代理，TD(0) 在线更新；无需离线难度标注，AIME24 相对 +33%。动态自动课程代表。"
+
+  - name: "Curriculum RL from Easy to Hard Tasks Improves LLM Reasoning (E2H Reasoner)"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-06"
+    arxiv_id: "2506.06632"
+    description: "首个为 easy-to-hard 课程提供理论收敛保证 + 有限样本复杂度界（Approximate Policy Iteration）；证明 easy task 须 schedule 出局防过拟合。专攻 1.5B-3B 小模型，开源。"
+
+  - name: "VL-Cogito: Progressive Curriculum RL for Advanced Multimodal Reasoning (PCuRL)"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-07 (Alibaba DAMO)"
+    arxiv_id: "2507.22607"
+    description: "三阶段 easy→medium→hard 课程 + online difficulty soft weighting + dynamic length reward。把课程学习扩展到多模态推理。A/C 交叉。"
+
+  - name: "Prompt Curriculum Learning (PCL)"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-10"
+    arxiv_id: "2510.01135"
+    description: "并行更新 value model 在 on-policy 下识别成功率≈0.5 的中等难度 prompt，避免昂贵 rollout 过滤，MATH/DeepScaleR 识别速度快 12-17×。学习型代理替代 rollout 难度估计。"
+
+  - name: "CurES: From Gradient Analysis to Efficient Curriculum Learning for Reasoning LLMs"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-10"
+    arxiv_id: "2510.01037"
+    description: "RL 梯度优化视角：prompt 采样分布决定收敛速率、rollout 分配影响梯度稳定性，Bayesian posterior 估计降开销，比 GRPO +3.30/+4.82(1.5B/7B)。与 PCL 互补。"
+
+  - name: "DUMP: Automated Distribution-Level Curriculum Learning for RL-based LLM Post-training"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-04"
+    arxiv_id: "2504.09710"
+    description: "分布级（非样本级）课程，UCB 原则动态调整不同数据分布采样概率，平衡 exploitation/exploration，GRPO 底座。提供‘课程粒度’维度。"
+
+  - name: "SPEED-RL: Faster Training of Reasoning Models via Online Curriculum Learning"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-06"
+    arxiv_id: "2506.09016"
+    description: "自适应在线课程选中等难度样本，理论证明中等难度 prompt 改善收敛，实测 2-6× 训练加速不掉精度。加速效果对照点。"
+
+  - name: "VCRL: Variance-based Curriculum Reinforcement Learning for Large Language Models"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-09"
+    arxiv_id: "2509.19803"
+    description: "rollout group reward 方差度量难度（中等难度方差高）+ Replay Learning memory bank 维持高方差样本，Qwen3-8B-Base 比 GSPO +4.67。方差作难度信号代表。"
+
+  - name: "AdaCuRL: Adaptive Curriculum RL with Invalid Sample Mitigation and Historical Revisiting"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-11"
+    arxiv_id: "2511.09478"
+    description: "coarse-to-fine 难度估计 + 历史样本重访 + 无效样本缓解，提升 GRPO 数据效率，覆盖 (M)LLM。补充防遗忘/历史重访维度。"
+
+  - name: "CLPO: Curriculum Learning meets Policy Optimization for LLM Reasoning"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-09"
+    arxiv_id: "2509.25004"
+    description: "把课程学习与策略优化耦合进单一目标，在线难度感知 + 自适应 rollout。课程×策略优化联合建模分支。"
+
+  - name: "AdaRFT: Efficient Reinforcement Finetuning via Adaptive Curriculum Learning"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-04"
+    arxiv_id: "2504.05520"
+    description: "PPO 之上轻量扩展，按 reward 信号动态调难度，竞赛数学训练时间降 2×。reward-signal 课程代表（与 SEC 的 advantage-signal 对照）。"
+
+  - name: "DeepScaleR: Surpassing O1-Preview with a 1.5B Model by Scaling RL (Iterative Context Lengthening)"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv/Notion 2025 (Agentica)"
+    arxiv_id: "2503.xxxxx"
+    description: "8K→16K→24K 迭代上下文延长课程，1.5B 模型 AIME24 43.1% Pass@1 超 O1-preview。上下文长度/任务复杂度课程代表。"
+
+  - name: "Logic-RL: Unleashing LLM Reasoning with Rule-Based Reinforcement Learning"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-02 (Microsoft+Ubiquant)"
+    arxiv_id: "2502.14768"
+    description: "规则化 RL + 逻辑谜题难度可控训练，难度递进展现 reasoning 涌现。边界相关（非严格课程方法，作脉络对照）。"
+
+  - name: "Curriculum-RLAIF: Curriculum Alignment with Reinforcement Learning from AI Feedback"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-05"
+    arxiv_id: "2505.20075"
+    description: "按偏好对难度构建课程做 RLAIF 对齐，缓解 reward model 泛化差。课程化 RLHF/偏好课程分支 2025 具名代表。"
+
+  - name: "From Imitation to Discrimination: Toward A Generalized Curriculum Advantage"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-12"
+    arxiv_id: "2512.02580"
+    description: "把难度信号编进 advantage（generalized curriculum advantage），隐式课程通过 advantage reshaping 的最新理论化。"
+
+  - name: "A Survey of Reinforcement Learning for Large Reasoning Models"
+    type: paper
+    category: "C-LLM推理RL"
+    venue: "arXiv 2025-09"
+    arxiv_id: "2509.08827"
+    description: "系统综述，专章讨论高质量数据收集与课程学习策略、outcome vs process reward 权衡。LLM-reasoning 课程 survey 锚点（reference）。"
+
+  # ========== 分支 D · 自动驾驶 RL 课程学习 ==========
+  - name: "CLIC: Continual Driving Policy Optimization with Closed-Loop Individualized Curricula"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "ICRA 2024"
+    arxiv_id: "2309.14209"
+    description: "海量异构 high-risk 场景库做个体化课程复用（由易到难），缓解灾难性遗忘。tier_1 会议，被 CurricuVLM 等多篇 2025 用作 baseline。开源。B 分支第二锚点。"
+
+  - name: "SEAL: Towards Safe Autonomous Driving via Skill-Enabled Adversary Learning for Closed-Loop Scenario Generation"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "RA-L 2025"
+    arxiv_id: "2409.10320"
+    description: "学习型目标函数 + 类人对抗技能做闭环场景扰动，ego 成功率 in-dist/OOD 提升 >20%。tier_2 期刊高质量。CMU，开源。"
+
+  - name: "CAT: Closed-loop Adversarial Training for Safe End-to-End Driving"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "CoRL 2023"
+    arxiv_id: "2310.12432"
+    description: "对抗场景生成作课程的开山锚点（seminal）。安全关键场景闭环对抗训练，MetaDrive。后续 CLIC/SEAL/CurricuVLM 的对比基线。"
+
+  - name: "MetaDrive: Composing Diverse Driving Scenarios for Generalizable Reinforcement Learning"
+    type: method_family
+    category: "D-自动驾驶RL"
+    venue: "T-PAMI 2022"
+    arxiv_id: "2109.12674"
+    description: "可组合海量驾驶场景的 RL 仿真基座，本方向多数 2024-2026 课程论文（CAT/CLIC/CurricuVLM/LLM-attacker）的实验平台（method_family·基座环境）。"
+
+  - name: "CurricuVLM: Towards Safe Autonomous Driving via Personalized Safety-Critical Curriculum Learning with Vision-Language Models"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "Transportation Research Part C 2026"
+    arxiv_id: "2502.15119"
+    description: "VLM(GPT-4o) 分析 AV 弱点→个体化安全关键课程闭环；MetaDrive+Waymo，对比 CAT/CLIC/SAC/TD3 全面领先。已正式发表 TR-C 2026，开源。VLM 闭环课程代表作，landscape 中心节点候选。"
+
+  - name: "Decision making for autonomous vehicles: A mixed curriculum RL approach and a novel safety intervention method (DDBI)"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "Transportation Research Part C 2025"
+    arxiv_id: ""
+    description: "混合课程 RL + Discrepancy-directed Bernoulli Intervention 平衡安全与探索。TR-C 顶级交通期刊。课程+安全 RL 分支代表。"
+
+  - name: "CuRLA: Curriculum Learning Based Deep Reinforcement Learning for Autonomous Driving"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "ICAART 2025"
+    arxiv_id: "2501.04982"
+    description: "PPO+VAE 两段式课程（渐进环境难度 + 碰撞惩罚），CARLA。用户框架 CuRLA item 准确版本（应更正为 ICAART 2025 而非 2024）。tier_3，作 must_include anchor。"
+
+  - name: "Automatic Curriculum Learning for Driving Scenarios: Towards Robust and Efficient RL"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "IEEE IV 2025"
+    arxiv_id: "2505.08264"
+    description: "teacher 依 learning-potential 自动生成/变异场景，剔除已掌握或过难场景；高密度成功率 +21%，低密度 +9%。D 分支自动课程核心新论文（无专家先验）。KIT/FZI。"
+
+  - name: "ScenGE: Adversarial Generation and Collaborative Evolution of Safety-Critical Scenarios for Autonomous Vehicles"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "arXiv 2025-08"
+    arxiv_id: "2508.14527"
+    description: "LLM 推理对抗 agent + 背景车协同演化放大威胁，比 SOTA 多发现 +31.96% 严重碰撞，对抗训练提升鲁棒性，nuScenes 验证。"
+
+  - name: "LLM-attacker: Enhancing Closed-loop Adversarial Scenario Generation for Autonomous Driving with LLMs"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "arXiv 2025-01"
+    arxiv_id: "2501.15850"
+    description: "LLM 闭环对抗场景生成用于训练，MetaDrive。与 ScenGE 同属 LLM 对抗课程 method_family。"
+
+  - name: "Scenario-Based Curriculum Generation for Multi-Agent Autonomous Driving (MATS-Gym)"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "arXiv 2024-03"
+    arxiv_id: "2403.17805"
+    description: "把 UED/DCD（PLR + REPAIRED，regret 信号）接入 CARLA 多智能体训练。引入 UED/PLR/regret 理论线到驾驶（D×A 交叉）。TU Wien，开源。"
+
+  - name: "Diverse and Adaptive Behavior Curriculum for Autonomous Driving: A Student-Teacher Framework with Multi-Agent RL"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "arXiv 2025-07"
+    arxiv_id: "2507.19146"
+    description: "graph-based 多智能体 RL teacher 自适应生成多样化交通行为难度，学生优于 rule-based 交通基线。IEEE IV'25 工作的多智能体扩展（同团队 KIT）。"
+
+  - name: "Evaluation as Evolution: Transforming Adversarial Diffusion into Closed-Loop Curricula for Autonomous Vehicles"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "arXiv 2026-04 (Tongji)"
+    arxiv_id: "2604.07378"
+    description: "把对抗扩散模型场景转闭环课程，按对抗强度排序难度。最新（2026）D×B 交叉工作。"
+
+  - name: "LearningFlow: Automated Policy Learning Workflow for Urban Driving with Large Language Models"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "arXiv 2025-01 (HKUST-GZ)"
+    arxiv_id: "2501.05057"
+    description: "多 LLM agent 自动课程生成 + 奖励设计带 memory 闭环，CARLA 超车/匝道汇入，高密度成功率比 vanilla PPO 高 15-20%，算法无关。E 分支(LLM驱动课程生成)代表。"
+
+  - name: "VILTA: A VLM-in-the-Loop Adversary for Enhancing Driving Policy Robustness"
+    type: paper
+    category: "D-自动驾驶RL"
+    venue: "arXiv 2026-01"
+    arxiv_id: "2601.12672"
+    description: "VLM 在对抗回路生成 edge-case 课程，nuScenes 验证鲁棒性。CurricuVLM 之后 VLM 闭环课程最新延续。"
+
+execution:
+  batch_size: 3
+  items_per_agent: 2
+  output_dir: ./results
+
+notes:
+  - "survey 模式，按 4 个方法分支组织：A 课程机制/UED理论锚点 · B 机器人/具身 · C LLM推理RL · D 自动驾驶RL"
+  - "用户确认范围：机器人/具身 + LLM推理 + 自动驾驶 三应用域；明确未选‘通用RL课程方法’，但保留 UED/ACL 理论锚点支撑三域"
+  - "本题 arXiv-heavy（尤其 C/D 子方向 2025-2026 大量 top-team preprint），用户选择全量进入质量过滤（默认，无预设 override）"
+  - "版本家族提示：CHRL(arXiv2310+Sci.Rep.2024) 应合并；Eureka/DrEureka/Eurekaverse/CurricuLLM 各自独立不合并；CurricuVLM(arXiv2502 → TR-C2026 正式版)按已发表版计"
+  - "venue 修正：CuRLA 应为 ICAART 2025 而非 2024；CAT 为 CoRL 2023；ANYmal Parkour 为 Science Robotics 2024"
+  - "DeepScaleR arXiv_id 待 /paper-analyze 阶段核实（Agentica 技术报告，主要在 Notion/OpenReview）"

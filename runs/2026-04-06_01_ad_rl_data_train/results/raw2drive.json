@@ -1,0 +1,80 @@
+{
+  "title": "Raw2Drive: Reinforcement Learning with Aligned World Models for End-to-End Autonomous Driving (in CARLA v2)",
+  "authors": ["Zhenjie Yang", "Xiaosong Jia", "Qifeng Li", "Xue Yang", "Maoqing Yao", "Junchi Yan"],
+  "year": 2025,
+  "venue": "NeurIPS 2025",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2505.16394",
+  "doi": "10.48550/arXiv.2505.16394",
+  "url": "https://arxiv.org/abs/2505.16394",
+  "code_repo": null,
+  "project_page": null,
+
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶（urban driving），端到端自动驾驶",
+  "key_contribution": "提出首个从原始多视图传感器输入进行基于模型的强化学习（MBRL）的端到端自动驾驶框架。设计双流世界模型架构（特权流 + 原始传感器流）和两阶段对齐引导机制（Rollout Guidance + Head Guidance），使原始传感器世界模型在推理时无需特权信息即可独立工作。是 CARLA Leaderboard 2.0 和 Bench2Drive 上唯一的 RL 端到端方法，在原始传感器方法中达到 SOTA。",
+  "research_question": "如何将基于模型的强化学习（MBRL）从特权信息输入扩展到原始多视图传感器输入，以解决模仿学习中的因果混淆和分布偏移问题？",
+
+  "learning_paradigm": "RL（model-based RL）",
+  "modality": "camera（多视图 RGB 图像）+ IMU",
+  "method_summary": "Raw2Drive 采用双流 MBRL 架构。第一阶段训练特权世界模型（以 BEV 语义掩码和 HD-Map 为输入）及其配套的 actor-critic 神经规划器。第二阶段引入原始传感器世界模型（以多视图 RGB 图像经 BEVFormer 编码为输入），通过 Guidance Mechanism 进行对齐训练。Rollout Guidance 包含时空对齐损失（MSE + KL 散度）确保两个世界模型滚动预测的一致性，并通过单次采样消除累积误差；Head Guidance 使原始传感器策略从特权世界模型获取 reward 和 continuation 信号，避免感知混淆问题。推理时仅使用原始传感器流。",
+
+  "dataset": "CARLA Leaderboard 2.0（验证集 + Devtest 集）、Bench2Drive 多能力评测和闭环评测",
+  "metrics": "CARLA Leaderboard 2.0 验证集：Driving Score 4.12, Route Completion 9.32%, Infraction Score 0.43（Table 3）。CARLA Leaderboard 2.0 Devtest：Driving Score 3.56, Route Completion 6.04%, Infraction Score 0.42（Table 3）。Bench2Drive 闭环评测：Driving Score 71.36, Success Rate 50.24%, Efficiency 214.17, Comfort 22.42（Table 5）。Bench2Drive 多能力评测平均成功率 53.34%（Table 4）。原始传感器方法中 SOTA，超越 UniAD-Base（DS 45.81）、DriveAdapter（DS 64.22）等 IL 方法。消融实验中最佳配置 DS 83.5（Table 6-11）。",
+  "baselines": ["Think2Drive（特权输入，DS 91.85）", "UniAD-Base（DS 45.81）", "DriveAdapter（DS 64.22）", "VAD", "DriveTrans", "DriveE2E"],
+
+  "code_available": "no",
+  "limitations": "特权输入依赖真值边界框和 HD-Map，实际部署无法直接获取；BEVFormer 编码器推理延迟高达 600ms，是系统瓶颈；当前仅在 CARLA 仿真器中验证，真实世界迁移需借助 3DGS 或扩散模型仿真器；摄像头传感器难以重建遮挡区域或视野外信息。",
+
+  "rl_paradigm": "model-based RL",
+  "policy_type": "actor-critic（在潜在世界模型中进行想象力滚动训练）",
+  "reward_design": "手工设计（继承自 Think2Drive 的 reward 设计和 reward shaping 方案）",
+  "reward_components": "继承 Think2Drive 的四部分 reward：r_speed（安全速度奖励，根据与其他对象的距离和类型调节）、r_travel（沿目标路线行驶距离奖励）、p_deviation（车道中心偏离惩罚）、c_steer（转向平滑代价，相邻帧转向差值）。侵权行为通过终止回合或乘法降低路线完成度来惩罚。",
+  "reward_conflict_handling": "加权求和 + 回合终止惩罚（Think2Drive 方案：以路线完成度为核心优化目标，侵权通过终止回合或乘法降低完成度来处理）",
+  "curriculum_design": "两阶段渐进式训练：第一阶段训练特权世界模型和策略，第二阶段通过引导机制训练原始传感器世界模型和策略微调",
+  "exploration_strategy": "通过世界模型的想象力滚动（imagination rollout）进行隐式探索，在潜在空间中生成虚拟轨迹",
+
+  "action_space": "离散（39 个离散动作，组合 throttle {0, 0.3, 0.5, 0.7, 1.0}、brake {0, 1}、steering {-1.0 到 1.0 的 15 个离散值}、reverse {True, False}）",
+  "observation_space": "特权流：BEV 语义掩码（H x W x 43 通道，含静态/动态目标）+ 自车信息向量 + HD-Map。原始传感器流：多视图 RGB 图像经 BEVFormer 编码为网格化 BEV 特征 + IMU 数据。",
+  "expert_data_source": "privileged agent（Think2Drive 训练的特权世界模型和策略提供引导信号）",
+  "simulator_or_real_world": "CARLA（Leaderboard 2.0 + Bench2Drive）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "CARLA LB2.0 验证集 4.12, Devtest 3.56; Bench2Drive 闭环 71.36（Table 3, 5）",
+  "route_completion": "CARLA LB2.0 验证集 9.32%, Devtest 6.04%（Table 3）",
+  "collision_rate": "通过 Infraction Score 隐式反映：CARLA LB2.0 验证集 0.43, Devtest 0.42（Table 3）",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "yes（CARLA Leaderboard 2.0 评测涉及公里级长路线驾驶）",
+
+  "data_source_type": "simulator（CARLA 仿真器中在线数据采集）",
+  "data_scale": "训练总计约 64 H100 GPU days（若复用 Think2Drive 第一阶段可降至 40 GPU days）",
+  "training_efficiency_metric": "总训练成本 64 H100 GPU days；特权流编码器延迟 2ms vs 原始传感器流编码器延迟 600ms（Table 13）",
+  "reward_design_method": "hand-crafted（继承 Think2Drive 的手工设计 reward 方案）",
+  "world_model_type": "latent（双流潜在世界模型：特权世界模型 + 原始传感器世界模型，基于 RSSM 架构）",
+  "sim_platform": "CARLA（Leaderboard 2.0 + Bench2Drive）",
+  "curriculum_strategy": "manual（手动两阶段：先特权流后原始传感器流）",
+  "open_source_status": "none",
+
+  "uncertain": ["doi", "intervention_rate", "reward_components", "reward_conflict_handling"],
+  "_sources": [
+    "https://arxiv.org/abs/2505.16394",
+    "https://arxiv.org/html/2505.16394",
+    "https://openreview.net/forum?id=CAz7UGRdLs",
+    "https://neurips.cc/virtual/2025/loc/san-diego/poster/119310",
+    "https://www.semanticscholar.org/paper/Raw2Drive:-Reinforcement-Learning-with-Aligned-for-Yang-Jia/e6a78146f35ebb45474326f388b4e10c0f55d513",
+    "https://arxiv.org/html/2402.16720v2"
+  ],
+  "_evidence": {
+    "metrics": "Table 3, 4, 5（arXiv 论文原文）",
+    "driving_score": "Table 3（CARLA LB2.0）, Table 5（Bench2Drive 闭环）",
+    "route_completion": "Table 3（arXiv 论文原文）",
+    "collision_rate": "Table 3 Infraction Score（arXiv 论文原文）",
+    "action_space": "Table 12, Section 方法描述（arXiv 论文原文）",
+    "observation_space": "Section 方法描述 + Appendix（arXiv 论文原文）",
+    "training_efficiency_metric": "Table 13 推理延迟 + 正文训练成本描述（arXiv 论文原文）",
+    "reward_components": "继承自 Think2Drive（arXiv 2402.16720），Raw2Drive 原文表述 'We adopt the reward design and reward shaping approach from Think2Drive'",
+    "baselines": "Table 3, 5（arXiv 论文原文）",
+    "ablation": "Table 6-11 消融实验（arXiv 论文原文）",
+    "venue": "NeurIPS 2025 确认来自 OpenReview (CAz7UGRdLs) 和 NeurIPS 官方页面"
+  }
+}

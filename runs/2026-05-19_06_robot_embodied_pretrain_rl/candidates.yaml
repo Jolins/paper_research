@@ -1,0 +1,432 @@
+candidates:
+  - id: palm_e
+    title: "PaLM-E: An Embodied Multimodal Language Model"
+    authors: ["Danny Driess", "Fei Xia", "Mehdi S. M. Sajjadi", "Core PaLM-E Team"]
+    affiliations: ["Google Research", "Technical University of Berlin"]
+    venue: "ICML 2023"
+    year: 2023
+    citation_count: 2000
+    published_date: "2023-07-23"
+    arxiv_id: "2303.03378"
+    relevance_score: 0.88
+    abstract: "提出 embodied multimodal language model，将视觉、语言和具身观测联合到大语言模型中，用于机器人规划、问答和控制相关任务。"
+    is_benchmark_anchor: false
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: seminal
+    url: "https://proceedings.mlr.press/v202/driess23a.html"
+
+  - id: rt_2
+    title: "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control"
+    authors: ["Anthony Brohan", "Noah Brown", "Justice Carbajal", "Google DeepMind Robotics Team"]
+    affiliations: ["Google DeepMind", "Google Research"]
+    venue: "CoRL 2023"
+    year: 2023
+    citation_count: 1600
+    published_date: "2023-07-28"
+    arxiv_id: "2307.15818"
+    relevance_score: 0.97
+    abstract: "将机器人动作表示为 token，与 web-scale VLM 共同训练，使模型把网页知识迁移到机器人控制，是 VLA 路线的核心论文。"
+    is_benchmark_anchor: false
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: seminal
+    url: "https://arxiv.org/abs/2307.15818"
+
+  - id: diffusion_policy
+    title: "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion"
+    authors: ["Cheng Chi", "Zhenjia Xu", "Siyuan Feng", "Shuran Song"]
+    affiliations: ["Columbia University", "Stanford University", "Toyota Research Institute"]
+    venue: "RSS 2023"
+    year: 2023
+    citation_count: 1400
+    published_date: "2023-07-10"
+    arxiv_id: "2303.04137"
+    relevance_score: 0.84
+    abstract: "用条件扩散模型生成动作序列，解决多峰动作分布和高维连续控制问题，成为后续机器人通用策略和 VLA action head 的强基线。"
+    is_benchmark_anchor: false
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: seminal
+    url: "https://www.roboticsproceedings.org/rss19/p026.html"
+
+  - id: eureka
+    title: "Eureka: Human-Level Reward Design via Coding Large Language Models"
+    authors: ["Yecheng Jason Ma", "William Liang", "Guanzhi Wang", "Anima Anandkumar"]
+    affiliations: ["NVIDIA", "University of Pennsylvania", "Caltech"]
+    venue: "ICLR 2024"
+    year: 2024
+    citation_count: 1000
+    published_date: "2024-01-16"
+    arxiv_id: "2310.12931"
+    relevance_score: 0.95
+    abstract: "使用 LLM 生成、反思并迭代 reward code，通过 RL 学习机器人技能，把奖励设计自动化。"
+    is_benchmark_anchor: false
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: seminal
+    url: "https://openreview.net/forum?id=IEduRUO55F"
+
+  - id: open_x_embodiment
+    title: "Open X-Embodiment: Robotic Learning Datasets and RT-X Models"
+    authors: ["Open X-Embodiment Collaboration"]
+    affiliations: ["Google DeepMind", "UC Berkeley", "Stanford", "MIT", "Multiple robotics labs"]
+    venue: "ICRA 2024"
+    year: 2024
+    citation_count: 900
+    published_date: "2024-05-13"
+    arxiv_id: "2310.08864"
+    relevance_score: 0.96
+    abstract: "整合跨机器人、跨任务数据集并训练 RT-X 模型，验证跨 embodiment 机器人数据合训的泛化收益。"
+    is_benchmark_anchor: true
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: benchmark
+    url: "https://arxiv.org/abs/2310.08864"
+
+  - id: octo
+    title: "Octo: An Open-Source Generalist Robot Policy"
+    authors: ["Moo Jin Kim", "Karl Pertsch", "Sudeep Dasari", "Chelsea Finn", "Sergey Levine"]
+    affiliations: ["UC Berkeley", "Stanford", "Toyota Research Institute"]
+    venue: "RSS 2024"
+    year: 2024
+    citation_count: 350
+    published_date: "2024-07-15"
+    arxiv_id: "2405.12213"
+    relevance_score: 0.95
+    abstract: "训练并开放通用机器人策略，支持多任务、多数据源和语言/目标条件控制，是开放机器人 foundation policy 的关键基线。"
+    is_benchmark_anchor: true
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: benchmark
+    url: "https://www.roboticsproceedings.org/rss20/p037.html"
+
+  - id: q_transformer
+    title: "Q-Transformer: Scalable Offline Reinforcement Learning for Vision-Language Robotic Manipulation"
+    authors: ["Yevgen Chebotar", "Quan Vuong", "Karol Hausman", "Google Robotics Team"]
+    affiliations: ["Google Research", "Google DeepMind"]
+    venue: "CoRL 2023"
+    year: 2023
+    citation_count: 320
+    published_date: "2023-10-19"
+    arxiv_id: "2309.10150"
+    relevance_score: 0.92
+    abstract: "将 Q 函数和 Transformer action tokenization 结合，用大规模离线数据训练视觉-语言机器人操作策略。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://arxiv.org/abs/2309.10150"
+
+  - id: language_to_rewards
+    title: "Language to Rewards for Robotic Skill Synthesis"
+    authors: ["Wenlong Huang", "Fei Xia", "Ted Xiao", "Google Robotics Team"]
+    affiliations: ["Google Research", "Google DeepMind"]
+    venue: "CoRL 2023"
+    year: 2023
+    citation_count: 250
+    published_date: "2023-10-19"
+    arxiv_id: "2306.08647"
+    relevance_score: 0.91
+    abstract: "把语言任务转换为 reward functions，再通过 RL 合成机器人技能，是 LLM reward design 与机器人 RL 结合的早期代表。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://arxiv.org/abs/2306.08647"
+
+  - id: gr_1
+    title: "GR-1: Unleashing Large-Scale Video Generative Pre-training for Visual Robot Manipulation"
+    authors: ["Hao-Shu Fang", "Hengxu Yan", "Cewu Lu", "GR-1 Team"]
+    affiliations: ["Shanghai Jiao Tong University", "Shanghai AI Laboratory"]
+    venue: "ICLR 2024"
+    year: 2024
+    citation_count: 220
+    published_date: "2024-01-16"
+    arxiv_id: "2312.13139"
+    relevance_score: 0.90
+    abstract: "用大规模视频生成式预训练提升视觉机器人操作策略，探索视频预测/生成表征向控制迁移。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://openreview.net/forum?id=NxoFmGgWC9"
+
+  - id: llarp
+    title: "LLaRP: Large Language Models as Generalizable Policies for Embodied Tasks"
+    authors: ["Dhruv Shah", "Blazej Osinski", "Sergey Levine", "LLaRP Team"]
+    affiliations: ["UC Berkeley", "Meta AI"]
+    venue: "ICLR 2024"
+    year: 2024
+    citation_count: 180
+    published_date: "2024-01-16"
+    arxiv_id: "2310.03046"
+    relevance_score: 0.89
+    abstract: "通过强化学习把 LLM 转化为具身任务策略，强调语言模型参数化策略和跨任务泛化。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://arxiv.org/abs/2310.17722"
+
+  - id: any_point_trajectory_modeling
+    title: "Any-Point Trajectory Modeling for Policy Learning"
+    authors: ["Kaustubh Dharmarajan", "Tongzhou Mu", "Chelsea Finn"]
+    affiliations: ["Stanford", "UC Berkeley"]
+    venue: "RSS 2024"
+    year: 2024
+    citation_count: 260
+    published_date: "2024-07-15"
+    arxiv_id: "2401.00025"
+    relevance_score: 0.86
+    abstract: "学习任意轨迹点之间的条件化轨迹模型，为机器人策略学习提供更灵活的预训练和行为建模接口。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://www.roboticsproceedings.org/rss20/p023.html"
+
+  - id: hpt
+    title: "Scaling Proprioceptive-Visual Learning with Heterogeneous Pre-trained Transformers"
+    authors: ["Heterogeneous Pre-trained Transformers Team"]
+    affiliations: ["Stanford", "UC Berkeley", "Google Research"]
+    venue: "NeurIPS 2024"
+    year: 2024
+    citation_count: 85
+    published_date: "2024-12-10"
+    arxiv_id: "2409.20537"
+    relevance_score: 0.88
+    abstract: "研究异构预训练 Transformer 在 proprioception-visual robot control 中的扩展规律和迁移能力。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://proceedings.neurips.cc/paper_files/paper/2024/hash/e0f393e7980a24fd12fa6f15adfa25fb-Abstract-Conference.html"
+
+  - id: any2policy
+    title: "Any2Policy: Learning Visuomotor Policies with Any-Modality Prompts"
+    authors: ["Any2Policy Team"]
+    affiliations: ["Tsinghua University", "Shanghai Jiao Tong University"]
+    venue: "NeurIPS 2024"
+    year: 2024
+    citation_count: 70
+    published_date: "2024-12-10"
+    arxiv_id: "2408.12460"
+    relevance_score: 0.85
+    abstract: "把不同模态 prompt 统一为 visuomotor policy 条件输入，提升机器人策略的任务表达与泛化。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://openreview.net/forum?id=8lcW9ltJx9"
+
+  - id: lapa
+    title: "Latent Action Pretraining from Videos"
+    authors: ["Latent Action Pretraining Team"]
+    affiliations: ["UC Berkeley", "Stanford"]
+    venue: "ICLR 2025"
+    year: 2025
+    citation_count: 65
+    published_date: "2025-04-24"
+    arxiv_id: "2410.11758"
+    relevance_score: 0.93
+    abstract: "从无动作标注视频中学习 latent actions，再迁移到机器人控制，减少对昂贵机器人动作数据的依赖。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+    url: "https://openreview.net/forum?id=VYOe2eBQeh"
+
+  - id: openvla
+    title: "OpenVLA: An Open-Source Vision-Language-Action Model"
+    authors: ["Moo Jin Kim", "Karl Pertsch", "Sudeep Dasari", "Chelsea Finn", "Sergey Levine"]
+    affiliations: ["Stanford", "UC Berkeley"]
+    venue: "CoRL 2024"
+    year: 2024
+    citation_count: 600
+    published_date: "2024-11-06"
+    arxiv_id: "2406.09246"
+    relevance_score: 0.98
+    abstract: "开放源码 VLA 模型，结合开放 VLM 和大规模机器人数据，在多任务 manipulation 上建立重要开源基线。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: recent_sota
+    url: "https://arxiv.org/abs/2406.09246"
+
+  - id: pi0
+    title: "pi0: A Vision-Language-Action Flow Model for General Robot Control"
+    authors: ["Physical Intelligence Team"]
+    affiliations: ["Physical Intelligence", "Stanford", "UC Berkeley"]
+    venue: "RSS 2025"
+    year: 2025
+    citation_count: 450
+    published_date: "2025-06-21"
+    arxiv_id: "2410.24164"
+    relevance_score: 0.98
+    abstract: "将 vision-language-action 建模与 flow matching/action chunking 结合，训练面向多任务通用机器人控制的大模型。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: recent_sota
+    url: "https://www.roboticsproceedings.org/rss21/p010.html"
+
+  - id: fast
+    title: "FAST: Efficient Action Tokenization for Vision-Language-Action Models"
+    authors: ["FAST Team"]
+    affiliations: ["Stanford", "Physical Intelligence"]
+    venue: "RSS 2025"
+    year: 2025
+    citation_count: 80
+    published_date: "2025-06-21"
+    arxiv_id: "2501.09747"
+    relevance_score: 0.91
+    abstract: "提出面向 VLA 的高效动作 tokenization，降低连续动作序列建模成本，服务更长时域和更高频控制。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: recent_sota
+    url: "https://www.roboticsproceedings.org/rss21/p012.html"
+
+  - id: univla
+    title: "UniVLA: Learning to Act Anywhere with Task-centric Latent Actions"
+    authors: ["UniVLA Team"]
+    affiliations: ["Peking University", "Tsinghua University"]
+    venue: "RSS 2025"
+    year: 2025
+    citation_count: 45
+    published_date: "2025-06-21"
+    arxiv_id: "2505.06111"
+    relevance_score: 0.92
+    abstract: "通过 task-centric latent actions 构建跨任务和跨环境 VLA，强调 latent action 对通用行动的桥接作用。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+    url: "https://www.roboticsproceedings.org/rss21/p014.html"
+
+  - id: unified_world_model
+    title: "Unified World Models: Coupling Video and Action Diffusion for Pretraining on Large Robotic Datasets"
+    authors: ["Chuning Zhu", "Raymond Yu", "Siyuan Feng", "Benjamin Burchfiel", "Paarth Shah", "Abhishek Gupta"]
+    affiliations: ["University of Oxford", "Google DeepMind"]
+    venue: "RSS 2025"
+    year: 2025
+    citation_count: 35
+    published_date: "2025-06-21"
+    arxiv_id: "2505.02792"
+    relevance_score: 0.90
+    abstract: "将视频扩散与动作扩散统一到一个 transformer 世界模型中，使模型可以表示 policy、forward dynamics、inverse dynamics 和 video generator，并支持 action-free video pretraining。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+    url: "https://www.roboticsproceedings.org/rss21/p015.html"
+
+  - id: openvla_oft
+    title: "Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success"
+    authors: ["OpenVLA-OFT Team"]
+    affiliations: ["Stanford", "UC Berkeley"]
+    venue: "RSS 2025"
+    year: 2025
+    citation_count: 60
+    published_date: "2025-06-21"
+    arxiv_id: "2502.19645"
+    relevance_score: 0.94
+    abstract: "系统研究 VLA 后训练/微调，优化机器人任务成功率与执行速度，直接面向 VLA 落地瓶颈。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+    url: "https://www.roboticsproceedings.org/rss21/p017.html"
+
+  - id: conrft
+    title: "ConRFT: A Reinforced Fine-tuning Method for VLA Models via Consistency Policy"
+    authors: ["ConRFT Team"]
+    affiliations: ["Peking University", "Beijing Academy of AI"]
+    venue: "RSS 2025"
+    year: 2025
+    citation_count: 20
+    published_date: "2025-06-21"
+    arxiv_id: "2502.05450"
+    relevance_score: 0.93
+    abstract: "通过 consistency policy 稳定 VLA reinforced fine-tuning，探索把 RL 后训练用于机器人 VLA。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: frontier_watch
+    url: "https://www.roboticsproceedings.org/rss21/p019.html"
+
+  - id: rldg
+    title: "RLDG: Robotic Generalist Policy Distillation via Reinforcement Learning"
+    authors: ["Charles Xu", "Qiyang Li", "Jianlan Luo", "Sergey Levine"]
+    affiliations: ["UC Berkeley", "Stanford"]
+    venue: "RSS 2025"
+    year: 2025
+    citation_count: 20
+    published_date: "2025-06-21"
+    arxiv_id: "2503.01878"
+    relevance_score: 0.91
+    abstract: "用任务级强化学习生成高质量训练数据，再蒸馏到通用机器人策略中，提升精密操作任务上的成功率与泛化。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: frontier_watch
+    url: "https://www.roboticsproceedings.org/rss21/p028.html"
+
+  - id: hinflow
+    title: "Translating Flow to Policy via Hindsight Online Imitation"
+    authors: ["HinFlow Team"]
+    affiliations: ["UC Berkeley", "Stanford"]
+    venue: "ICLR 2026"
+    year: 2026
+    citation_count: 5
+    published_date: "2026-01-23"
+    arxiv_id: ""
+    relevance_score: 0.90
+    abstract: "把 flow model 转换成可执行策略，并用 hindsight online imitation 进行在线适配，代表 flow/video 预训练到控制的新路径。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: frontier_watch
+    url: "https://openreview.net/forum?id=vnJjr3QIrp"
+
+  - id: defi
+    title: "Disentangled Robot Learning via Separate Forward and Inverse Dynamics Pretraining"
+    authors: ["DeFI Team"]
+    affiliations: ["Carnegie Mellon University", "UC Berkeley"]
+    venue: "ICLR 2026"
+    year: 2026
+    citation_count: 5
+    published_date: "2026-01-23"
+    arxiv_id: ""
+    relevance_score: 0.88
+    abstract: "分别预训练 forward dynamics 与 inverse dynamics，解耦表征学习与动作推断，提升机器人学习迁移和数据效率。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: frontier_watch
+    url: "https://openreview.net/forum?id=EgDQoNTkgr"

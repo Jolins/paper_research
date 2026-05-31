@@ -1,0 +1,40 @@
+# configs/field-profiles/perception-bev.yaml
+# 感知与 BEV 特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 感知特化
+    fields:
+      - name: perception_task
+        description: "感知任务: 3D detection / BEV segmentation / occupancy prediction / lane detection / tracking"
+        required: true
+        detail_level: brief
+      - name: sensor_config
+        description: "传感器配置: camera-only / lidar-only / camera+lidar fusion / radar"
+        required: true
+        detail_level: brief
+      - name: bev_representation
+        description: "BEV 表示: dense grid / sparse voxel / pillar / hybrid"
+        required: false
+        detail_level: moderate
+      - name: view_transform
+        description: "视角转换方式: LSS / BEVFormer / Polar / depth-based / transformer-based"
+        required: false
+        detail_level: moderate
+      - name: temporal_fusion
+        description: "时序融合: yes / no，融合方式"
+        required: false
+        detail_level: moderate
+      - name: backbone
+        description: 骨干网络（如 ResNet / Swin / ViT / ConvNeXt）
+        required: false
+        detail_level: moderate
+      - name: benchmark_dataset
+        description: 使用的数据集（如 nuScenes / Waymo / Argoverse / KITTI）
+        required: true
+        detail_level: brief
+      - name: map_metrics
+        description: "地图/分割指标: mIoU / mAP / NDS"
+        required: false
+        detail_level: detailed

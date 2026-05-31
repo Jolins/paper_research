@@ -1,0 +1,131 @@
+{
+  "paper_info": {
+    "title": "NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking",
+    "authors": [
+      "Daniel Dauner (University of Tübingen / Tübingen AI Center)",
+      "Marcel Hallgarten (University of Tübingen / Robert Bosch GmbH)",
+      "Tianyu Li (OpenDriveLab, Shanghai AI Lab)",
+      "Xinshuo Weng (NVIDIA Research)",
+      "Zhiyu Huang (NVIDIA Research / Nanyang Technological University)",
+      "Zetong Yang (OpenDriveLab, Shanghai AI Lab)",
+      "Hongyang Li (OpenDriveLab, Shanghai AI Lab)",
+      "Igor Gilitschenski (University of Toronto / Vector Institute)",
+      "Boris Ivanovic (NVIDIA Research)",
+      "Marco Pavone (NVIDIA Research / Stanford University)",
+      "Andreas Geiger (University of Tübingen / Tübingen AI Center)",
+      "Kashyap Chitta (University of Tübingen / Tübingen AI Center)"
+    ],
+    "year": 2024,
+    "venue": "NeurIPS 2024 (Datasets and Benchmarks Track) + CoRL 2025 (v2 Pseudo-Simulation 扩展)",
+    "venue_tier": "tier_1",
+    "arxiv_id": "2406.15349",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2406.15349",
+    "code_repo": "https://github.com/autonomousvision/navsim",
+    "project_page": null
+  },
+  "research_positioning": {
+    "problem_type": "benchmark",
+    "task": "自动驾驶规划评测 (autonomous driving planning evaluation)",
+    "key_contribution": "提出介于开环评测和闭环评测之间的非反应式伪模拟方法论 NAVSIM，设计 PDMScore (PDMS) 综合评估指标，整合 progress/safety/comfort 等维度。在大规模真实数据上实现模拟级指标计算，PDMS 与闭环评测分数的相关性显著优于传统位移误差指标。CVPR 2024 挑战赛吸引 143 支团队。",
+    "research_question": "如何在保持开环评测效率的同时获得接近闭环评测的鲁棒性，避免传统位移误差指标对规划性能的误导？"
+  },
+  "method_overview": {
+    "learning_paradigm": "supervised (评测框架本身；被评测方法涵盖多种范式)",
+    "modality": "multi-modal (camera + lidar)",
+    "method_summary": "NAVSIM 提出非反应式伪模拟方法：驾驶策略仅在每个场景的初始帧执行一次推理，产出 4 秒规划轨迹（10Hz，共 40 个时间步），然后通过 LQR 控制器在 BEV 抽象中展开轨迹，计算模拟级指标。核心指标 PDMScore 由两个乘性惩罚（无过错碰撞 NC、可行驶区域合规 DAC）和三个加权分量（目标进度 EP 权重 5、碰撞时间 TTC 权重 5、舒适度 C 权重 2）组成。v2 版本 (CoRL 2025) 扩展为 EPDMS，新增车道保持 LK、行驶方向合规 DDC、交通信号灯合规 TLC、历史舒适度 HC、扩展舒适度 EC 等指标，并引入人类过滤机制消除假阳性惩罚。"
+  },
+  "evaluation": {
+    "dataset": "OpenScene (nuPlan 数据集重新分发版)：120 小时驾驶数据 @ 2Hz，8 个相机 (1920x1080)，5 组合并 LiDAR。划分: navtrain 103k 样本、navtest 12k 样本、navmini 396 场景。总量约 450GB (较原 nuPlan 20TB 缩减 10 倍)。",
+    "metrics": "PDMScore (PDMS) v1: NC × DAC × (5×TTC + 2×C + 5×EP) / 12；各 baseline 分数 (Table 1 / navtest): TransFuser 84.0, LTF 83.8, UniAD 83.4, PARA-Drive 84.0, Ego Status MLP 65.6, Constant Velocity 21.6, Human 94.8；NC/DAC/TTC/EP/Comfort 各子分数见 Table 1",
+    "baselines": "TransFuser (camera+LiDAR+video) 84.0 PDMS, Latent TransFuser (camera-only) 83.8, UniAD (BEVFormer) 83.4, PARA-Drive (并行架构) 84.0, Ego Status MLP 65.6, Constant Velocity 21.6, Human 94.8 (Table 1)"
+  },
+  "rl_method": {
+    "rl_paradigm": "offline RL [uncertain — NAVSIM 本身是评测框架而非 RL 方法；此处描述其可用于评测 RL/IL 策略]",
+    "policy_type": "其他 (评测框架，不限定策略类型；已评测 BC 和规则式策略)",
+    "reward_design": "手工设计的多目标评估指标 PDMScore，虽然不是传统 RL reward，但其设计理念等效于 multi-objective reward 聚合：乘性惩罚 (NC, DAC) 作为硬约束 + 加权求和 (EP, TTC, C) 作为软目标",
+    "reward_components": "安全性: NC (无过错碰撞, 乘性, {0, 0.5, 1}) + TTC (碰撞时间, 权重 5, {0,1})；效率: EP (目标进度, 权重 5, [0,1])；舒适性: C (加速度/jerk 约束, 权重 2, {0,1})；合规性: DAC (可行驶区域, 乘性, {0,1})",
+    "reward_conflict_handling": "乘性-加权混合聚合: 安全硬约束 (NC, DAC) 使用乘法（违反则清零），软目标 (EP, TTC, C) 使用加权平均。权重分配: EP=5, TTC=5, C=2，归一化分母=12",
+    "curriculum_design": "未涉及",
+    "exploration_strategy": "不适用 (评测框架)"
+  },
+  "driving_specific": {
+    "action_space": "trajectory (4 秒轨迹 @ 10Hz = 40 个 waypoints)",
+    "observation_space": "raw sensor (8 个相机 1920×1080 + 5 组合并 LiDAR) + BEV 抽象 (用于指标计算)",
+    "expert_data_source": "human driving (nuPlan/OpenScene 真实驾驶数据)",
+    "simulator_or_real_world": "NAVSIM (非反应式伪模拟) / nuPlan (闭环对比验证)"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "no (非反应式伪模拟，非严格闭环；但设计目标是近似闭环指标)",
+    "driving_score": "PDMScore: TransFuser 84.0, Human 94.8 (Table 1, navtest)",
+    "route_completion": "EP (Ego Progress): TransFuser 79.2%, Human 87.5% (Table 1)",
+    "collision_rate": "NC (No Collision): TransFuser 97.7%, Human 100% (Table 1)",
+    "intervention_rate": null,
+    "long_horizon_planning": "no (4 秒固定规划窗口)"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end (评测框架支持 modular 和 e2e 方法评测)",
+    "input_representation": "raw sensor (cameras + LiDAR) + BEV (指标计算用)",
+    "output_representation": "trajectory (4 秒 @ 10Hz 轨迹，通过 LQR 控制器执行)",
+    "action_space": "trajectory",
+    "safety_mechanism": "rule-based fallback (PDMScore 中 NC/DAC 作为安全硬约束乘性惩罚)",
+    "interpretability": "intermediate representation (PDMScore 分解为可解释子分数: NC, DAC, TTC, EP, C)",
+    "simulator_or_real_world": "NAVSIM (非反应式伪模拟)",
+    "closed_loop_eval": "no (非反应式伪模拟；与 nuPlan 闭环进行相关性验证)",
+    "driving_score": "PDMScore (PDMS): 见 Table 1",
+    "route_completion": "EP: TransFuser 79.2% (Table 1)",
+    "collision_rate": "NC: TransFuser 97.7% (Table 1)"
+  },
+  "world_model_specific": {
+    "model_type": "neural simulator [uncertain — 非传统世界模型，而是基于真实数据的非反应式伪模拟]",
+    "generation_modality": "BEV (鸟瞰视角抽象用于指标计算)",
+    "conditioning": "action-conditioned (策略输出轨迹驱动 BEV 展开)",
+    "rollout_horizon": "4 秒 (40 步 @ 10Hz)；实验表明 4 秒与 15 秒闭环评测有良好相关性",
+    "controllability": "trajectory (评测单一策略轨迹)",
+    "downstream_use": "evaluation (自动驾驶规划策略评测)",
+    "fidelity_metrics": "PDMS 与闭环 CLS 的 Spearman/Pearson 相关性显著高于 OLS (Section 4.1)；151 个 planner (37 rule-based + 114 learned) 对比验证",
+    "architecture": "运动学自行车模型 + LQR 控制器 (非神经网络世界模型)",
+    "temporal_consistency": "yes (基于运动学模型的时序一致展开)"
+  },
+  "il_method": {
+    "il_paradigm": "BC (评测的 baseline 方法如 TransFuser、UniAD 使用 BC)",
+    "expert_data_source": "human (nuPlan/OpenScene 真实驾驶数据)",
+    "distribution_shift_handling": "none (评测框架本身不处理分布偏移；非反应式设计回避了闭环误差累积)",
+    "policy_architecture": "Transformer (TransFuser) / hybrid (UniAD BEVFormer) 等多种被评测架构",
+    "temporal_modeling": "history stacking (当前帧 + 3 历史帧 = 1.5s @ 2Hz)"
+  },
+  "uncertain": [
+    "rl_method.rl_paradigm — NAVSIM 是评测框架而非 RL 方法，此处标注为 uncertain",
+    "world_model_specific.model_type — NAVSIM 不是传统世界模型，分类存在歧义"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2406.15349",
+    "https://arxiv.org/html/2406.15349v1",
+    "https://proceedings.neurips.cc/paper_files/paper/2024/file/32768f7faf1995026ef9821c696f3404-Paper-Datasets_and_Benchmarks_Track.pdf",
+    "https://github.com/autonomousvision/navsim",
+    "https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md",
+    "https://openreview.net/forum?id=FXTeJvHE0k"
+  ],
+  "_evidence": {
+    "pdmscore_formula": "Section 3 + metrics.md: PDMS = NC × DAC × (5×TTC + 2×C + 5×EP) / 12",
+    "pdmscore_v2_epdms": "metrics.md: EPDMS 新增 DDC, TLC (乘性) + LK, HC, EC (加权)；人类过滤机制",
+    "table1_results": "Table 1 (navtest): TransFuser PDMS=84.0 (NC=97.7, DAC=92.8, TTC=92.8, C=100, EP=79.2), UniAD=83.4, Human=94.8",
+    "table2_ablation": "Table 2: TransFuser 种子 PDMS 83.3-84.4 (±0.56); 相机 FOV 影响 80.3-84.1; LiDAR 范围影响 79.1-84.3",
+    "correlation_analysis": "Section 4.1: PDMS 与 CLS 的 Spearman/Pearson 相关性显著高于 OLS; 151 planners 验证",
+    "dataset_details": "Section 2: OpenScene 120h@2Hz, navtrain 103k, navtest 12k, navmini 396, ~450GB",
+    "challenge_stats": "Section 4.2: CVPR 2024 挑战赛 143 队 463 次提交",
+    "limitations": "Section 5: 非反应式局限、交通规则覆盖不全、追尾处理、标注质量等"
+  },
+  "reward_type": "rule-based",
+  "reward_granularity": "dense",
+  "reward_source": "hand-crafted",
+  "reward_aggregation": "multiplicative",
+  "reward_space": "observation-space",
+  "reward_automation_level": "fully-manual",
+  "reward_robustness": "不适用（评测基准，非训练 reward）",
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+  "code_available": "yes",
+  "limitations": "不适用"
+}

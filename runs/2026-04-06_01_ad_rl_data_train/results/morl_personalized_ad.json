@@ -1,0 +1,79 @@
+{
+  "title": "Multi-Objective Reinforcement Learning for Adaptable Personalized Autonomous Driving",
+  "authors": ["Hendrik Surmann", "Jorge de Heuvel", "Maren Bennewitz"],
+  "year": 2025,
+  "venue": "ICRA 2025 (IEEE International Conference on Robotics and Automation)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2505.05223",
+  "doi": "10.48550/arXiv.2505.05223",
+  "url": "https://arxiv.org/abs/2505.05223",
+  "code_repo": "https://github.com/HumanoidsBonn/morl_preference_driving",
+  "project_page": null,
+
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶（urban driving），个性化驾驶风格适配",
+  "key_contribution": "首次将 Preference-Driven MORL（PD-MORL）应用于视觉输入的端到端自动驾驶场景，通过连续偏好权重向量 lambda 在运行时动态调节驾驶风格（效率、舒适性、速度、激进性），无需重训练策略。单一策略即可覆盖整个偏好空间，并在 CARLA 仿真器中验证了偏好反映的统计显著性。",
+  "research_question": "如何训练一个单一的端到端自动驾驶策略，使其能在运行时根据连续偏好向量动态适配不同驾驶风格，而无需为每种风格重新训练？",
+
+  "learning_paradigm": "RL",
+  "modality": "camera（前置语义分割图像 + 车辆里程计）",
+  "method_summary": "基于 PD-MORL TD3（Preference-Driven Multi-Objective TD3）算法训练单一策略网络。策略以连续偏好向量 lambda 属于 [0,1]^4 为条件输入，通过偏好插值器将 lambda 映射到归一化潜在空间，并使用角度损失约束 Q 值方向与偏好对齐。训练时每个 episode 随机采样偏好向量（归一化凸组合），结合偏好感知的 Hindsight Experience Replay（HER）增强偏好泛化。视觉特征由截断 ResNet-18 从 224x224 语义分割图像提取为 128 维向量，与里程计、动作历史、导航路点、限速拼接为 154 维状态输入 Actor-Critic MLP。评估时固定偏好向量即可获得对应驾驶风格。",
+
+  "dataset": "CARLA 仿真器自生成数据（无离线数据集），训练时在 Town01-Town04 随机路线上在线采集",
+  "metrics": "Driving Score: 42+/-17%；Preference Score: 38+/-3 (x10^2)；Preference Alignment: 11.30+/-0.06 度；Route Completion: 57+/-16%；Vehicle Collision Rate: 0.40+/-0.43 (x10^2)；Environment Collision Rate: 0.38+/-0.38 (x10^2)；Lane Invasion Rate: 0.32+/-0.05 (x10)；Lane Deviation: 1.31+/-0.34m（以上均为最佳配置 ResNet+SEG 的结果，10 个随机种子 x 7 个场景 x 540 个偏好向量的均值+/-标准差，来自 Table I）",
+  "baselines": ["ResNet+SEG（最佳配置，本文方法）", "MobileNet+SEG", "自定义 CNN+SEG", "ResNet+RGB", "ResNet+Depth", "ResNet+RGB-D", "ResNet+SEG-D"],
+
+  "code_available": "yes",
+  "limitations": "交通灯遵守未纳入考虑；高级交通规则仅部分支持；仅在 CARLA 仿真器中评估，无真实世界部署验证；仅包含四个偏好维度（舒适性、效率、速度、激进性）；仅使用前置单目相机；论文未与其他个性化驾驶或 MORL 基线方法进行对比，仅做了自身消融实验。",
+
+  "rl_paradigm": "online RL",
+  "policy_type": "actor-critic / PD-MORL TD3（基于 Twin Delayed DDPG 的多目标扩展）",
+  "reward_design": "手工设计 / multi-objective",
+  "reward_components": "五维奖励向量 r_t = (r_core, r_agg, r_comfort, r_speed, r_eff)。r_core（静态核心奖励）：碰撞惩罚（基础 5，加速度缩放 0.1，制动奖励 2.75）+ 边界惩罚（越界 1.2，车道入侵 1）+ 车道保持偏差惩罚（0.15）+ 导航奖励（路点 0.25，路口 0.1，终点 20）+ 性能奖励（超速 0.3，怠速 3.5，振荡 0.2）。r_agg（激进性）：鼓励高加速度和偏航率。r_comfort（舒适性）：惩罚方向盘变化、油门变化、速度变化、加速度变化和 jerk。r_speed（速度）：惩罚与目标速度偏差。r_eff（效率）：最小化油门和加速度同时保持适度速度。",
+  "reward_conflict_handling": "Pareto + 偏好向量加权：训练时随机采样凸归一化的偏好向量 lambda 与 Q 值逐元素相乘（lambda 点乘 Q），通过偏好插值器和角度损失实现 Q 值方向与偏好对齐；运行时用户指定固定偏好向量即可选择权衡点",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "TD3 标准探索（动作噪声）+ 偏好感知 HER（Hindsight Experience Replay）：使用替代偏好向量重采样经验以增强偏好空间泛化",
+
+  "action_space": "连续二维：转向 theta 属于 [-1,1]（每步 +/-11 度）+ 油门/制动 u 属于 [-1,1]（u > -0.5 映射油门 [0,1]，u < -0.5 映射制动 [0,1]），控制频率 10 Hz",
+  "observation_space": "向量化状态 s 属于 R^154：视觉特征 f 属于 R^128（截断 ResNet-18 从 224x224 语义分割图提取）+ 车辆里程计 o（速度、加速度、油门/制动/转向位置）+ 动作历史 a_hist（前 3 步控制输入）+ 导航路点 wp（极坐标：欧氏距离 + 角偏移）+ 限速 v_limit",
+  "expert_data_source": "none（纯在线 RL 训练，无专家数据）",
+  "simulator_or_real_world": "CARLA",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "42+/-17%（ResNet+SEG 最佳配置，Table I）",
+  "route_completion": "57+/-16%（ResNet+SEG 最佳配置，Table I）",
+  "collision_rate": "车辆碰撞率 0.40+/-0.43 (x10^2)，环境碰撞率 0.38+/-0.38 (x10^2)（Table I）",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "未提及",
+
+  "data_source_type": "simulator（CARLA 在线交互数据）",
+  "data_scale": "1,000,000 梯度步训练，每 episode 最长 1400 步（约 140 秒），7 个评测路线 x 10 种子 x 540 偏好向量",
+  "training_efficiency_metric": "未提及",
+  "reward_design_method": "hand-crafted（5 维手工设计的多目标奖励函数）",
+  "world_model_type": "none",
+  "sim_platform": "CARLA 0.9.15",
+  "curriculum_strategy": "none",
+  "open_source_status": "code",
+
+  "uncertain": ["doi", "intervention_rate", "long_horizon_planning", "training_efficiency_metric", "curriculum_design"],
+  "_sources": [
+    "https://arxiv.org/abs/2505.05223",
+    "https://arxiv.org/html/2505.05223",
+    "https://arxiv.org/html/2505.05223v1",
+    "https://ieeexplore.ieee.org/document/11163190/",
+    "https://github.com/HumanoidsBonn/morl_preference_driving"
+  ],
+  "_evidence": {
+    "metrics": "Table I (arXiv 论文原文 v2)",
+    "reward_components": "Section III-C Reward Design + Table II (arXiv 论文原文)",
+    "observation_space": "Section III-B State Representation (arXiv 论文原文)",
+    "action_space": "Section III-B Action Space (arXiv 论文原文)",
+    "method_summary": "Section III PD-MORL TD3 Algorithm (arXiv 论文原文)",
+    "driving_score": "Table I (arXiv 论文原文)",
+    "route_completion": "Table I (arXiv 论文原文)",
+    "collision_rate": "Table I (arXiv 论文原文)",
+    "preference_alignment": "Table I + Figure 4 统计显著性检验 (arXiv 论文原文)",
+    "venue": "IEEE Xplore (https://ieeexplore.ieee.org/document/11163190/)",
+    "code_repo": "论文原文声称 + GitHub 仓库可访问 (https://github.com/HumanoidsBonn/morl_preference_driving)"
+  }
+}

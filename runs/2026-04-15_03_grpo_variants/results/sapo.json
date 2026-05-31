@@ -1,0 +1,100 @@
+{
+  "title": "Soft Adaptive Policy Optimization",
+  "authors": [
+    "Chang Gao",
+    "Chujie Zheng",
+    "Xiong-Hui Chen",
+    "Kai Dang",
+    "Shixuan Liu",
+    "Bowen Yu",
+    "An Yang",
+    "Shuai Bai",
+    "Jingren Zhou",
+    "Junyang Lin"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2025",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2511.20347",
+  "url": "https://arxiv.org/abs/2511.20347",
+  "code_repo": "暂未公开代码仓库；SAPO 已集成到 Qwen3-VL 训练 pipeline，模型权重通过 Qwen3-VL 系列发布",
+  "author_lab": "Qwen Team, Alibaba Inc.",
+  "problem_type": "GRPO/GSPO 变体 (hard clipping 的 soft 升级)",
+  "key_contribution": "提出 Soft Adaptive Policy Optimization (SAPO)：用温度控制的平滑 sigmoid 门控 f_{i,t}(x) = (4/τ) · σ(τ(x-1)) 替代 GRPO 的 token-level hard clip 和 GSPO 的 sequence-level hard clip，形成连续 trust region；并采用不对称温度 (τ_pos=1.0 / τ_neg=1.05) 让负 advantage token 的梯度衰减更快以抑制负梯度扩散到大词表引起的不稳定。SAPO 在 Qwen3-30B-A3B MoE 与 Qwen3-4B Dense 上均比 GSPO / GRPO-R2 训练更稳、Pass@1 更高，且已实际用于训练 Qwen3-VL 系列。",
+  "research_question": "当少数 off-policy token 把整个 sequence 推出 GSPO 的 hard clip band 时，GSPO 会抹掉该 sequence 全部 (包含大量 near-on-policy token 的) 梯度，伤害样本效率。能否设计一个既保持 sequence 层级连贯 (sequence-coherent)、又能对单 token 精细降权 (token-adaptive) 的连续 trust region，取代 hard clipping 的脆弱性？",
+  "improvement_axis": [
+    "clipping",
+    "loss_aggregation",
+    "sampling"
+  ],
+  "learning_paradigm": "pure RL / RLVR (cold-start 后直接上 RL，数学与多模态推理)",
+  "method_summary": "SAPO 的核心是把 PPO/GRPO/GSPO 里的 min(r·A, clip(r,1-ε,1+ε)·A) 硬剪裁替换为一个 sigmoid 平滑门：f_{i,t}(x) = σ(τ_{i,t}(x-1)) · (4/τ_{i,t})，其中 x = r_{i,t}(θ) 是 token 级重要性比，τ_{i,t} 按 advantage 正负分成 τ_pos 与 τ_neg (不对称设计)。其梯度权重 w_{i,t} = 4p(1-p) = sech²(τ/2 · (r-1))，在 r=1 处峰值为 1 (等价 unclipped)，偏离 1 时指数式平滑衰减，既防梯度消失也防大步更新。论文证明在小步 on-policy (A1) + 低序列内 log-ratio 方差 (A2) 假设下，SAPO 的 token 门会近似聚合为 sequence 门 sech²(τ/2 · log s_i(θ))，从而退化为一个带连续 trust region 的 GSPO-like 目标；当 A1/A2 被极端 token 破坏时，SAPO 退回 token 层面选择性降权，保留 near-on-policy token 的学习信号。不对称温度 τ_neg>τ_pos 的动机：正优势 token 梯度抬高自身 logit 而压低其他 token、局部化；负优势 token 则会扩散到整个大词表 (数十万 token)，大量无关 token logit 被抬高，在 off-policy 场景下极不稳定，故需更大 τ 让负梯度衰减更快。",
+  "base_algorithm": "GSPO + soft adaptive gate (同时包含对 GRPO token-level hard clip 的软化)",
+  "advantage_computation": "group-relative (mean-std)：A_i = (R_i - mean({R_j})) / std({R_j})，token 级优势 A_{i,t} = A_i 在序列内共享 (与 GRPO 一致)",
+  "importance_ratio_level": "token-level (但通过解析证明 SAPO 在 A1/A2 假设下会收敛到 GSPO-like 的 sequence-level 行为)；GSPO 用 s_i(θ) = (π_θ/π_old)^(1/|y_i|) 作为 sequence ratio，SAPO 在退化条件下与之对齐",
+  "clip_strategy": "soft adaptive (temperature-controlled smooth gate)：f_{i,t}(x) = σ(τ_{i,t}(x-1)) · 4/τ_{i,t}，τ_pos=1.0、τ_neg=1.05；形成连续 trust region 替代 GRPO 的 hard band [1-ε, 1+ε] 与 GSPO 的 sequence-level hard band",
+  "loss_aggregation": "per-token mean (与 GRPO 同 1/|y_i| · Σ_t 形式，但 token 权重由 soft gate 平滑决定)；公式 J(θ) = E[1/G · Σ_i 1/|y_i| · Σ_t f_{i,t}(r_{i,t})·A_{i,t}]",
+  "kl_handling": "论文公式中未出现 KL penalty 项 (与 DAPO / GSPO 趋势一致，KL 通过软门控自然限制)",
+  "sampling_strategy": "vanilla group RL (G 条 rollout per query)，每 batch 在 controlled 实验中被切分为 4 个 mini-batch 做梯度更新，Qwen3-VL 训练中采用更大 batch 并切成 2 个 mini-batch；多任务训练保持固定 sampling ratio 确保每 mini-batch 所有任务都有充足信号",
+  "critic_used": "no (critic-free，继承 GRPO/GSPO 设置)",
+  "reward_source": "rule-based verifiable (数学 reasoning 可验证答案、代码通过测试用例)；Qwen3-VL 阶段混合文本与多模态 reasoning 任务 (数学/代码/逻辑推理)",
+  "entropy_regularization": "none (论文公式无显式 entropy term；soft gate 本身的非零衰减提供隐式探索保持)",
+  "base_model": "控制实验: Qwen3-30B-A3B-Base (MoE，cold-start 后) 与 Qwen3-4B (dense，cold-start 后)；大规模应用: Qwen3-VL-30B-A3B (多模态 MoE，preliminary cold-start checkpoint) 以及 Qwen3-VL 系列多个 size / MoE+dense 架构",
+  "benchmark_suite": "控制实验: AIME25 (Pass@1, 16 样本) / HMMT25 / BeyondAIME；Qwen3-VL 实验: AIME25 (Pass@1, 32 样本) / LiveCodeBench v6 (Pass@1, 8 样本) / ZebraLogic (逻辑推理) / MathVision (多模态数学)",
+  "headline_metric": "论文以训练曲线 (Figure 4/6) 展示结果而非最终 table 数字：(1) Qwen3-30B-A3B-Base cold-start 上 SAPO 在 AIME25/HMMT25/BeyondAIME 全程比 GSPO 和 GRPO-R2 更高且更稳，后两者出现 early-stage training collapse 而 SAPO 未崩溃；(2) Qwen3-VL-30B-A3B 上 SAPO 在 AIME25/LiveCodeBench v6/ZebraLogic/MathVision 四项平均 validation 曲线持续高于 GSPO 与 GRPO-R2 且同算力下更稳定；(3) 温度消融 Figure 5 显示 τ_neg=1.05 > τ_pos=1.0 最稳、τ_neg=τ_pos=1.0 中等、τ_neg=0.95 < τ_pos=1.0 显著不稳。论文未给出精确的 table 数字，仅有曲线。",
+  "vs_grpo_delta": "相对 GRPO-R2 (GRPO + routing replay 的强 baseline)：SAPO 延长稳定训练时长且达到更高 Pass@1；GRPO-R2 在 Qwen3-30B-A3B 上出现 early training collapse。相对 GSPO：SAPO 同样更稳、最终 Pass@1 更高，且 SAPO 不依赖 routing replay 就能稳定，减少工程复杂度。具体 delta 数字论文未以表格形式给出。",
+  "baselines": "GSPO (Zheng et al. 2025 arXiv 2507.18071)、GRPO-R2 (GRPO + routing replay，参照 Zheng et al. 同一配置)、GRPO (Shao et al. 2024, DeepSeekMath)",
+  "training_steps": "未披露具体 step 数；控制实验中每 batch 切 4 个 mini-batch，Qwen3-VL 中切 2 个 mini-batch",
+  "compute_cost": "未披露 GPU 小时；论文强调 'under comparable training budgets' 与 'equal compute budgets' 做对比",
+  "stability_issue_addressed": "(1) 硬 clipping 脆弱性：GSPO 一旦 sequence ratio 越过 [1-ε, 1+ε] 就抹掉整个 sequence 所有 token 梯度；SAPO 通过 soft gate 只对越界 token 降权，保留 near-on-policy token 信号；(2) MoE 训练不稳定：Qwen3-30B-A3B 由于 expert routing 异质性导致 token 级 importance ratio 方差更大，GRPO-R2/GSPO 早期 collapse，SAPO 依靠平滑门和不对称温度保持稳定且无需 routing replay；(3) 负梯度扩散：大词表下负 advantage token 的梯度会抬高数十万不相关 token 的 logit 导致不稳定，τ_neg > τ_pos 让负梯度更快衰减缓解此问题",
+  "effective_tricks": [
+    "sigmoid 平滑门 f_{i,t}(x) = σ(τ(x-1)) · 4/τ 替代 hard clipping，在 r=1 处精确等价无 clip 梯度，偏离时指数衰减——消除 gradient vanishing/explosion 二分法",
+    "不对称温度 τ_neg=1.05 > τ_pos=1.0：消融实验证实逆序 (τ_neg=0.95<τ_pos=1.0) 会导致显著不稳定",
+    "sequence-level 一致性与 token-level 自适应的统一：在 A1/A2 假设下退化为 sech²(τ/2·log s_i) sequence gate，失效时回退到 token gate 精细降权",
+    "不依赖 routing replay 即可稳定训练 MoE (Qwen3-30B-A3B)，消除 GSPO/GRPO-R2 所需的 replay 工程开销",
+    "应用到 Qwen3-VL 训练：在 MoE 与 dense、数学/代码/逻辑/多模态四类任务上均获得一致提升"
+  ],
+  "ineffective_tricks": [
+    "τ_neg < τ_pos (负 token 温度小于正 token)：消融中使训练在早期失稳",
+    "τ_neg = τ_pos (对称温度)：介于中间，稳定性不如 τ_neg > τ_pos",
+    "GRPO/GSPO 的 hard clipping：在 Qwen3-30B-A3B MoE 上直接导致 early training collapse"
+  ],
+  "ablation_dimensions": [
+    "不对称温度设置 (τ_neg > / = / < τ_pos)",
+    "MoE 架构 (Qwen3-30B-A3B) vs Dense 架构 (Qwen3-4B) 的 soft gate 行为差异",
+    "与 GSPO / GRPO-R2 的同预算对比 (controlled experiment + Qwen3-VL large-scale)",
+    "A1 (小步) / A2 (低序列内 log-ratio 方差) 假设的经验验证 (Figure 2/3)"
+  ],
+  "reproducibility": "partial (公开论文完整公式与实验设置 (base 模型 Qwen3-30B-A3B-Base / Qwen3-4B、温度 1.0/1.05、benchmark)，但没有独立代码仓库或训练脚本，也没有 SAPO 专属模型 checkpoint；SAPO 已整合到 Qwen3-VL 训练 pipeline，效果通过 Qwen3-VL 发布模型间接可验证)",
+  "follow_up_citation_count": "2025 年 11 月首发、12 月 v2，发表时间不足 5 个月但作为 Qwen 团队的 GSPO 官方继任者，影响力预期较高；被 Qwen 官方 Twitter (Alibaba_Qwen) 公开推广",
+  "_sources": [
+    "https://arxiv.org/abs/2511.20347",
+    "https://arxiv.org/html/2511.20347v2",
+    "https://huggingface.co/papers/2511.20347",
+    "https://www.alphaxiv.org/overview/2511.20347",
+    "https://x.com/Alibaba_Qwen/status/1998300361514500554",
+    "https://qwen.ai/blog?id=sapo"
+  ],
+  "_evidence": {
+    "title": "arXiv abs 2511.20347 标题 'Soft Adaptive Policy Optimization'",
+    "authors": "arXiv v2 作者列表：Chang Gao, Chujie Zheng, Xiong-Hui Chen, Kai Dang, Shixuan Liu, Bowen Yu, An Yang, Shuai Bai, Jingren Zhou, Junyang Lin (Qwen Team, Alibaba Inc.)",
+    "key_contribution": "论文 Abstract + Section 3 完整 SAPO 目标函数 Equation (5)-(8)",
+    "method_summary": "论文 Section 3 (核心公式) + Section 4 (与 GRPO/GSPO 的统一视角) + Section 4.1 (SAPO→GSPO 退化证明) + Section 4.2 (SAPO vs GRPO 硬剪裁)",
+    "clip_strategy": "论文 Equation (6)：f_{i,t}(x) = σ(τ_{i,t}(x-1)) · 4/τ_{i,t}，τ_{i,t} 按 A_{i,t} 正负取 τ_pos / τ_neg",
+    "base_model": "论文 Section 5.1：Qwen3-30B-A3B-Base cold-start 与 Figure 3 dense Qwen3-4B cold-start；Section 5.2：Qwen3-VL-30B-A3B preliminary cold-start",
+    "benchmark_suite": "论文 Section 5.1：AIME25/HMMT25/BeyondAIME；Section 5.2：AIME25 (32 samples)、LiveCodeBench v6 (8 samples)、ZebraLogic、MathVision",
+    "headline_metric": "论文 Figure 4 (Qwen3-30B-A3B-Base 上 SAPO vs GSPO/GRPO-R2)、Figure 5 (温度消融)、Figure 6 (Qwen3-VL-30B-A3B 四 benchmark 验证曲线)",
+    "vs_grpo_delta": "论文 Section 5.1-5.2：'SAPO exhibits consistently stable learning and achieves higher final performance compared with GSPO and GRPO-R2, both of which experience early training collapse'；'SAPO does not rely on routing replay'",
+    "stability_issue_addressed": "论文 Section 1-3：高方差 token importance ratio、MoE 路由异质性、硬剪裁脆弱性；Section 3 '负梯度扩散到大词表' 的推导 Equation (9)",
+    "effective_tricks": "Figure 5 温度消融 + Section 5.2 Qwen3-VL 跨 size/架构收益",
+    "loss_aggregation": "论文 Equation (5) 即 1/G · Σ_i 1/|y_i| · Σ_t f_{i,t}·A_{i,t}",
+    "advantage_computation": "论文 Equation (2) 与 GRPO 一致：A_i = (R_i - mean)/std"
+  },
+  "uncertain": [
+    "精确 Pass@1 数字：论文只用训练曲线 Figure 4/5/6 展示，未给出 final table，故无法提供 '+X pp over GSPO' 的确切数字",
+    "SAPO 是否有独立代码仓库：目前在论文 v2 中未见 github 链接，仅通过 Qwen3-VL 训练 pipeline 集成",
+    "Qwen3-VL 具体使用 SAPO 的模型 size 覆盖范围：论文只明确提及 Qwen3-VL-30B-A3B，其他 size 表述为 'across different model sizes' 但未枚举",
+    "训练总 compute：论文未披露 GPU hours / token count，仅表明 'equal compute budgets' 对比",
+    "τ_pos=1.0 / τ_neg=1.05 是否为所有 Qwen3-VL 训练的默认值：控制实验明确这个配置，Qwen3-VL 训练章节未独立说明"
+  ]
+}

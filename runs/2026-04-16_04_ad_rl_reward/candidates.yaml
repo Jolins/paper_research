@@ -1,0 +1,637 @@
+candidates:
+  # ── A. 规则奖励工程 ──
+  - id: carl
+    title: "CaRL: Learning Scalable Planning Policies with Simple Rewards"
+    authors: ["Bernhard Jaeger", "Daniel Dauner", "Jens Beisswenger", "Simon Gerstenecker", "Kashyap Chitta", "Andreas Geiger"]
+    affiliations: ["University of Tubingen", "NVIDIA"]
+    venue: "CoRL 2025"
+    year: 2025
+    citation_count: 15
+    published_date: "2025-04-24"
+    arxiv_id: "2504.17838"
+    relevance_score: 0.92
+    abstract: "提出基于单一奖励项（路线完成率）的简洁奖励设计，证明复杂多分量加权奖励在大 mini-batch 下 PPO 无法优化。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+
+  - id: v-max
+    title: "V-Max: A Reinforcement Learning Framework for Autonomous Driving"
+    authors: ["Jens Beisswenger", "Bernhard Jaeger", "Kashyap Chitta", "Andreas Geiger"]
+    affiliations: ["University of Tubingen"]
+    venue: "RLC 2025"
+    year: 2025
+    citation_count: 10
+    published_date: "2025-03-11"
+    arxiv_id: "2503.08388"
+    relevance_score: 0.85
+    abstract: "首个基于 Waymax 的开放 RL 研究框架，集成 observation/reward 函数、transformer 编码器、对抗评估。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+
+  - id: road
+    title: "ROAD: Responsibility-Oriented Reward Design for RL in Autonomous Driving"
+    authors: ["Yongming Chen"]
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 3
+    published_date: "2025-05-30"
+    arxiv_id: "2505.24317"
+    relevance_score: 0.90
+    abstract: "将交通法规知识图谱 + VLM + RAG 集成到 reward 设计中，实现面向责任归属的自动化奖励分配。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: dense-to-sparse
+    title: "Driving Beyond Privilege: Distilling Dense-Reward Knowledge into Sparse-Reward Policies"
+    authors: []
+    affiliations: ["TU Tubingen", "Uni Freiburg"]
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 5
+    published_date: "2025-12-05"
+    arxiv_id: "2512.04279"
+    relevance_score: 0.93
+    abstract: "提出 reward-privileged world model distillation 两阶段框架，稀疏学生比稠密教师 success rate 提升 23-40%。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: risk-aware-obj
+    title: "Balancing Progress and Safety: A Novel Risk-Aware Objective for RL in Autonomous Driving"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 3
+    published_date: "2025-05-10"
+    arxiv_id: "2505.06737"
+    relevance_score: 0.88
+    abstract: "提出风险感知目标函数，将碰撞前的风险行为也纳入 reward 信号。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  - id: reward-review
+    title: "A Review of Reward Functions for Reinforcement Learning in the context of Autonomous Driving"
+    authors: ["Ahmed Abouelazm", "Jonas Michel", "J. Marius Zollner"]
+    affiliations: ["FZI", "KIT"]
+    venue: "arXiv 2024"
+    year: 2024
+    citation_count: 40
+    published_date: "2024-05-02"
+    arxiv_id: "2405.01440"
+    relevance_score: 0.95
+    abstract: "系统综述 AD RL 奖励函数文献，将目标分为 Safety/Comfort/Progress/Traffic Rules 四类。"
+    is_benchmark_anchor: false
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: true
+    role_hint: survey
+
+  # ── B. 学习型奖励模型 ──
+  - id: pe-rlhf
+    title: "PE-RLHF: Trustworthy Human-AI Collaboration: RL with Human Feedback and Physics Knowledge for Safe AD"
+    authors: ["Zilin Huang"]
+    affiliations: ["University of Wisconsin-Madison"]
+    venue: "Transportation Research Part C 2025"
+    year: 2025
+    citation_count: 25
+    published_date: "2024-09-01"
+    arxiv_id: "2409.00858"
+    relevance_score: 0.88
+    abstract: "将物理模型与人类反馈协同融入 RL 训练循环，采用 reward-free 方式通过代理价值函数捕获人类偏好。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+
+  - id: rlhf-lane-change
+    title: "RLHF for Lane Changing of Autonomous Vehicles in Mixed Traffic"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2024"
+    year: 2024
+    citation_count: 12
+    published_date: "2024-08-08"
+    arxiv_id: "2408.04447"
+    relevance_score: 0.82
+    abstract: "将 RLHF 范式应用于换道场景，通过人类标注训练 reward model 区分保守/激进换道偏好。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  - id: neuro-cognitive
+    title: "Neuro-Cognitive Reward Modeling for Human-Centered Autonomous Vehicle Control"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2026"
+    year: 2026
+    citation_count: 1
+    published_date: "2026-03-31"
+    arxiv_id: "2603.25968"
+    relevance_score: 0.80
+    abstract: "利用 EEG 脑电信号的事件相关电位构建 reward model，训练 NN 从视觉场景预测 ERP 强度作为 reward 信号。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: reward-models-survey
+    title: "Reward Models in Deep Reinforcement Learning: A Survey"
+    authors: []
+    affiliations: []
+    venue: "IJCAI 2025"
+    year: 2025
+    citation_count: 15
+    published_date: "2025-06-19"
+    arxiv_id: "2506.15421"
+    relevance_score: 0.65
+    abstract: "系统综述 RL 中的 reward modeling 技术，按来源、机制、学习范式分类。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: survey
+
+  # ── C. 逆强化学习 ──
+  - id: irl-dal
+    title: "IRL-DAL: Safe and Adaptive Trajectory Planning via Energy-Guided Diffusion Models"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2026"
+    year: 2026
+    citation_count: 2
+    published_date: "2026-01-28"
+    arxiv_id: "2601.23266"
+    relevance_score: 0.82
+    abstract: "统一 IRL + Diffusion + on-policy RL 框架，BC 初始化后以混合奖励进行 PPO 微调。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: irl-vla
+    title: "IRL-VLA: Training a Vision-Language-Action Policy via Reward World Model for E2E AD"
+    authors: ["Jiang Anqing"]
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 10
+    published_date: "2025-08-10"
+    arxiv_id: "2508.06571"
+    relevance_score: 0.90
+    abstract: "三阶段范式：VLA IL 预训练 -> IRL 构建轻量级 reward world model -> PPO RL 微调。CVPR2025 Grand Challenge 亚军。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: recent_sota
+
+  - id: rethinking-airl
+    title: "Rethinking Adversarial Inverse Reinforcement Learning: Policy Imitation and Transferable Reward Recovery"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2024"
+    year: 2024
+    citation_count: 20
+    published_date: "2024-03-21"
+    arxiv_id: "2403.14593"
+    relevance_score: 0.72
+    abstract: "深入分析 SAC-AIRL vs PPO-AIRL 的差异，发现 SAC-AIRL 擅长策略模仿但难以恢复可迁移奖励。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  # ── D. 多目标/奖励冲突 ──
+  - id: c-morl
+    title: "C-MORL: Multi-Objective RL through Efficient Discovery of Pareto Front"
+    authors: ["Ruoh Liu"]
+    affiliations: []
+    venue: "ICLR 2025"
+    year: 2025
+    citation_count: 30
+    published_date: "2024-10-03"
+    arxiv_id: "2410.02236"
+    relevance_score: 0.72
+    abstract: "提出两阶段 Pareto 前沿发现算法，初始化并行策略后通过约束优化步扩展 Pareto 前沿。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: representative
+
+  - id: game-theoretic-rl
+    title: "Game-Theoretic Risk-Shaped Reinforcement Learning for Safe Autonomous Driving"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 5
+    published_date: "2025-10-14"
+    arxiv_id: "2510.10960"
+    relevance_score: 0.80
+    abstract: "多层博弈论世界模型联合预测周围车辆交互行为及风险，自适应 rollout horizon 动态调整。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  - id: safedreamer
+    title: "SafeDreamer: Safe Reinforcement Learning with World Models"
+    authors: []
+    affiliations: ["PKU Alignment Team"]
+    venue: "ICLR 2024"
+    year: 2024
+    citation_count: 180
+    published_date: "2023-07-14"
+    arxiv_id: "2307.07176"
+    relevance_score: 0.78
+    abstract: "将 Lagrangian 方法融入 Dreamer 框架，将 cost 作为安全指标与 reward 分离。首个在 Safety-Gymnasium 视觉任务上达到近零 cost。"
+    is_benchmark_anchor: false
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: seminal
+
+  - id: cimrl
+    title: "CIMRL: Combining IMitation and Reinforcement Learning for Safe Autonomous Driving"
+    authors: []
+    affiliations: ["Nuro"]
+    venue: "CVPR 2024 Workshop"
+    year: 2024
+    citation_count: 15
+    published_date: "2024-06-13"
+    arxiv_id: "2406.08878"
+    relevance_score: 0.80
+    abstract: "基于 Recovery-RL 的约束安全 RL 框架，同时训练安全策略 + 任务策略。Nuro 实车验证。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: representative
+
+  # ── E. 世界模型辅助奖励 ──
+  - id: think2drive
+    title: "Think2Drive: Efficient RL by Thinking in Latent World Model for AD"
+    authors: []
+    affiliations: ["ThinkLab-SJTU"]
+    venue: "ECCV 2024"
+    year: 2024
+    citation_count: 120
+    published_date: "2024-02-26"
+    arxiv_id: "2402.16720"
+    relevance_score: 0.82
+    abstract: "首个用于 AD 的 model-based RL 方法，基于 DreamerV3 在潜空间思考，使用 symlog loss 训练 reward predictor。"
+    is_benchmark_anchor: false
+    is_seminal: true
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: seminal
+
+  - id: indrive
+    title: "InDRiVE: Reward-Free World-Model Pretraining for AD via Latent Disagreement"
+    authors: ["Feeza Khan Khanzada", "Jaerock Kwon"]
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 3
+    published_date: "2025-12-25"
+    arxiv_id: "2512.18850"
+    relevance_score: 0.83
+    abstract: "DreamerV3 风格的 MBRL agent，利用 latent ensemble disagreement 作为内在动机进行 reward-free 预训练。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: imagine-2-drive
+    title: "Imagine-2-Drive: Leveraging High-Fidelity World Models via Multi-Modal Diffusion Policies"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2024"
+    year: 2024
+    citation_count: 15
+    published_date: "2024-11-15"
+    arxiv_id: "2411.10171"
+    relevance_score: 0.75
+    abstract: "基于 Stable Video Diffusion 的高保真世界模型 + 多模态 Diffusion Policy Actor，含 reward 预测。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  - id: dreamerad
+    title: "DreamerAD: Efficient RL via Latent World Model for AD"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2026"
+    year: 2026
+    citation_count: 2
+    published_date: "2026-03-31"
+    arxiv_id: "2603.24587"
+    relevance_score: 0.85
+    abstract: "首个压缩 diffusion 采样从 100 步到 1 步的潜空间世界模型框架，含自回归稠密 reward 模型。NAVSIM v2 上 87.7 EPDMS SOTA。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: vl-safe
+    title: "VL-SAFE: Vision-Language Model-Guided Safety-Aware RL with World Models for AD"
+    authors: ["Yansong Qu", "Zilin Huang"]
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 5
+    published_date: "2025-05-22"
+    arxiv_id: "2505.16377"
+    relevance_score: 0.85
+    abstract: "首个将 VLM 引导的安全信号与世界模型结合的 safe RL 框架。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  # ── F. 大模型驱动奖励 ──
+  - id: lord
+    title: "LORD: Large Models based Opposite Reward Design for Autonomous Driving"
+    authors: ["Ye"]
+    affiliations: []
+    venue: "WACV 2025"
+    year: 2025
+    citation_count: 30
+    published_date: "2024-03-27"
+    arxiv_id: "2403.18965"
+    relevance_score: 0.92
+    abstract: "利用大模型通过不期望目标的语言描述做零样本奖励建模。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+
+  - id: llm-reward-gen
+    title: "Generating and Evolving Reward Functions for Highway Driving with Large Language Models"
+    authors: []
+    affiliations: []
+    venue: "IEEE IV 2025"
+    year: 2025
+    citation_count: 20
+    published_date: "2024-06-15"
+    arxiv_id: "2406.10540"
+    relevance_score: 0.93
+    abstract: "LLM 编码生成初始 reward 函数代码，通过 RL 训练 + LLM 反思迭代进化。平均成功率比专家手工 reward 高 22%。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+
+  - id: learningflow
+    title: "LearningFlow: Automated Policy Learning Workflow for Urban Driving with LLMs"
+    authors: ["Zengqi Peng"]
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 8
+    published_date: "2025-01-09"
+    arxiv_id: "2501.05057"
+    relevance_score: 0.88
+    abstract: "多 LLM agent 协作，自动生成 curriculum + reward 函数。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  - id: vlm-rl
+    title: "VLM-RL: A Unified Vision Language Models and RL Framework for Safe AD"
+    authors: ["Zilin Huang"]
+    affiliations: []
+    venue: "Transportation Research Part C 2025"
+    year: 2025
+    citation_count: 20
+    published_date: "2024-12-20"
+    arxiv_id: "2412.15544"
+    relevance_score: 0.90
+    abstract: "系统化 VLM-as-Reward 范式，VLM 评估 agent 状态提供即时反馈。碰撞率降低 10.5%，路线完成率提升 104.6%。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+
+  - id: drivevlm-rl
+    title: "DriveVLM-RL: Neuroscience-Inspired RL with VLM for Safe and Deployable AD"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2026"
+    year: 2026
+    citation_count: 1
+    published_date: "2026-03-24"
+    arxiv_id: "2603.18315"
+    relevance_score: 0.87
+    abstract: "双通路架构分解语义 reward 学习，VLM 仅训练阶段使用，部署时完全移除。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: la-rl
+    title: "LA-RL: Language Action-guided RL with Safety Guarantees for Autonomous Highway Driving"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 4
+    published_date: "2025-12-07"
+    arxiv_id: "2512.05686"
+    relevance_score: 0.85
+    abstract: "LLM 语义推理融入 actor-critic 架构 + MPC/DCBF 安全层。成功率比基线高 20-30%。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  # ── G. 端到端 RL 奖励 ──
+  - id: rad
+    title: "RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based RL"
+    authors: ["Hao Gao"]
+    affiliations: ["HUST"]
+    venue: "NeurIPS 2025"
+    year: 2025
+    citation_count: 25
+    published_date: "2025-02-18"
+    arxiv_id: "2502.13144"
+    relevance_score: 0.80
+    abstract: "基于 3D Gaussian Splatting 构建真实世界数字孪生，专门设计的安全 reward 指导策略学习。碰撞率比 IL 方法低 3 倍。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: representative
+
+  - id: read
+    title: "READ: End-to-End AD Made Safer with Efficient Reinforcement Learning"
+    authors: []
+    affiliations: []
+    venue: "OpenReview 2025"
+    year: 2025
+    citation_count: 8
+    published_date: "2025-06-01"
+    arxiv_id: null
+    relevance_score: 0.88
+    abstract: "RL 微调预训练 E2E 驾驶模型，核心为 reward decomposition 策略。PDMScore 87.7->88.8，碰撞率降低 60%。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  - id: autovla
+    title: "AutoVLA: A Vision-Language-Action Model for E2E AD with Adaptive Reasoning and RL Fine-Tuning"
+    authors: []
+    affiliations: ["UCLA Mobility"]
+    venue: "NeurIPS 2025"
+    year: 2025
+    citation_count: 20
+    published_date: "2025-06-19"
+    arxiv_id: "2506.13757"
+    relevance_score: 0.75
+    abstract: "VLA 模型统一推理和动作生成，GRPO 强化微调提升规划性能并减少不必要推理。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: recent_sota
+
+  - id: offline-rl-e2e
+    title: "Offline Reinforcement Learning for End-to-End Autonomous Driving"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 5
+    published_date: "2025-12-25"
+    arxiv_id: "2512.18662"
+    relevance_score: 0.78
+    abstract: "纯相机端到端 offline RL 框架，仅在固定模拟器数据集上训练。讨论 offline RL 中 reward 设计与过估计问题。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null
+
+  - id: latent-wam
+    title: "Latent-WAM: Latent World Action Modeling for End-to-End Autonomous Driving"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2026"
+    year: 2026
+    citation_count: 2
+    published_date: "2026-03-31"
+    arxiv_id: "2603.24581"
+    relevance_score: 0.70
+    abstract: "Spatial-Aware 压缩世界编码器 + 动态潜世界模型，104M 参数在 NAVSIM v2 达 89.3 EPDMS SOTA。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: recent_sota
+
+  # ── H. 奖励评测与基准 ──
+  - id: gpudrive
+    title: "GPUDrive: Data-driven, Multi-agent Driving Simulation at 1 Million FPS"
+    authors: []
+    affiliations: ["NYU", "Stanford"]
+    venue: "ICLR 2025"
+    year: 2025
+    citation_count: 50
+    published_date: "2024-08-02"
+    arxiv_id: "2408.01584"
+    relevance_score: 0.65
+    abstract: "GPU 加速多 agent 模拟器，支持自定义 observation/reward/dynamics 函数，Waymo 数据集上分钟级训练。"
+    is_benchmark_anchor: true
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: benchmark
+
+  - id: navsim
+    title: "NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking"
+    authors: []
+    affiliations: ["autonomousvision", "NVIDIA"]
+    venue: "NeurIPS 2024"
+    year: 2024
+    citation_count: 100
+    published_date: "2024-06-01"
+    arxiv_id: null
+    relevance_score: 0.62
+    abstract: "结合开环效率和闭环鲁棒性的伪模拟方法论，PDMScore 等指标整合 progress/safety/comfort。"
+    is_benchmark_anchor: true
+    is_seminal: false
+    cited_by_tier_1_or_2: true
+    must_include: false
+    role_hint: benchmark
+
+  - id: nuplan-r
+    title: "nuPlan-R: A Closed-Loop Planning Benchmark via Reactive Multi-Agent Simulation"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 8
+    published_date: "2025-11-17"
+    arxiv_id: "2511.10403"
+    relevance_score: 0.60
+    abstract: "在 nuPlan 框架中引入学习型反应式 agent 实现更公平的闭环评估。"
+    is_benchmark_anchor: true
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: benchmark
+
+  - id: pareto-space
+    title: "Learning the Pareto Space of Multi-Objective Autonomous Driving"
+    authors: []
+    affiliations: []
+    venue: "arXiv 2026"
+    year: 2026
+    citation_count: 2
+    published_date: "2026-01-24"
+    arxiv_id: "2601.18913"
+    relevance_score: 0.72
+    abstract: "用统一目标空间表示 AV 每个时间步的 safety/efficiency/interaction 复合分数，模块化学习 Pareto 空间。"
+    is_benchmark_anchor: false
+    is_seminal: false
+    cited_by_tier_1_or_2: false
+    must_include: false
+    role_hint: null

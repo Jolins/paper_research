@@ -1,0 +1,81 @@
+{
+  "title": "Diffusion-Based Planning for Autonomous Driving with Flexible Guidance",
+  "authors": ["Yinan Zheng", "Ruiming Liang", "Kexin Zheng", "Jinliang Zheng", "Liyuan Mao", "Jianxiong Li", "Weihao Gu", "Rui Ai", "Shengbo Eben Li", "Xianyuan Zhan", "Jingjing Liu"],
+  "year": 2025,
+  "venue": "ICLR 2025 Oral (top-2%)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2501.15564",
+  "doi": "10.48550/arXiv.2501.15564",
+  "url": "https://arxiv.org/abs/2501.15564",
+  "code_repo": "https://github.com/ZhengYinan-AIR/Diffusion-Planner",
+  "project_page": "https://zhengyinan-air.github.io/Diffusion-Planner/",
+
+  "problem_type": "方法论文",
+  "task": "自动驾驶闭环运动规划（closed-loop motion planning），联合预测与规划",
+  "key_contribution": "提出基于 Transformer 的扩散规划器（Diffusion Planner），通过学习轨迹得分函数的梯度来建模多模态驾驶行为分布，联合建模自车规划与周围车辆预测，并引入灵活的无需额外训练的 classifier guidance 机制实现安全自适应规划行为（碰撞避免、舒适性、目标速度、可行驶区域），在 nuPlan 基准上作为纯学习方法达到 SOTA，加上后处理后超越所有混合与规则方法。",
+  "research_question": "如何充分利用扩散模型建模多模态轨迹分布的能力，实现无需规则后处理的高质量闭环自动驾驶规划，并通过灵活的引导机制在推理时调节规划行为？",
+
+  "learning_paradigm": "supervised / self-supervised（扩散模型监督学习轨迹分布）+ classifier guidance（推理时引导）",
+  "modality": "vectorized（向量化地图 + 车辆状态）",
+  "method_summary": "Diffusion Planner 基于 DiT（Diffusion Transformer）架构，将自车规划和邻近车辆预测统一为联合轨迹生成任务。训练阶段，模型通过得分匹配目标学习轨迹得分函数梯度，以 x0-prediction 方式最小化重建误差；输入为邻近车辆历史轨迹（MLP-Mixer 编码）、车道信息（MLP-Mixer 编码）和噪声化未来轨迹，通过多头交叉注意力融合场景上下文与轨迹嵌入。推理阶段，使用 DPM-Solver++ 求解器在约 0.04 秒内（约 20Hz）生成 8 秒未来轨迹（80 时步 x 10Hz）。通过 classifier guidance 机制，以可微能量函数的梯度修改扩散得分，无需额外训练即可在推理时调节安全性、舒适性、目标速度和可行驶区域等规划行为。数据预处理采用 z-score 归一化和状态扰动增强。",
+
+  "dataset": "nuPlan 大规模真实世界自动驾驶规划数据集（Val14 / Test14 / Test14-hard 三个分割）+ 自采 200 小时配送车驾驶数据集（Haomo.AI 配送车辆，自行车道、密集人车交互场景）",
+  "metrics": "nuPlan 综合得分（0-100）。纯学习方法结果（Table 1）：Val14 NR 89.87 / Val14 R 82.80 / Test14-hard NR 75.99 / Test14-hard R 69.22 / Test14 NR 89.19 / Test14 R 82.93。加后处理结果：Val14 NR 94.26 / Val14 R 92.90 / Test14-hard NR 78.87 / Test14-hard R 82.00 / Test14 NR 94.80 / Test14 R 91.75。配送车数据集结果（Table 2）：综合得分 92.08 / Collisions 96.00 / TTC 91.00 / Drivable 100.0 / Comfort 94.00 / Progress 100.0。消融实验（Table 3）：去掉 z-score 归一化得分降至 85.02，去掉插值降至 83.78，去掉数据增强降至 76.53。推理速度 0.04 秒/步（Table 4）。",
+  "baselines": ["Log-replay (Expert)", "IDM (Rule-based)", "PDM-Closed", "PDM-Hybrid", "PDM-Open", "GameFormer", "GameFormer w/o refine.", "PLUTO", "PLUTO w/o refine.", "UrbanDriver", "PlanTF", "Diffusion-ES", "STR-16M", "STR2-CPKS-800M"],
+
+  "code_available": "yes",
+  "limitations": "classifier guidance 的能量函数需要可微形式，限制了某些不可微轨迹评估协议的适用性；配送车数据集尚未公开（计划开源）；论文未讨论在极端罕见场景下的泛化能力。",
+
+  "rl_paradigm": "不适用（非 RL 方法，但 classifier guidance 可类比 reward-guided 推理）",
+  "policy_type": "diffusion policy（基于 DiT 的扩散规划器）",
+  "reward_design": "不适用（训练阶段为监督学习；推理阶段通过可微能量函数引导，类似 reward shaping）",
+  "reward_components": "classifier guidance 能量函数包含四个可组合分量：(1) 目标速度（惩罚偏离期望速度 10-14 m/s）；(2) 舒适性（惩罚超过预定义加速度/jerk 阈值的状态）；(3) 碰撞避免（基于边界框有符号距离的平滑惩罚）；(4) 可行驶区域（惩罚偏离车道的距离）",
+  "reward_conflict_handling": "加权组合：多个可微能量函数的梯度在推理时并行计算并线性叠加，权重灵活可调，无需额外训练",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "不适用（监督学习 + 扩散采样，训练时采用状态扰动增强数据多样性）",
+
+  "action_space": "trajectory（8 秒未来轨迹，80 个时步 x 10Hz，每个时步包含 x, y 坐标和航向角的 sin/cos）",
+  "observation_space": "vectorized：邻近车辆 2 秒历史轨迹（坐标、航向、尺寸、类别）+ 车道数据（坐标、交通灯状态、限速）+ 静态障碍物信息，自车中心坐标系；输入通过 MLP-Mixer 网络编码后与噪声化轨迹通过多头交叉注意力融合",
+  "expert_data_source": "human driving（nuPlan 真实人类驾驶日志）+ human driving（Haomo.AI 200 小时配送车驾驶数据）",
+  "simulator_or_real_world": "nuPlan（真实世界数据 + 闭环仿真评估）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "nuPlan Test14 NR: 89.19（纯学习方法 SOTA）/ 94.80（加后处理，超越所有方法含规则方法）；Test14-hard NR: 75.99 / 78.87（Table 1）",
+  "route_completion": "配送车数据集 Progress: 100.0（Table 2）",
+  "collision_rate": "配送车数据集 Collision Score: 96.00（Table 2，越高越好，100 为无碰撞）",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "yes（8 秒规划视野，80 个时步）",
+
+  "data_source_type": "real-world logs（nuPlan 真实驾驶日志 + 200 小时 Haomo.AI 配送车数据）",
+  "data_scale": "nuPlan 大规模数据集（Val14 / Test14 / Test14-hard 分割）+ 200 小时配送车驾驶数据",
+  "training_efficiency_metric": "推理速度 0.04 秒/规划步（约 20Hz 实时），8 卡 A100 训练 500 epoch",
+  "reward_design_method": "不适用（训练为监督学习；推理时使用手工设计的可微能量函数作为 classifier guidance）",
+  "world_model_type": "none（扩散模型直接生成轨迹，非像素级或潜在空间世界模型）",
+  "sim_platform": "nuPlan",
+  "curriculum_strategy": "none",
+  "open_source_status": "code / model",
+
+  "uncertain": ["doi", "intervention_rate", "curriculum_design", "data_scale"],
+  "_sources": [
+    "https://arxiv.org/abs/2501.15564",
+    "https://arxiv.org/html/2501.15564v1",
+    "https://openreview.net/forum?id=wM2sfVgMDH",
+    "https://proceedings.iclr.cc/paper_files/paper/2025/file/5c0cd43063f087eb32e572d040a19cd2-Paper-Conference.pdf",
+    "https://github.com/ZhengYinan-AIR/Diffusion-Planner",
+    "https://zhengyinan-air.github.io/Diffusion-Planner/",
+    "https://huggingface.co/ZhengYinan2001/Diffusion-Planner"
+  ],
+  "_evidence": {
+    "metrics": "Table 1 (nuPlan 闭环结果) + Table 2 (配送车数据集结果) + Table 3 (消融实验) + Table 4 (扩散方法对比)，均来自 arXiv 论文原文",
+    "driving_score": "Table 1 (arXiv 论文原文)",
+    "collision_rate": "Table 2 (arXiv 论文原文，配送车数据集)",
+    "method_summary": "Section 3 Method (arXiv 论文原文)",
+    "observation_space": "Section 3.1 Scene Context Encoding (arXiv 论文原文)",
+    "action_space": "Section 3 输出定义 Equation 4 (arXiv 论文原文)",
+    "reward_components": "Section 3.3 Classifier Guidance (arXiv 论文原文)",
+    "training_efficiency_metric": "Table 4 + Section 4.1 Implementation Details (arXiv 论文原文)",
+    "venue": "ICLR 2025 Oral 确认来自 OpenReview (https://openreview.net/forum?id=wM2sfVgMDH) + GitHub README + 官方项目页",
+    "code_repo": "GitHub 仓库可访问且包含完整代码 (https://github.com/ZhengYinan-AIR/Diffusion-Planner)",
+    "baselines": "Table 1 + Table 2 + Table 4 (arXiv 论文原文)"
+  }
+}

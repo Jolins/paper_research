@@ -1,0 +1,118 @@
+{
+  "title": "Part I: Tricks or Traps? A Deep Dive into RL for LLM Reasoning",
+  "authors": [
+    "Zihe Liu",
+    "Jiashun Liu",
+    "Yancheng He",
+    "Weixun Wang",
+    "Jiaheng Liu",
+    "Ling Pan",
+    "Xinyu Hu",
+    "Shaopan Xiong",
+    "Ju Huang",
+    "Jian Hu",
+    "Shengyi Huang",
+    "Johan Obando-Ceron",
+    "Siran Yang",
+    "Jiamang Wang",
+    "Wenbo Su",
+    "Bo Zheng"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2508.08221",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2508.08221",
+  "url": "https://arxiv.org/abs/2508.08221",
+  "code_repo": "https://github.com/alibaba/ROLL",
+  "author_lab": "Alibaba Group (主) + 北京交通大学 / HKUST / 南京大学 / 北京大学 / OpenRLHF / CleanRL / Mila",
+  "problem_type": "系统 ablation — 独立可重复的 4 维度 trick 剖析，揭示堆叠 trick 的陷阱",
+  "key_contribution": "系统 ablation GRPO 变体四大设计维度 (Advantage Normalization / Clipping / Masking / Loss Aggregation) 在统一 ROLL 框架下的独立收益，发现多数 trick 在 base 与 instruct 两类模型上效果高度依赖 setup，提出 **LitePPO** — 只用两项最简 trick (group-mean + batch-std 的混合 advantage normalization + token-level loss aggregation) 叠加在 vanilla PPO loss 上，在 Qwen3-4B/8B 上超越 GRPO 与 DAPO 等堆叠多 trick 的方案，为社区提供 'less is more' 的经验基准。",
+  "research_question": "当前 LLM RL 文献中充斥的各类 trick (Clip-Higher / Dynamic Sampling / Token-Level Loss / Overlong Shaping 等) 哪些是真正有效的杠杆，哪些只是特定 setup 的 artifact？最简可 work 的组合是什么？",
+  "improvement_axis": [
+    "advantage_normalization",
+    "clipping",
+    "loss_aggregation",
+    "sampling"
+  ],
+  "learning_paradigm": "RL-zero / RLVR (critic-free vanilla PPO loss on base 与 instruct)",
+  "method_summary": "LitePPO 不提新算法，方法学贡献是在统一 ROLL 框架下对 4 个 GRPO 变体维度做可重复 ablation：(1) **Advantage Normalization** — 对比 group-level mean+std、batch-level mean+std、group-mean+batch-std (hybrid)、mean-only 四种；发现 hybrid (group-level mean 减中心化 + batch-level std 归一化) 在 base/instruct 上都稳健；(2) **Clipping** — 测试标准 PPO clip 与 Clip-Higher 上界 {0.20, 0.24, 0.28, 0.32}，发现 Clip-Higher 在 base 模型上收益甚微或为负，仅在 instruct + 小模型上偶尔有效；(3) **Masking/Filtering** — 测试 overlong filtering (8k/16k/20k 阈值) 与无过滤，20k 阈值收益递减；(4) **Loss Aggregation** — 对比 sequence-level 与 token-level 聚合，token-level 在 base 上有效但在 instruct 上收益有限。**LitePPO 的最终配方**：vanilla PPO loss + group-mean/batch-std advantage normalization + token-level loss aggregation，无 Clip-Higher、无 Dynamic Sampling、无 overlong 特殊处理。",
+  "base_algorithm": "vanilla PPO loss (critic-free，不继承 GRPO 的 group-std 归一化)",
+  "advantage_computation": "group-level mean + batch-level std (hybrid)：先在每个 prompt group 内减去 group mean 去偏差，再在 batch 全局层面用 batch std 归一化；作者发现纯 group-level std 会在 easy dataset 上导致 gradient explosion (reward 过于集中时 std 趋零)，而纯 batch-level 又丢失 per-prompt 差异，混合方案最稳健。",
+  "importance_ratio_level": "token-level (标准 PPO 设置)",
+  "clip_strategy": "symmetric (ε=0.2)：LitePPO 明确不使用 Clip-Higher，ablation 显示 Clip-Higher 对 base 模型基本无增益甚至有损，仅在 instruct + 小模型偶有效；即 DAPO 的 asymmetric clipping 不是跨 setup 的 robust trick。",
+  "loss_aggregation": "per-token mean (token-level)：按全部 response token 总数归一化，而非先 per-sequence 平均再 group-mean；在 base 模型上显著优于 sequence-level，在 instruct 模型上只有小幅改善。",
+  "kl_handling": "KL in reward 或无 KL，具体按 ROLL 默认设置 [uncertain: 论文对 KL 维度讨论较少，未明确作为 ablation 主维度]",
+  "sampling_strategy": "vanilla group — 标准 GRPO 式组采样 (8 samples/prompt)；不使用 DAPO 的 dynamic sampling over-sample 机制；作者没将 Dynamic Sampling 列为 4 维 ablation 之一。",
+  "critic_used": "no (critic-free vanilla PPO loss，与 GRPO/REINFORCE 一脉)",
+  "reward_source": "rule-based verifiable (数学题匹配 boxed 答案)；继承 DeepSeek-R1-Zero 式 RLVR 范式",
+  "entropy_regularization": "none (显式 entropy bonus 非本文 ablation 维度) [uncertain]",
+  "base_model": "Qwen3-4B base 与 Qwen3-8B base (不是 Qwen2.5 系列)",
+  "benchmark_suite": [
+    "AIME 2024",
+    "AIME 2025",
+    "MATH 500",
+    "AMC 23",
+    "OlympiadBench",
+    "MinervaMath"
+  ],
+  "headline_metric": "LitePPO 在 Qwen3-4B 与 Qwen3-8B base 上 6 个 benchmark 综合平均优于 vanilla GRPO、DAPO、以及其他 trick 堆叠方案 (Figure 15)；具体数值以学习曲线而非表格形式呈现，主文未给出绝对 pass@1 对比表 [uncertain: 绝对数值需查附录]",
+  "vs_grpo_delta": "Figure 15 显示 LitePPO 相对 vanilla GRPO、DAPO 在 6-benchmark 平均值上取得最高，但以学习曲线而非点估计呈现，未给出准确 delta 数值；论文主张重点在 '最简组合优于堆叠 trick' 的定性发现而非具体 SOTA 数字 [uncertain]",
+  "baselines": [
+    "vanilla GRPO",
+    "DAPO (含 Clip-Higher + Dynamic Sampling + Token-Level Loss + Overlong Shaping)",
+    "Dr. GRPO (移除 length/std 归一化)",
+    "GSPO (sequence-level importance ratio)"
+  ],
+  "training_steps": "最多 500 training steps (PPO epochs=1, global batch 1024 = rollout 128 × 8 samples/prompt, lr 1e-6)",
+  "compute_cost": "基于 Alibaba ROLL 框架 (高性能 RL 训练平台)，具体 GPU 时未在主文给出 [uncertain]",
+  "stability_issue_addressed": "trick 堆叠导致的 'tricks or traps' 悖论：(1) std 归一化在 easy dataset 上因 reward 集中导致 gradient explosion；(2) 各种 trick 在 base 与 instruct 上效果反向；(3) Clip-Higher 过宽上界 (0.32) 在 base 模型收益消失；(4) 长 overlong 阈值 (20k) 收益递减。LitePPO 通过 'less is more' 化解上述陷阱。",
+  "effective_tricks": [
+    "Advantage normalization 使用 group-mean + batch-std 混合 (比纯 group-std 或纯 batch-std 稳健)",
+    "Token-level loss aggregation 在 base 模型上显著有效",
+    "Vanilla PPO loss (critic-free) 足以学 reasoning，不必加额外 KL 项",
+    "ROLL 框架提供的统一可重复训练栈 (消除不同实现带来的 artifact)",
+    "最简组合 (LitePPO = 两项 trick) > 堆叠多 trick"
+  ],
+  "ineffective_tricks": [
+    "Clip-Higher 在 base 模型上几乎无增益甚至负收益 (Figure 15 对比)",
+    "Token-level loss aggregation 在 instruct 模型上收益有限 (小幅或无)",
+    "Overlong filtering 用 20k 阈值收益递减",
+    "纯 group-level std 归一化在 easy dataset 上导致梯度爆炸 (std→0)",
+    "堆叠多 trick (DAPO 式 4-trick 组合) 并不总能跑赢最简 LitePPO",
+    "Clip 上界的 'scaling law' 只在 Qwen3-4B 成立，Qwen3-8B 上失效"
+  ],
+  "ablation_dimensions": [
+    "Advantage Normalization (group-std / batch-std / hybrid / mean-only)",
+    "Clipping (标准 PPO clip 与 Clip-Higher 上界 {0.20, 0.24, 0.28, 0.32})",
+    "Masking/Filtering (Overlong filtering 阈值 8k/16k/20k / 无)",
+    "Loss Aggregation (sequence-level 与 token-level)"
+  ],
+  "reproducibility": "yes — 代码通过 Alibaba ROLL 开源框架 (github.com/alibaba/ROLL) 提供，ablation 配置完整，作者强调论文正是为解决社区 'conflicting conclusions' 问题而做的独立可重复评估",
+  "follow_up_citation_count": "中 — 作为 ablation 基准被后续 trick 论文对照引用，但发布较新 (2025-08) 引用数尚未累积 [uncertain: 具体数字]",
+  "uncertain": [
+    "kl_handling",
+    "entropy_regularization",
+    "headline_metric",
+    "vs_grpo_delta",
+    "compute_cost",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2508.08221",
+    "https://arxiv.org/abs/2508.08221v3",
+    "https://arxiv.org/pdf/2508.08221",
+    "https://github.com/alibaba/ROLL",
+    "https://huggingface.co/papers/2508.08221"
+  ],
+  "_evidence": {
+    "authors": "arXiv 2508.08221 v3 作者列表 (16 人)",
+    "author_lab": "arXiv 2508.08221 作者单位列表，主要 Alibaba Group + BJTU/HKUST/NJU/PKU/OpenRLHF/CleanRL/Mila",
+    "ablation_dimensions": "arXiv 2508.08221 §3-4 明确 4 维 ablation: Normalization / Clipping / Masking / Loss Aggregation",
+    "advantage_computation": "arXiv 2508.08221 §4.1 Normalization 小节，hybrid group-mean + batch-std 为 LitePPO 推荐",
+    "effective_tricks": "arXiv 2508.08221 §5 LitePPO definition：vanilla PPO + group-mean/batch-std advantage normalization + token-level loss",
+    "ineffective_tricks": "arXiv 2508.08221 §4.2-4.4 负结果：Clip-Higher base 无增益；token-level instruct 收益有限；overlong 20k 递减；std explosion",
+    "base_model": "arXiv 2508.08221 §5 Experiments: Qwen3-4B base, Qwen3-8B base",
+    "training_steps": "arXiv 2508.08221 §5 setup: max 500 steps, global batch 1024, lr 1e-6, ppo epochs 1",
+    "code_repo": "arXiv 2508.08221 conclusion + github.com/alibaba/ROLL"
+  }
+}

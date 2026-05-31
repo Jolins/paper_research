@@ -1,0 +1,40 @@
+# configs/field-profiles/embodied-intelligence.yaml
+# 具身智能特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 具身智能特化
+    fields:
+      - name: embodiment_type
+        description: "具身平台: humanoid / quadruped / mobile robot / manipulator / multi-agent"
+        required: true
+        detail_level: brief
+      - name: task_type
+        description: "任务类型: navigation / mobile manipulation / interactive perception / multi-room / long-horizon"
+        required: true
+        detail_level: moderate
+      - name: environment
+        description: "环境: indoor / outdoor / simulation / real-world / mixed"
+        required: true
+        detail_level: brief
+      - name: observation_space
+        description: "观测空间: RGB / RGB-D / panoramic / proprioception / semantic map"
+        required: true
+        detail_level: moderate
+      - name: action_space
+        description: "动作空间: discrete navigation / continuous locomotion / manipulation / hybrid"
+        required: true
+        detail_level: moderate
+      - name: reasoning_capability
+        description: "推理能力: spatial / temporal / causal / commonsense / none"
+        required: false
+        detail_level: moderate
+      - name: language_integration
+        description: "语言集成方式: instruction following / dialogue / grounding / none"
+        required: false
+        detail_level: moderate
+      - name: benchmark_suite
+        description: 使用的 benchmark（如 Habitat / AI2-THOR / BEHAVIOR / RoboTHOR）
+        required: false
+        detail_level: moderate

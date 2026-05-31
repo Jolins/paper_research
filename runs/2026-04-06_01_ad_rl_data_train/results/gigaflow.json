@@ -1,0 +1,82 @@
+{
+  "title": "Robust Autonomy Emerges from Self-Play",
+  "authors": ["Marco Cusumano-Towner", "David Hafner", "Alex Hertzberg", "Brody Huval", "Aleksei Petrenko", "Eugene Vinitsky", "Erik Wijmans", "Taylor Killian", "Stuart Bowers", "Ozan Sener", "Philipp Krahenbuhl", "Vladlen Koltun"],
+  "year": 2025,
+  "venue": "ICML 2025",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2502.03349",
+  "doi": "10.48550/arXiv.2502.03349",
+  "url": "https://arxiv.org/abs/2502.03349",
+  "code_repo": null,
+  "project_page": "https://machinelearning.apple.com/research/robust-autonomy-emerges",
+
+  "problem_type": "方法论文 / 系统论文",
+  "task": "城市自动驾驶（urban driving），多智能体交互决策与规划",
+  "key_contribution": "提出 GIGAFLOW 批量仿真器，实现前所未有的大规模自博弈强化学习训练（1.6B km 驾驶数据 / 9500 年主观驾驶经验），单一 6M 参数的通用策略在零样本条件下同时在 CARLA、nuPlan、Waymax 三个独立 benchmark 上达到 SOTA，且训练过程完全不使用人类驾驶数据。策略在仿真中平均 1750 万公里（17.5 年连续驾驶）才发生一次事故。",
+  "research_question": "大规模自博弈强化学习能否仅通过仿真中的自我对弈（无需任何人类驾驶数据）产生鲁棒且自然的自动驾驶策略？",
+
+  "learning_paradigm": "RL（online RL，大规模自博弈）",
+  "modality": "结构化状态输入（vectorized：车道特征、边界特征、交通标志/信号灯、智能体状态）",
+  "method_summary": "GIGAFLOW 是一个 GPU 加速的批量仿真器，可在单个 8-GPU 节点上同时运行 38400 个并行环境（每个含最多 150 个智能体），达到实时速度的 36 万倍。所有智能体共享一个参数化的反应式策略 pi(a|W,S,A,C)，通过条件参数 C（车辆类型、reward 权重、动力学参数）实现行为多样性。训练采用 PPO + 优势过滤（Advantage Filtering），过滤至多 80% 低绝对优势样本以聚焦于分布尾部的关键决策。策略网络采用 Deep Sets 架构（6M 参数），保持对观测输入的置换不变性。训练在不到 10 天内完成超过 1 万亿次状态转移。",
+
+  "dataset": "CARLA（闭环城市驾驶）、nuPlan（1118 个真实世界场景，8-14 秒短时域）、Waymax/WOMD（44097 个真实世界场景）、WOSAC（真实性评估）",
+  "metrics": "三个 benchmark 均达到 SOTA（零样本迁移，论文声称）。nuPlan val14 reactive 得分约 93.8（reported by CaRL 论文对比）。WOSAC 真实性得分 0.62（零样本）。nuPlan：1118 个场景中 15 次碰撞（其中 9 次不可避免、4 次由非反应行人导致、仅 2 次归因于交通灯违规）。Waymax：44097 个场景中 187 次碰撞（55.6% 不可避免的 IDM 智能体行为、41.7% 初始化即处于碰撞状态、仅 2.7% 即 5 个场景为主动过失）。长时评测：平均 300 万 km（17.5 年连续驾驶）之间才发生一次事故，远超美国人类驾驶员平均 82.9 万 km/次碰撞的水平。",
+  "baselines": ["各 benchmark 特定的 SOTA 专家策略", "Gulino et al. (2023, Waymax 专家)", "TransFuser (Chitta et al. 2023)", "Jaeger et al. (2023)", "Dauner et al. (2023, PDM)", "多种基于监督自回归预测的 WOSAC 方法"],
+
+  "code_available": "no",
+  "limitations": "研究完全在仿真中进行，从仿真到真实世界的迁移（sim-to-real transfer）尚未解决；聚焦于规划和决策层面，感知模块被大幅抽象化（使用真值状态而非摄像头/激光雷达输入），集成到实际系统需更紧密建模感知；人类数据在训练中的角色仍不确定，未探索自博弈与监督学习结合的效果。",
+
+  "rl_paradigm": "online RL（大规模自博弈 + PPO）",
+  "policy_type": "PPO（Proximal Policy Optimization + Advantage Filtering）",
+  "reward_design": "手工设计（multi-objective，权重随机化）",
+  "reward_components": "多目标 reward 组成：到达目标点奖励、碰撞避免惩罚、车道保持（居中和航向对齐）、交通规则遵守（闯红灯/停车标志惩罚）、舒适性约束（加速度和 jerk 超限惩罚）。各分量权重作为条件参数 C_reward 在每个智能体上随机化，产生从谨慎到激进/违规的连续驾驶风格谱系。",
+  "reward_conflict_handling": "条件化随机加权（Reward Conditioning）：每个智能体的 reward 分量权重随机采样作为策略的条件输入，使单一策略能表征从极度谨慎到激进违规的多样化驾驶风格，天然覆盖不同目标权衡",
+  "curriculum_design": "无显式课程设计；通过 1 万亿次状态转移的大规模训练实现技能渐进涌现：10^8 次转移后仅能保持车道、10^9 次后基本避碰、5x10^9 次后尝试多车道合流、10^11 次后可靠完成无保护左转、10^12 次后近乎完美的瓶颈协商和三叉路口合流（Figure 3）",
+  "exploration_strategy": "通过 reward 权重条件化实现行为多样性探索（不同的 C_reward 参数产生不同驾驶风格）；优势过滤聚焦于分布尾部的高信息量转移",
+
+  "action_space": "离散（12 个动作，纵向 jerk {-15, -4, 0, 4} m/s^3 x 横向 jerk {-3, 0, 3} m/s^3 的笛卡尔积）",
+  "observation_space": "vectorized（结构化状态输入）：自车状态 S（车道中心距离、航向角、道路曲率、速度、速度限制、转向角、纵横向加速度、车辆尺寸）；地图观测 W_lane（200m 范围内 80 个最近车道特征，40m 间隔采样）、W_boundary（约 1m 间隔精细边界点）、W_stop（停车线和交通灯状态）；智能体观测 A（最近 20 个智能体的位置、朝向、速度、尺寸，以自我中心坐标系归一化至 [-1,1]）；目标观测 G（通过离线 Dijkstra 算法计算的目标点和中间路点）",
+  "expert_data_source": "none（完全自博弈，不使用任何人类驾驶数据或专家数据）",
+  "simulator_or_real_world": "GIGAFLOW（自研 GPU 加速批量仿真器）/ 评测：CARLA + nuPlan + Waymax",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "CARLA：SOTA（具体数值在论文附录 Table A6，公开摘要未披露精确值）；nuPlan val14 reactive 约 93.8（reported by CaRL 论文 arxiv 2504.17838）",
+  "route_completion": "长时评测平均 300 万 km 之间才发生一次事故（论文原文）",
+  "collision_rate": "nuPlan: 15/1118 场景（1.34%，其中仅 2 次完全归因于策略过失）；Waymax: 187/44097 场景（0.42%，其中仅 5 次即 0.01% 为主动过失）；长时评测: 约 3百万 km 之间一次事故",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "yes（CARLA 评测涉及公里级长路线；nuPlan 为 8-14 秒短时域场景）",
+
+  "data_source_type": "self-play（完全自博弈仿真数据，无人类驾驶数据）",
+  "data_scale": "1.6B km 驾驶数据（9500 年主观驾驶经验），超过 1 万亿（10^12）次状态转移",
+  "training_efficiency_metric": "单个 8-GPU A100 节点每小时 42 年主观驾驶经验（720 万 km / 44 亿次状态转移）；完整训练不到 10 天；每百万公里成本不到 5 美元（基于公有云价格）；策略推理速度 740 万次决策/秒",
+  "reward_design_method": "hand-crafted（多目标手工设计 + reward 权重随机化条件化）",
+  "world_model_type": "none（无世界模型，直接在仿真器中 model-free RL）",
+  "sim_platform": "GIGAFLOW（自研）/ 评测：CARLA + nuPlan + Waymax",
+  "curriculum_strategy": "none（无显式课程；技能通过大规模训练自然涌现）",
+  "open_source_status": "none",
+
+  "uncertain": ["doi", "driving_score", "intervention_rate"],
+  "_sources": [
+    "https://arxiv.org/abs/2502.03349",
+    "https://arxiv.org/html/2502.03349v1",
+    "https://machinelearning.apple.com/research/robust-autonomy-emerges",
+    "https://openreview.net/forum?id=yOXoJpG6Qy",
+    "https://icml.cc/virtual/2025/poster/43537",
+    "http://vladlen.info/papers/gigaflow.pdf",
+    "https://arxiv.org/html/2504.17838v2",
+    "https://medium.com/@madhubashi.p/self-play-isnt-just-for-games-anymore-how-gigaflow-is-redefining-autonomous-driving-de276efdf366"
+  ],
+  "_evidence": {
+    "metrics": "论文原文 Section 5 Experiments + Appendix Table A5-A7",
+    "driving_score": "nuPlan val14 reactive 93.8: reported by CaRL 论文 (arxiv 2504.17838) 对比引用; CARLA 具体值在论文 Table A6（公开摘要未披露精确值）",
+    "collision_rate": "nuPlan 15/1118, Waymax 187/44097: 论文原文 Section 5 故障分析",
+    "data_scale": "论文原文 Abstract + Section 4: '1.6 billion km', '9,500 years'",
+    "training_efficiency_metric": "论文原文 Section 4: '42 years per hour', 'under $5 per million km', 'under 10 days'",
+    "reward_components": "论文原文 Section 3.2 Reward Design",
+    "curriculum_design": "论文原文 Figure 3 技能涌现时间线",
+    "action_space": "论文原文 Section 3.1: 'a_long in {-15, -4, 0, 4} m/s^3, a_lat in {-3, 0, 3} m/s^3'",
+    "observation_space": "论文原文 Section 3.1 + Appendix",
+    "baselines": "论文原文 Section 5 + Appendix Table A5-A7",
+    "venue": "ICML 2025 确认来自 OpenReview (yOXoJpG6Qy)、Apple ML Research 页面和 ICML 官方页面"
+  }
+}

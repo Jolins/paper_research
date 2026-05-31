@@ -1,0 +1,100 @@
+{
+  "title": "Asymmetric Proximal Policy Optimization (AsyPPO): Mini-critics Boost LLM Reasoning",
+  "authors": [
+    "Jiacai Liu",
+    "Johan Obando-Ceron",
+    "[其余作者 uncertain]"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint (2510.01656)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2510.01656",
+  "url": "https://arxiv.org/abs/2510.01656",
+  "code_repo": "[uncertain: 论文摘要未披露仓库地址]",
+  "author_lab": "[uncertain: 论文摘要未披露机构，但包含 Johan Obando-Ceron (Mila) 作为合作作者]",
+  "problem_type": "PPO 变体 / critic 反转路线",
+  "key_contribution": "正面挑战 'critic-free 已胜' 的主流叙事：提出 Asymmetric PPO (AsyPPO)，用**一组轻量 mini-critics** (各自训练在 disjoint prompt shards) 替代传统单一大 critic。通过 inter-critic uncertainty 双重作用：(1) 在 critics agree 处 mask advantage（低学习信号）；(2) 过滤 high-divergence state 的 entropy 正则。仅用 5000 开源样本训练：Qwen3-4B-Base 相对经典 PPO +6%；Qwen3-8B / 14B ~+3%；同步超过 GRPO。是对 Dr. GRPO / VAPO 的 critic 争论的第三条路线——不是抛弃 critic，也不是加回重型 critic，而是 'lightweight ensemble'。",
+  "research_question": "在 LLM 规模下如何保留 value function 的 credit assignment 能力，同时克服 'conventional value functions 计算昂贵' 的问题？单一 critic 是否可以被 disjoint-shard mini-critic 集成替代？",
+  "improvement_axis": [
+    "critic",
+    "advantage_normalization",
+    "loss_aggregation"
+  ],
+  "learning_paradigm": "RLVR (rule-based verifiable reward + critic-augmented policy)",
+  "method_summary": "AsyPPO 核心结构：(1) **Mini-critics ensemble** — 不训练一个大 critic，而是训练 N 个轻量 critic，每个 critic 只看 disjoint prompt shard 的数据，鼓励多样性；(2) **Inter-critic uncertainty utilization** — 当多个 critic 的 value 预测低分歧时，表示 advantage 已充分学习，mask 该 advantage 以减少 overupdate；当高分歧时，表示 value 估计不可靠，从 entropy regularization 中过滤该 state 以抑制盲目探索；(3) **Asymmetric PPO loss** — 正负 advantage 的处理不对称（论文 title 'asymmetric' 来源）。claim: 5000 样本级的极小规模训练即可超越 PPO 与 GRPO，证明 value estimation 在 LLM RL 中未死亡，只是需要新的架构（ensemble 而非 single）。",
+  "base_algorithm": "PPO (with lightweight mini-critic ensemble)",
+  "advantage_computation": "GAE with mini-critic ensemble：每个 mini-critic 独立给出 value 估计，组合后计算 GAE-style advantage；使用 inter-critic 方差作为 uncertainty 信号 mask 低学习价值 advantage；不同于 GRPO 的 group-relative，也不同于 VAPO 的单一 critic。",
+  "importance_ratio_level": "token-level (标准 PPO ratio)",
+  "clip_strategy": "symmetric PPO clipping (ε=0.2)，标准 PPO setting，不采用 DAPO 的 Clip-Higher [uncertain: 论文摘要未明确超参]",
+  "loss_aggregation": "token-level，asymmetric 处理正负 advantage [uncertain: 具体聚合公式未在摘要中披露]",
+  "kl_handling": "per-token KL penalty，标准 PPO [uncertain: 论文是否启用 KL 未在摘要中明确]",
+  "sampling_strategy": "vanilla group rollouts [uncertain: 具体 batch size 与采样细节未在摘要披露]",
+  "critic_used": "yes (lightweight mini-critics ensemble, 多个独立 small critic 而非单一大 critic)",
+  "reward_source": "rule-based verifiable (RLVR 标准)",
+  "entropy_regularization": "explicit entropy bonus，但仅在 critics 低分歧 state 上应用 (AsyPPO 的核心创新之一)",
+  "base_model": "Qwen3-4B-Base, Qwen3-8B-Base, Qwen3-14B-Base",
+  "benchmark_suite": [
+    "Qwen3-4B-Base 上比 PPO +6%（未披露具体 benchmark 名称）",
+    "Qwen3-8B-Base 上比 PPO ~+3%",
+    "Qwen3-14B-Base 上比 PPO ~+3%",
+    "[uncertain: 具体 AIME24/MATH500 等 benchmark 名称与数值需查阅 PDF 正文]"
+  ],
+  "headline_metric": "Qwen3-4B-Base 相对 PPO +6%；Qwen3-8B / 14B-Base 相对 PPO ~+3%（具体 benchmark 名称未在摘要中列出，需查 PDF Table）",
+  "vs_grpo_delta": "同步超过 GRPO；具体 delta 数值未在摘要中披露 [uncertain]",
+  "baselines": [
+    "经典 PPO",
+    "GRPO"
+  ],
+  "training_steps": "约 5000 开源样本，极小规模训练（论文强调 small-scale）",
+  "compute_cost": "未在摘要中披露 [uncertain]",
+  "stability_issue_addressed": "(1) critic 在 LLM 规模下计算昂贵难训练的瓶颈 — 通过 mini-critic ensemble 缓解；(2) advantage over-update — 通过 inter-critic 低分歧 mask 缓解；(3) blind exploration — 通过 high-divergence state 从 entropy 正则中过滤缓解。",
+  "effective_tricks": [
+    "Mini-critics ensemble (多个 lightweight critic 各自训练 disjoint prompt shard)",
+    "Inter-critic uncertainty mask for advantage (低分歧时 mask)",
+    "Filter high-divergence state from entropy regularization",
+    "Asymmetric handling of positive vs negative advantage",
+    "5000 样本的 compact training (证明 value function 在 small-scale 下仍然可学)"
+  ],
+  "ineffective_tricks": [
+    "单一大 critic (传统 PPO setting) — 在 LLM 规模下 computational bottleneck",
+    "对所有 state 统一施加 entropy regularization — 会在高不确定性 state 上导致盲目探索",
+    "[uncertain: 是否直接对标某个具体 trick 为无效需查 ablation section]"
+  ],
+  "ablation_dimensions": [
+    "mini-critic 数量 N",
+    "disjoint shard 分配策略",
+    "uncertainty threshold for advantage mask",
+    "高分歧 state 过滤 entropy 正则",
+    "对比 单一 critic vs ensemble",
+    "对比 PPO / GRPO baseline",
+    "[uncertain: 完整 ablation dimension 需查 PDF]"
+  ],
+  "reproducibility": "[uncertain: 论文摘要未给出代码仓库地址；需查 PDF 或 OpenReview 页面]",
+  "follow_up_citation_count": "[uncertain: 论文 2025-10 发布，引用数据尚未稳定]",
+  "uncertain": [
+    "code_repo",
+    "author_lab",
+    "clip_strategy",
+    "loss_aggregation",
+    "kl_handling",
+    "sampling_strategy",
+    "benchmark_suite",
+    "vs_grpo_delta",
+    "compute_cost",
+    "ineffective_tricks",
+    "ablation_dimensions",
+    "reproducibility",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2510.01656",
+    "https://arxiv.org/pdf/2510.01656",
+    "https://huggingface.co/papers/2510.01656"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2510.01656 Abstract：'set of lightweight mini-critics, each trained on disjoint prompt shards'",
+    "critic_used": "arXiv 2510.01656 Abstract：明确 'restores critics role' 并引入 ensemble critic 设计",
+    "vs_grpo_delta": "arXiv 2510.01656 Abstract：Qwen3-4B-Base +6% vs PPO, Qwen3-8B/14B-Base ~+3% vs PPO",
+    "training_steps": "arXiv 2510.01656 Abstract：'only 5,000 open-source samples'"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "title": "Think2Drive: Efficient Reinforcement Learning by Thinking in Latent World Model for Quasi-Realistic Autonomous Driving (in CARLA-v2)",
+  "authors": ["Qifeng Li", "Xiaosong Jia", "Shaobo Wang", "Junchi Yan"],
+  "year": 2024,
+  "venue": "ECCV 2024",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2402.16720",
+  "doi": "10.1007/978-3-031-72995-9_9",
+  "url": "https://arxiv.org/abs/2402.16720",
+  "code_repo": "https://github.com/Thinklab-SJTU/CornerCaseRepo",
+  "project_page": "https://thinklab-sjtu.github.io/CornerCaseRepo/",
+
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶（urban driving），覆盖 CARLA v2 的 39 种交互场景（施工区、变道、让行、紧急制动等）",
+  "key_contribution": "首个用于自动驾驶的 model-based RL 方法，基于 DreamerV3 在潜空间中进行 '思考'（想象 rollout），将世界模型作为神经模拟器训练规划器。在 CARLA v2 上首次实现 100% 路线完成率，仅需单张 A6000 GPU 训练 3 天即达到专家水平。同时提出 CornerCase-Repository 场景化评估基准和加权驾驶分数（WDS）新指标。",
+  "research_question": "如何利用 model-based RL 在潜空间中高效训练自动驾驶规划器，以应对 CARLA v2 中 39 种复杂交互场景的挑战？",
+
+  "learning_paradigm": "RL",
+  "modality": "multi-modal（BEV 语义分割图 + 速度/控制等向量信息；使用特权信息包括包围盒、高精地图、交通灯状态）",
+  "method_summary": "Think2Drive 采用 model-based RL 架构，核心包含两个模块：(1) 世界模型基于 RSSM（GRU 循环 + 离散随机变量），在低维潜空间中学习环境转移、奖励和终止预测，作为神经模拟器替代 CARLA 仿真器进行并行张量运算（数百条 rollout vs 串行仿真器）；(2) 规划器使用 actor-critic 框架在潜空间中训练，critic 使用 symlog loss + bucket 排序 + two-hot 编码。提出 7 项关键技术（Bricks）：随机规划器重置逃逸局部最优、自动场景生成器增加覆盖、终止优先采样捕获有价值转移、转向代价函数稳定控制、课程学习从简单到复杂、递增训练比率（规划器:世界模型 = 4:1）、异步 CARLA 封装器减少重置时间。",
+
+  "dataset": "CARLA v2 Leaderboard（官方路线 7-10km，每条约 60 个场景）+ CornerCaseRepo（自定义基准：1600 条训练路线 + 390 条测试路线，每条 <300m，覆盖 39 种场景）+ CARLA v1 Leaderboard",
+  "metrics": "CornerCaseRepo（论文 Table 1, 3 runs 平均）：Think2Drive 驾驶分数 83.8±1，加权驾驶分数 WDS 89.0±0.2，路线完成率 99.6±0.1%，违规惩罚 0.84±0.01。CARLA v2 Leaderboard（论文 Table 3）：驾驶分数 56.8，WDS 91.7，路线完成率 98.6%。CARLA v1 Leaderboard：驾驶分数 90.2，完成率 99.7%。对比 Roach 基线：CornerCaseRepo 驾驶分数 57.5±9，完成率 96.4±1.1%。",
+  "baselines": ["Roach（model-free RL, PPO-based）", "TCP（端到端模仿学习，使用原始传感器）", "PPO Expert（直接 model-free RL）", "PDM-lite（基于规则的规划器，后发表）"],
+
+  "code_available": "partial（CornerCaseRepo 评估代码开源，Bench2Drive/Bench2DriveZoo 提供基于 Think2Drive 教师模型的学生模型训练代码，但 Think2Drive 核心训练代码未完全开源）",
+  "limitations": "1. 不同场景的矛盾策略需求导致策略退化（通过随机重置缓解）；2. 稀疏路线中长尾分布的 corner case 覆盖不足（通过自动场景生成器缓解）；3. 有价值转移的非均匀分布（通过终止优先采样缓解）；4. 直线道路上的转向抖动（通过转向代价函数缓解）；5. 场景难度差异导致局部最优（通过课程学习缓解）；6. 世界模型与规划器训练比率相等时收敛缓慢（通过递增比率缓解）；7. CARLA 重置时间过长（>40 秒，通过异步封装器缓解）。（来源：论文 Section 3, 7 Bricks）",
+
+  "rl_paradigm": "model-based RL",
+  "policy_type": "actor-critic（actor 在潜空间中输出动作，critic 使用 symlog 分布式值函数）",
+  "reward_design": "手工设计（多分量加权和）",
+  "reward_components": "r = r_speed（基于周围物体距离/类型的速度奖励）+ α_tr × r_travel（路线进度奖励）+ α_de × p_deviation（偏离惩罚，归一化至最大偏离阈值）+ α_st × c_steer（转向代价，连续帧转向差异惩罚）",
+  "reward_conflict_handling": "weighted-sum（各分量通过权重系数 α_tr、α_de、α_st 加权求和）+ 课程学习（先简单车道跟随后复杂场景，隐式缓解多目标冲突）",
+  "curriculum_design": "先在简单车道跟随和基本转弯场景上预热训练，再过渡到复杂交互场景训练（Brick 5: Curriculum Learning）",
+  "exploration_strategy": "随机规划器重置（Brick 1: 训练中期随机重初始化规划器参数同时保留世界模型，强制重新探索以逃逸局部最优）+ 自动场景生成器增加场景多样性覆盖",
+
+  "action_space": "离散（30 个离散动作，组合 throttle {0, 0.3, 0.7} × brake {0, 0.1-1.0} × steer {-1 到 1} 的离散化，论文 Table 6）",
+  "observation_space": "BEV 语义分割（128×128 像素，C=34 通道：静态 C_s=1 道路/路线/车道/标线 + 动态 C_d=4 车辆/行人/紧急车/障碍物）+ 4 帧时序历史掩码（时间步 [-16, -11, -6, -1]）+ 向量输入（速度、控制动作、自车相对高度）",
+  "expert_data_source": "none（纯 RL，不使用专家数据；但后续 Bench2Drive 中 Think2Drive 作为 RL 专家教师模型为其他方法提供训练数据）",
+  "simulator_or_real_world": "CARLA（v1 和 v2 Leaderboard）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "CornerCaseRepo: 83.8±1（论文 Table 1）；CARLA v2: 56.8（论文 Table 3）；CARLA v1: 90.2",
+  "route_completion": "CornerCaseRepo: 99.6±0.1%（论文 Table 1）；CARLA v2: 98.6%（论文 Table 3）；CARLA v1: 99.7%",
+  "collision_rate": "CornerCaseRepo: 碰撞行人 0.16±0.01，碰撞车辆 1.2±0.5（论文 Table 1）",
+  "intervention_rate": null,
+  "long_horizon_planning": "yes（世界模型 15 步想象 rollout + 长路线 7-10km 的端到端规划）",
+
+  "planning_paradigm": "end-to-end（世界模型潜空间内直接输出控制命令）",
+  "input_representation": "BEV（语义分割 + 时序历史掩码）+ 向量化场景信息",
+  "output_representation": "control commands（油门、转向、刹车的离散化控制命令）",
+  "safety_mechanism": "none（无显式安全机制，依赖 reward 中的偏离惩罚和碰撞终止信号隐式约束安全性）",
+  "interpretability": "intermediate representation（BEV 语义分割的编码器-解码器架构可重建可解释的 BEV 表示）",
+
+  "model_type": "latent dynamics",
+  "generation_modality": "latent（+ BEV 解码器可重建 BEV 语义分割）",
+  "conditioning": "action-conditioned",
+  "rollout_horizon": "T=15 步想象 rollout，超出部分由 critic 估计剩余回报",
+  "controllability": "action（通过离散动作条件生成潜空间轨迹）",
+  "downstream_use": "RL training（作为神经模拟器训练规划器）+ data augmentation（后续 Bench2Drive 使用 Think2Drive 收集 200 万帧标注训练数据）",
+  "fidelity_metrics": "世界模型通过预测损失（观测重建 + 奖励预测 + 终止预测）和 KL 散度损失训练，使用 free bits 技术（max(1, KL)）防止 KL 坍塌；未报告 FID/FVD 等生成质量指标",
+  "architecture": "RSSM（GRU 循环单元 512 维 + 离散随机变量 VAE 编码器/解码器 + CNN 96 倍率 + 5 层 MLP 512 维隐藏单元，总参数量 104M）",
+  "temporal_consistency": "yes（GRU 循环状态 h_t 维持时序一致性 + 4 帧时序历史掩码提供时序上下文）",
+
+  "il_paradigm": "不适用（纯 RL 方法）",
+  "expert_data_source": "none",
+  "distribution_shift_handling": "不适用",
+  "policy_architecture": "MLP（actor 和 critic 均为 5 层 MLP，在 RSSM 潜空间状态上操作；critic 输出 softmax 分布用于 symlog 分桶估计）",
+  "temporal_modeling": "GRU 循环模型（RSSM 序列模型）+ 4 帧 BEV 时序掩码（时间步 [-16, -11, -6, -1]）",
+
+  "reward_type": "rule-based（手工设计的多分量奖励函数）",
+  "reward_granularity": "dense（每步计算速度奖励、进度奖励、偏离惩罚和转向代价）",
+  "reward_aggregation": "weighted-sum（r = r_speed + α_tr × r_travel + α_de × p_deviation + α_st × c_steer）",
+  "reward_source": "hand-crafted（基于 CARLA 仿真器提供的特权信息手工设计）",
+  "reward_space": "observation-space（基于 BEV 场景状态和车辆状态计算）",
+  "reward_automation_level": "fully-manual（所有奖励分量和权重均为人工设计）",
+  "reward_robustness": "reward-hacking-mitigation（symlog loss 处理奖励值范围差异大的问题，防止 critic 过拟合极端奖励值；课程学习防止过早优化复杂场景的奖励信号）",
+
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+
+  "uncertain": [],
+  "_sources": [
+    "https://arxiv.org/abs/2402.16720",
+    "https://arxiv.org/html/2402.16720",
+    "https://thinklab-sjtu.github.io/CornerCaseRepo/",
+    "https://dl.acm.org/doi/10.1007/978-3-031-72995-9_9",
+    "https://github.com/Thinklab-SJTU/CornerCaseRepo",
+    "https://github.com/Thinklab-SJTU/Bench2Drive",
+    "https://github.com/Thinklab-SJTU/Bench2DriveZoo"
+  ],
+  "_evidence": {
+    "key_contribution": "论文 Abstract: 'first model-based RL method for autonomous driving' + 'expert-level proficiency within 3 days on a single A6000'",
+    "metrics": "论文 Table 1 (CornerCaseRepo, 3 runs): DS 83.8±1, WDS 89.0±0.2, RC 99.6±0.1%; Table 3 (CARLA v2): DS 56.8, WDS 91.7, RC 98.6%",
+    "reward_components": "论文 Section 3: reward composition r = r_speed + α_tr × r_travel + α_de × p_deviation + α_st × c_steer",
+    "method_summary": "论文 Section 3: 完整方法描述 + 7 Bricks 技术细节",
+    "architecture": "论文 Table 7: GRU 512, CNN 96x, MLP 5层×512, 总参数 104M",
+    "action_space": "论文 Table 6: 30 个离散动作",
+    "limitations": "论文 Section 3: 7 个障碍及对应的 Brick 解决方案"
+  }
+}

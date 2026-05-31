@@ -1,0 +1,107 @@
+{
+  "title": "VLM-SAFE: Vision-Language Model-Guided Safety-Aware Reinforcement Learning with World Models for Autonomous Driving",
+  "authors": ["Yansong Qu", "Zilin Huang", "Zihao Sheng", "Jiancong Chen", "Yue Leng", "Samuel Labi", "Sikai Chen"],
+  "year": 2025,
+  "venue": "arXiv",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2505.16377",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2505.16377",
+  "code_repo": "https://github.com/ys-qu/vlm-safe",
+  "project_page": "https://ys-qu.github.io/vlsafe-website/",
+
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶（含四车道直行、左转、导航、右转等场景）",
+  "key_contribution": "首个将 VLM 引导的语义安全信号与世界模型结合的离线安全 RL 框架，提出 observe-imagine-evaluate-act 认知循环：CLIP 为每个状态生成安全评分，DreamerV3 世界模型在想象回合中预测安全分数，安全感知的 actor-critic 在高安全分时优化奖励、低安全分时最小化代价。",
+  "research_question": "如何在离线安全 RL 中引入视觉-语言模型的语义安全理解，使自动驾驶策略在不进行真实环境交互的情况下同时实现高性能与高安全性？",
+
+  "learning_paradigm": "offline RL + 世界模型（model-based）",
+  "modality": "camera（BEV 图像） + language（安全文本提示）",
+  "method_summary": "VLM-SAFE 遵循 observe-imagine-evaluate-act 的人类认知循环。首先，利用预训练 CLIP 模型计算 BEV 观测图像与安全文本提示（如 'the ego vehicle is driving safely with no car accidents'）之间的余弦相似度，生成每个状态的安全评分。然后将安全评分标注到离线数据集中，训练改进版 DreamerV3 世界模型，使其能在想象回合中同时预测奖励、代价和安全分数。最后，基于安全评分的策略加权机制进行 actor-critic 学习：安全分高时优先最大化奖励（w = ĥ_p(s)·exp(β₁A_r(s,a))），安全分低时优先最小化代价（(1-ĥ_p(s))·exp(-β₂A_c(s,a))），并通过拉格朗日乘子处理代价约束。",
+
+  "dataset": "CarDreamer 平台（基于 CARLA）生成的离线驾驶数据集",
+  "metrics": "Return（累计奖励）、Cost（累计代价）、CR（碰撞率）、TCF（交通冲突频率）、DCF（危险冲突频率）、CS（碰撞严重度）。VLM-SAFE 在大部分任务上取得最优的 Return-Cost 平衡：相比激进型 baseline（高 Return 但高 Cost/CR），VLM-SAFE 显著降低安全指标；相比保守型 baseline（低 Cost 但极低速度），VLM-SAFE 维持合理机动性。消融实验表明完整模型优于去除 VLM 引导（VL-SAFE-NC）和去除代价约束（VL-SAFE-NCNL）的变体。更大的 CLIP 模型（bigG）在复杂场景中表现更优。[来源: themoonlight.io 文献综述]",
+  "baselines": ["PPO（在线 RL）", "SAC（在线 RL）", "DQN（在线 RL）", "BC（离线 RL）", "CQL（离线 RL）", "IQL（离线 RL）", "DreamerV3（世界模型）", "FSOP（世界模型安全 RL）"],
+
+  "code_available": "partial",
+  "limitations": "1. 目前仅在 CarDreamer/CARLA 仿真环境中验证，尚未在真实世界数据集上测试；2. 代码仓库为占位状态，标注'代码将在论文接收后公开'；3. CLIP 安全评分依赖于文本提示的设计，不同提示可能影响安全引导效果；4. 离线数据集的多样性和质量直接影响世界模型的想象准确性。",
+
+  "rl_paradigm": "offline RL + model-based RL（世界模型想象训练）",
+  "policy_type": "actor-critic（安全感知加权策略）",
+  "reward_design": "混合：世界模型预测的环境奖励 + VLM 引导的安全约束代价",
+  "reward_components": "环境奖励（driving reward）和安全代价（cost），两者通过安全评分动态加权：安全分高时侧重奖励最大化，安全分低时侧重代价最小化",
+  "reward_conflict_handling": "安全评分加权 + 拉格朗日约束：通过 VLM 安全分 ĥ_p(s) 动态调节奖励优势函数 A_r 和代价优势函数 A_c 的权重，同时用拉格朗日乘子 λ_p 和 μ_k 处理代价约束上限",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "离线学习，无在线探索（通过世界模型想象回合进行隐式探索）",
+
+  "action_space": "连续（CarDreamer/CARLA 环境默认连续控制）[uncertain]",
+  "observation_space": "BEV 图像（供 CLIP 安全评分和世界模型编码）+ latent（DreamerV3 隐状态）",
+  "expert_data_source": "离线数据集（具体采集策略未详述）[uncertain]",
+  "simulator_or_real_world": "CarDreamer（基于 CARLA）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": null,
+  "route_completion": null,
+  "collision_rate": "论文报告 CR（碰撞率）指标，VLM-SAFE 在多数任务中取得最低碰撞率，但具体数值需参见论文 Table（原文 Table 未能获取精确数字）[uncertain]",
+  "intervention_rate": null,
+  "long_horizon_planning": "yes（世界模型支持多步想象回合）",
+
+  "planning_paradigm": "end-to-end（世界模型想象 + 安全感知策略直接输出动作）",
+  "input_representation": "BEV 图像 + latent 状态",
+  "output_representation": "control commands（连续动作控制）[uncertain]",
+  "safety_mechanism": "learned constraint（VLM 安全评分 + 拉格朗日代价约束 + 双重优势函数加权）",
+  "interpretability": "language explanation（VLM 安全评分提供语义级安全理解）+ intermediate representation（世界模型想象的 BEV 图像）",
+
+  "model_type": "latent dynamics（改进版 DreamerV3）",
+  "generation_modality": "BEV + latent",
+  "conditioning": "action-conditioned（动作条件下的状态转移预测）",
+  "rollout_horizon": "多步想象回合（具体步数未详述）[uncertain]",
+  "controllability": "trajectory（通过安全评分引导想象轨迹的安全性）",
+  "downstream_use": "RL training（离线安全策略学习）",
+  "fidelity_metrics": "论文展示世界模型想象的 BEV 图像准确性分析，但未报告 FID/FVD 等标准指标 [uncertain]",
+  "architecture": "DreamerV3 改进版：包含观测编码器 q_θ(z|h,x)、动态预测器 p_θ(z'|h)、序列模型 f_θ(h,z,a)、解码器 p_θ(x|h,z)、以及奖励/代价/安全分数预测头",
+  "temporal_consistency": "yes（序列模型 f_θ 维护隐状态跨时间步一致性）",
+
+  "il_paradigm": "BC（作为 baseline 之一，非本文方法）",
+  "expert_data_source_il": "离线数据集",
+  "distribution_shift_handling": "世界模型想象回合隐式缓解分布偏移",
+  "policy_architecture": "MLP（actor-critic 网络）[uncertain]",
+  "temporal_modeling": "RNN / GRU（DreamerV3 序列模型 f_θ）",
+
+  "reward_type": "VLM-evaluated + world-model-predicted",
+  "reward_granularity": "dense（每步安全评分）",
+  "reward_aggregation": "constrained（拉格朗日乘子约束 + 安全分加权）",
+  "reward_source": "VLM-feedback（CLIP 余弦相似度安全评分）",
+  "reward_space": "language-space（CLIP 文本-图像对齐空间）",
+  "reward_automation_level": "semi-auto（安全文本提示需人工设计，评分计算自动）",
+  "reward_robustness": "domain-shift（更大 CLIP 模型 bigG 在复杂场景中更鲁棒）",
+
+  "foundation_model_role": "safety-teacher（VLM 作为安全评分教师指导世界模型和策略学习）",
+  "foundation_model_used": "CLIP（测试了多种变体，bigG 表现最佳）",
+  "vlm_inference_mode": "offline-annotation（离线为数据集标注安全评分，训练时由世界模型预测）",
+
+  "uncertain": [
+    "action_space",
+    "expert_data_source",
+    "collision_rate",
+    "output_representation",
+    "rollout_horizon",
+    "fidelity_metrics",
+    "policy_architecture"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2505.16377",
+    "https://github.com/ys-qu/vlm-safe",
+    "https://www.themoonlight.io/en/review/vl-safe-vision-language-guided-safety-aware-reinforcement-learning-with-world-models-for-autonomous-driving",
+    "https://ys-qu.github.io/vlsafe-website/"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv abs 2505.16377 摘要 + themoonlight.io 文献综述",
+    "method_summary": "themoonlight.io 文献综述: 安全评分公式 p_t^VLM = cosine_similarity(CLIP_I(I_t), CLIP_T(T_t)); 策略加权 w = ĥ_p(s)·exp(β₁A_r(s,a)) + (1-ĥ_p(s))·exp(-β₂A_c(s,a))",
+    "architecture": "themoonlight.io: 世界模型组件 q_θ(z|h,x), p_θ(z'|h), f_θ(h,z,a), p_θ(x|h,z), p_θ(p|h,z)",
+    "baselines": "themoonlight.io: PPO, SAC, DQN, BC, CQL, IQL, DreamerV3, FSOP",
+    "metrics": "themoonlight.io: Return, Cost, CR, TCF, DCF, CS; 消融 VL-SAFE-NC, VL-SAFE-NCNL",
+    "foundation_model_used": "themoonlight.io: CLIP, bigG 变体在复杂场景中更优",
+    "code_repo": "GitHub ys-qu/vlm-safe: 占位仓库, 12 stars, 代码未公开"
+  }
+}

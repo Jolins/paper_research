@@ -1,0 +1,143 @@
+{
+  "title": "DiffusionDriveV2: Reinforcement Learning-Constrained Truncated Diffusion Modeling in End-to-End Autonomous Driving",
+  "authors": [
+    "Jialv Zou",
+    "Shaoyu Chen",
+    "Bencheng Liao",
+    "Zhiyu Zheng",
+    "Yuehao Song",
+    "Lefei Zhang",
+    "Qian Zhang",
+    "Wenyu Liu",
+    "Xinggang Wang"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2025",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2512.07745",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2512.07745",
+  "code_repo": "https://github.com/hustvl/DiffusionDriveV2",
+  "project_page": null,
+  "problem_type": "方法论文",
+  "task": "端到端自动驾驶规划（end-to-end autonomous driving）",
+  "key_contribution": "提出双层 GRPO（Intra-Anchor GRPO + Inter-Anchor Truncated GRPO）对 diffusion 驾驶策略进行 RL 约束微调，结合 scale-adaptive 乘性探索噪声，解决 diffusion 模型在模仿学习中的多样性-质量困境，在 NAVSIM v1 上达到 91.2 PDMS、NAVSIM v2 上达到 85.5 EPDMS 的 SOTA。",
+  "research_question": "如何在保持 diffusion 模型多模态轨迹生成能力的同时，通过 RL 约束消除低质量模式、探索更优轨迹，从而解决 imitation learning 导致的多样性-质量困境？",
+  "learning_paradigm": "hybrid（IL 预训练 + RL 微调）",
+  "modality": "multi-modal（camera 图像 + LiDAR BEV 栅格化表示）",
+  "method_summary": "DiffusionDriveV2 基于 DiffusionDrive（CVPR 2025 Highlight）的截断扩散模型框架，引入 RL 约束解决 IL 训练中的多样性-质量困境。核心创新包含三点：(1) scale-adaptive 乘性探索噪声，替代传统加性高斯噪声，使探索轨迹在不同尺度下保持平滑性和结构完整性；(2) Intra-Anchor GRPO，在单个 anchor 生成的 G 条轨迹内进行组相对优势估计，避免跨意图（如直行 vs 转弯）的不当比较导致模式坍缩；(3) Inter-Anchor Truncated GRPO，跨 anchor 进行全局优势评估，将负优势截断为 0、碰撞设为 -1，形成非对称奖励机制。训练分两阶段：Stage 1 用 RL 约束微调 diffusion 策略 10 epochs，Stage 2 训练模式选择器 20 epochs。使用 20 个 K-Means 聚类的轨迹 anchor 和仅 2 步去噪推理。",
+  "dataset": "NAVSIM v1 和 NAVSIM v2（基于 OpenScene 构建，OpenScene 是 nuPlan 数据集的紧凑版本）",
+  "metrics": {
+    "NAVSIM_v1": {
+      "DiffusionDriveV2_ResNet34": {
+        "PDMS": 91.2,
+        "NC": 98.3,
+        "DAC": 97.9,
+        "TTC": 94.8,
+        "Comfort": 99.9,
+        "EP": 87.5
+      },
+      "DiffusionDrive_ResNet34": {
+        "PDMS": 88.1
+      },
+      "DIVER": {
+        "PDMS": 88.3
+      },
+      "DriveSuprim_ResNet34": {
+        "PDMS": 89.9
+      },
+      "来源": "Table 1"
+    },
+    "NAVSIM_v2": {
+      "DiffusionDriveV2_ResNet34": {
+        "EPDMS": 85.5,
+        "NC": 97.7,
+        "DAC": 96.6,
+        "DDC": 99.2,
+        "TL": 99.8,
+        "EP": 88.9,
+        "TTC": 97.2,
+        "LK": 96.0,
+        "HC": 97.8,
+        "EC": 91.0
+      },
+      "DriveSuprim": {
+        "EPDMS": 83.1
+      },
+      "ARTEMIS": {
+        "EPDMS": 83.1
+      },
+      "来源": "Table 2"
+    },
+    "多样性-质量权衡": {
+      "DiffusionDriveV2": {
+        "Diversity": 30.3,
+        "PDMS@1": 94.9,
+        "PDMS@5": 91.1,
+        "PDMS@10": 84.4
+      },
+      "DiffusionDrive": {
+        "Diversity": 42.3,
+        "PDMS@1": 93.5,
+        "PDMS@5": 84.3,
+        "PDMS@10": 75.3
+      },
+      "来源": "Table 3"
+    }
+  },
+  "baselines": [
+    "DiffusionDrive（CVPR 2025 Highlight，88.1 PDMS）",
+    "DIVER（RL-based，88.3 PDMS）",
+    "DriveSuprim（ResNet-34，89.9 PDMS）",
+    "ARTEMIS（NAVSIM v2，83.1 EPDMS）",
+    "Transfuser",
+    "UniAD"
+  ],
+  "code_available": "yes",
+  "limitations": "论文未显式列出局限性章节。隐含局限包括：依赖 NAVSIM 非反应式仿真评估，未在真实世界或全反应式闭环仿真器中验证；多样性指标从 42.3 降至 30.3，说明 RL 约束在提升质量的同时一定程度上牺牲了生成多样性。",
+  "rl_paradigm": "online RL（基于 GRPO 的在线策略优化，REINFORCE 风格梯度）",
+  "policy_type": "diffusion policy（truncated diffusion model，基于高斯混合模型 GMM 先验的截断扩散策略）",
+  "reward_design": "基于 PDMS 子指标的隐式 reward（碰撞罚分 -1，非碰撞用组相对优势截断）",
+  "reward_components": "碰撞检测（collision=-1 硬罚分）、组相对优势（基于轨迹评估指标的归一化优势），inter-anchor 层级将负优势截断为 0，仅保留正向改进信号。",
+  "reward_conflict_handling": "通过双层 GRPO 架构处理：Intra-Anchor 层在同一驾驶意图内比较避免意图冲突；Inter-Anchor 层用截断机制（负优势归零）避免不同意图间的不当比较。",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "scale-adaptive 乘性探索噪声：替代传统加性高斯噪声，噪声与轨迹尺度成比例缩放，保持探索轨迹的平滑性和结构完整性。最小去噪标准差设为 0.04 防止熵坍缩。",
+  "action_space": "trajectory（轨迹 waypoint 序列 τ={(x_n, y_n)}，8 个 waypoint 覆盖 4 秒规划视野，20 个 K-Means 聚类 anchor 定义不同驾驶意图）",
+  "observation_space": "multi-modal 原始传感器（3 张裁剪的前向相机图像 1024×256 + LiDAR 点云的 BEV 栅格化表示）",
+  "expert_data_source": "human driving（NAVSIM / OpenScene 数据集，来自 nuPlan 真实人类驾驶日志）",
+  "simulator_or_real_world": "NAVSIM（基于 OpenScene/nuPlan 的非反应式闭环仿真评测）",
+  "closed_loop_eval": "yes",
+  "driving_score": "NAVSIM v1 PDMS 91.2 / NAVSIM v2 EPDMS 85.5（Table 1 & Table 2）",
+  "route_completion": "EP（Ego Progress）：NAVSIM v1 为 87.5，NAVSIM v2 为 88.9（Table 1 & Table 2）",
+  "collision_rate": "NC（No At-Fault Collisions）：NAVSIM v1 为 98.3，NAVSIM v2 为 97.7（Table 1 & Table 2）",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "no（4 秒规划视野，8 个 waypoint）",
+  "data_source_type": "real-world logs（NAVSIM / OpenScene，来自 nuPlan 真实驾驶日志）",
+  "data_scale": "1,192 个训练场景（navtrain split），batch size 512，训练 10 epochs",
+  "training_efficiency_metric": "仅需 2 步去噪推理；RL 微调阶段 10 epochs，模式选择器 20 epochs；8 块 NVIDIA L20 GPU",
+  "reward_design_method": "hand-crafted（基于 PDMS 子指标的碰撞罚分和截断优势机制）",
+  "world_model_type": "none",
+  "sim_platform": "NAVSIM",
+  "curriculum_strategy": "none",
+  "open_source_status": "code / model（代码和模型权重均已在 GitHub 和 Hugging Face 发布，Apache 2.0 协议）",
+  "uncertain": [
+    "intervention_rate"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2512.07745",
+    "https://arxiv.org/html/2512.07745",
+    "https://github.com/hustvl/DiffusionDriveV2",
+    "https://www.themoonlight.io/en/review/diffusiondrivev2-reinforcement-learning-constrained-truncated-diffusion-modeling-in-end-to-end-autonomous-driving",
+    "https://www.emergentmind.com/topics/diffusiondrivev2"
+  ],
+  "_evidence": {
+    "NAVSIM_v1_metrics": "Table 1, 论文原文 (PDMS 91.2, NC 98.3, DAC 97.9, TTC 94.8, Comfort 99.9, EP 87.5)",
+    "NAVSIM_v2_metrics": "Table 2, 论文原文 (EPDMS 85.5)",
+    "diversity_quality_tradeoff": "Table 3, 论文原文 (Diversity 30.3, PDMS@1 94.9, PDMS@5 91.1, PDMS@10 84.4)",
+    "ablation_exploration_noise": "Table 4, 论文原文 (Multiplicative 90.1 vs Additive 89.7 PDMS)",
+    "ablation_intra_anchor_grpo": "Table 5, 论文原文 (+0.9 PDMS gain)",
+    "ablation_inter_anchor_grpo": "Table 6, 论文原文 (+0.6 PDMS gain)",
+    "improvement_over_DiffusionDrive": "论文原文 (+3.1 PDMS, +5.3 EP over DiffusionDrive)",
+    "improvement_over_DIVER": "论文原文 (+2.9 PDMS over DIVER)"
+  }
+}

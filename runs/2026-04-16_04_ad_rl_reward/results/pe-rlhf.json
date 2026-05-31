@@ -1,0 +1,101 @@
+{
+  "title": "Trustworthy Human-AI Collaboration: Reinforcement Learning with Human Feedback and Physics Knowledge for Safe Autonomous Driving",
+  "authors": ["Zilin Huang", "Zihao Sheng", "Sikai Chen"],
+  "year": 2025,
+  "venue": "Transportation Research Part C: Emerging Technologies",
+  "venue_tier": "tier_2",
+  "arxiv_id": "2409.00858",
+  "doi": "10.1016/S0968-090X(25)00266-9",
+  "url": "https://arxiv.org/abs/2409.00858",
+  "code_repo": "https://github.com/zilin-huang/PE-RLHF",
+  "project_page": "https://www.huang-zilin.com/PE-RLHF-website/",
+
+  "problem_type": "方法论文",
+  "task": "城市/高速公路自动驾驶（含车道保持、换道、避障等多场景）",
+  "key_contribution": "提出 PE-RLHF 框架，首次将物理模型（IDM+MOBIL 交通流模型）与人类反馈协同融入 RL 训练循环，采用 reward-free 的代理价值函数捕获人类偏好，并通过动态动作选择机制在人类反馈质量退化时提供可信的安全性能下界。",
+  "research_question": "如何在人类反馈质量不完美甚至退化的条件下，仍能学到安全、高效、可泛化的自动驾驶策略？",
+
+  "learning_paradigm": "RL + human-in-the-loop（hybrid）",
+  "modality": "multi-modal（结构化状态向量：自车信息 + 周围车辆信息 + 道路环境信息）",
+  "method_summary": "PE-RLHF 框架包含三个核心组件：(1) 物理增强人机协作范式（PE-HAI），在人类介入时通过集成 Q 网络动态选择人类动作或物理模型（IDM+MOBIL）动作中 Q 值更高者；(2) Reward-free 价值网络学习，使用代理 Q 函数从混合行为策略中捕获人类偏好而非手动设计奖励函数；(3) 最小干预机制，显式优化以降低人类认知负担。理论上证明了混合行为策略回报的界以及人机共控下状态分布偏移的约束。",
+
+  "dataset": "MetaDrive 仿真环境（50 个不同训练地图），专家演示数据集约 49,000 个 transition（100% 成功率，episodic return 388.16，safety violation rate 0.03）",
+  "metrics": "主要指标：episodic return（回合回报）、episodic safety cost（回合安全代价）、success rate（成功率）、safety violation rate（安全违规率）。PE-RLHF 在所有指标上达到 SOTA 表现，训练数据需求减少 74%，训练时间仅需 1 小时（对比传统 RL 的 30+ 小时）。episodic safety cost 为 0.47（来源：项目主页）。",
+  "baselines": "RL 方法：SAC、PPO；Safe RL 方法：PPO-Lag、SAC-Lag；离线 RL/IL 方法：BC、CQL；示范学习方法：GAIL、IWR、HG-DAgger；在线 RLHF 方法：HACO",
+
+  "code_available": "yes",
+  "limitations": "物理模型（IDM+MOBIL）能处理大部分常规驾驶场景但对长尾事件的覆盖有限；安全性保证受限于物理模型本身的精度范围；当前框架专注于驾驶策略学习，尚未扩展到更广泛的安全关键领域。",
+
+  "rl_paradigm": "online RL（human-in-the-loop）",
+  "policy_type": "actor-critic（集成 Q 网络 + 策略网络）",
+  "reward_design": "reward-free（代理价值函数）+ 物理模型约束",
+  "reward_components": "无显式 reward 分量——采用 reward-free 方法，通过代理 Q 函数直接从混合行为策略（人类介入 + 物理模型 + 智能体探索）中学习价值估计，隐式涵盖安全性、效率、人类偏好对齐等目标。",
+  "reward_conflict_handling": "通过动态动作选择机制（集成 Q 网络投票）实现人类反馈与物理模型之间的冲突消解：当人类动作的集成 Q 值均值超过物理动作的集成 Q 值均值达到阈值 ε_select 时才采纳人类动作，否则回退到物理模型动作，确保安全性下界。",
+  "curriculum_design": "三阶段评估策略：(1) Warmup 阶段（专家演示或人类演示热启动）；(2) 联合训练阶段（人类介入协同训练）；(3) 部署评估阶段。支持专家策略热启动和人类演示热启动两种方式。",
+  "exploration_strategy": "熵正则化探索（entropy regularization），在维持探索多样性的同时保持安全约束。",
+
+  "action_space": "连续（油门/转向控制命令）",
+  "observation_space": "结构化向量（vectorized）：包含自车状态、周围车辆信息、道路环境信息",
+  "expert_data_source": "human driving + rule-based planner（物理模型 IDM+MOBIL 作为规则规划器）",
+  "simulator_or_real_world": "MetaDrive",
+  "closed_loop_eval": "yes",
+  "driving_score": "未直接报告 driving score；报告 episodic return（专家基准 388.16）和 episodic safety cost（PE-RLHF 为 0.47）",
+  "route_completion": "未直接报告",
+  "collision_rate": "通过 safety violation rate 衡量（专家基准 0.03），PE-RLHF 显著低于传统 RL 和 Safe RL baselines",
+  "intervention_rate": "框架显式优化最小化人类干预率，具体数值在敏感性分析中随干预频率参数变化",
+  "long_horizon_planning": "未提及",
+
+  "planning_paradigm": "end-to-end（直接从观测到控制）",
+  "input_representation": "vectorized scene（结构化状态向量）",
+  "output_representation": "control commands（油门、转向等连续控制指令）",
+  "safety_mechanism": "rule-based fallback（物理模型 IDM+MOBIL 作为安全兜底）+ learned constraint（集成 Q 网络动态选择机制提供安全下界）",
+  "interpretability": "集成 Q 网络的动作选择过程提供一定可解释性（可观察何时人类动作被物理模型动作替代），但无显式注意力图或语言解释",
+
+  "reward_type": "learned（reward-free proxy value function）",
+  "reward_granularity": "dense（代理 Q 函数在每步提供价值估计）",
+  "reward_aggregation": "single（统一的代理价值函数，无需显式分量聚合）",
+  "reward_source": "human-preference + physics-model（人类介入反馈 + IDM/MOBIL 物理模型共同塑造价值函数）",
+  "reward_space": "observation-space（基于状态-动作对的 Q 值估计）",
+  "reward_automation_level": "semi-auto（需要人类在线介入提供反馈信号，但无需手动设计奖励函数）",
+  "reward_robustness": "reward-hacking-mitigation（集成 Q 网络减少价值估计偏差/方差）+ domain-shift（在 50 个不同地图上训练测试泛化性）+ 对人类反馈质量退化的鲁棒性（测试了 60%、80%、100% 三种人类导师熟练度水平）",
+
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+
+  "model_type": "不适用（非世界模型论文）",
+  "generation_modality": "不适用",
+  "conditioning": "不适用",
+  "downstream_use": "不适用",
+  "architecture": "不适用（RL actor-critic 架构，非生成模型）",
+
+  "il_paradigm": "不适用（非纯 IL 方法，但 warmup 阶段使用 BC 热启动）",
+  "expert_data_source_il": "human + privileged planner（warmup 阶段）",
+  "distribution_shift_handling": "不适用（在线 RL 方法无 IL 分布偏移问题）",
+  "policy_architecture": "MLP（集成 Q 网络 + 策略网络，具体架构细节参见代码实现）",
+  "temporal_modeling": "未明确提及时序建模方式",
+
+  "uncertain": [
+    "doi（从 ScienceDirect URL 推断，可能不完全准确）",
+    "metrics（完整数值对比表未能从 HTML 版本获取，episodic safety cost 0.47 来自项目主页摘要）",
+    "observation_space（论文提及包含自车/周围车辆/道路信息，但具体维度未在可获取内容中明确）",
+    "policy_architecture（具体网络结构细节需参考代码实现）"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2409.00858",
+    "https://arxiv.org/html/2409.00858v2",
+    "https://github.com/zilin-huang/PE-RLHF",
+    "https://www.huang-zilin.com/PE-RLHF-website/",
+    "https://www.sciencedirect.com/science/article/abs/pii/S0968090X25002669"
+  ],
+  "_evidence": {
+    "venue": "ScienceDirect 页面确认发表于 Transportation Research Part C",
+    "code_repo": "GitHub 仓库包含完整代码，MIT 许可，使用 MetaDrive 环境",
+    "reward_design": "论文 Section 4-5 详述 reward-free proxy value function 方法",
+    "baselines": "GitHub README 列出全部 baseline 实现：SAC/PPO/PPO-Lag/SAC-Lag/BC/CQL/GAIL/IWR/HG-DAgger/HACO",
+    "expert_data": "GitHub README: '100% success rate, 388.16 episodic return, 0.03 safety violation rate, approximately 49,000 transitions'",
+    "training_efficiency": "项目主页: '训练数据需求减少 74%，训练时间仅需 1 小时'",
+    "human_quality_robustness": "论文 Section 6.7 敏感性分析测试了 60%/80%/100% 人类导师熟练度",
+    "physics_model": "论文 Section 3 详述 IDM（纵向）和 MOBIL（横向）交通流模型集成"
+  }
+}

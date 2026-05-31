@@ -1,0 +1,91 @@
+{
+  "title": "Revisiting Entropy in Reinforcement Learning for Large Reasoning Models",
+  "authors": [
+    "Renren Jin",
+    "[其余 8 位作者 uncertain]"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint (2511.05993)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2511.05993",
+  "url": "https://arxiv.org/abs/2511.05993",
+  "code_repo": "[uncertain: 论文摘要未披露仓库]",
+  "author_lab": "Xiaomi AI / TJU [uncertain: 候选搜索中提及的机构，具体完整列表需查 PDF]",
+  "problem_type": "系统 ablation / entropy 收敛动力学研究",
+  "key_contribution": "系统分析 RLVR 训练中的 entropy collapse 现象，识别三大影响因素：(1) **Clipping thresholds** — clipping 上下限如何影响 entropy 动态；(2) **Off-policy update 数量** — 每个 rollout 被重复使用的次数；(3) **Data diversity** — 训练 prompt 的多样性。论文提出 **Positive-Advantage Reweighting** 作为新的 entropy 正则方法。同时揭示 entropy collapse 与 calibration miscalibration 的强相关（不是正则化太强，而是策略过度自信）。是 DAPO Clip-Higher 之后 entropy 机制最系统的实证研究。",
+  "research_question": "RLVR 训练中为什么 entropy 会崩溃？影响 entropy 动态的主要因素是什么？如何区分 'exploration collapse' 与 'miscalibration' 两种问题？",
+  "improvement_axis": [
+    "advantage_normalization",
+    "clipping",
+    "sampling"
+  ],
+  "learning_paradigm": "RLVR (rule-based verifiable reward)",
+  "method_summary": "本文不是新算法，而是系统 ablation 研究。方法学上：(1) 在固定 base model / 固定 reward 框架下，系统扫描 **clipping thresholds** (上下限)、**off-policy update 次数 per rollout**、**data diversity level** 三大维度；(2) 跟踪 entropy 动态曲线、benchmark 性能、calibration 指标；(3) 分析 entropy collapse 与 miscalibration 的相关性；(4) 提出 **Positive-Advantage Reweighting** — 一种对正 advantage token 按其概率 reweight 的方法，作为 entropy 正则替代。发现：用精心选择的 600 问题训练可与 17000 问题效果相当（数据多样性比数据量更重要）。",
+  "base_algorithm": "GRPO 家族 (作为 ablation 底座)",
+  "advantage_computation": "group-relative (mean-std)，外加 Positive-Advantage Reweighting",
+  "importance_ratio_level": "token-level",
+  "clip_strategy": "对 clipping thresholds 的上下限做系统 ablation，研究对 entropy 动态的影响",
+  "loss_aggregation": "[uncertain]",
+  "kl_handling": "[uncertain]",
+  "sampling_strategy": "ablate off-policy update 次数 per rollout",
+  "critic_used": "no (critic-free RLVR 框架)",
+  "reward_source": "rule-based verifiable",
+  "entropy_regularization": "**Positive-Advantage Reweighting** — 核心提案，对正 advantage token 按概率重加权以控制 entropy",
+  "base_model": "[uncertain: 具体 base model 未在 abstract 披露]",
+  "benchmark_suite": [
+    "跨多个数学 / reasoning benchmark [uncertain: 具体列表需查 PDF]"
+  ],
+  "headline_metric": "600 精选问题可匹配 17000 问题的训练效果；entropy collapse 与 miscalibration 强相关 [uncertain: 具体 benchmark 数值需查 PDF]",
+  "vs_grpo_delta": "[uncertain: ablation 论文，不直接对比 SOTA delta]",
+  "baselines": [
+    "vanilla GRPO / DAPO",
+    "[uncertain]"
+  ],
+  "training_steps": "[uncertain]",
+  "compute_cost": "600 问题 vs 17000 问题的对比是本文核心效率 claim",
+  "stability_issue_addressed": "**Entropy collapse** 在 RLVR 训练中的根源诊断：不是正则太强，而是 clipping / off-policy / data diversity 三因素的组合效应；同时 miscalibration (策略过度自信) 与 entropy collapse 是同一现象的两个侧面。",
+  "effective_tricks": [
+    "Clipping thresholds 精细调节 (上下限非对称)",
+    "限制 off-policy update 次数 per rollout",
+    "数据多样性 > 数据量 (600 > 17000 的说法)",
+    "Positive-Advantage Reweighting 作为新 entropy 正则"
+  ],
+  "ineffective_tricks": [
+    "盲目增加 training data 量 (17000 ≤ 精选 600 的效果)",
+    "简单的 entropy bonus (传统方法) — 与 miscalibration 不兼容",
+    "[uncertain: 完整 negative results 列表需查 PDF]"
+  ],
+  "ablation_dimensions": [
+    "clipping thresholds (上下限独立扫描)",
+    "off-policy update count per rollout",
+    "data diversity (600 vs 17000 prompts)",
+    "entropy regularization 方法",
+    "calibration metrics (ECE) 与 entropy 相关性"
+  ],
+  "reproducibility": "[uncertain]",
+  "follow_up_citation_count": "[uncertain]",
+  "uncertain": [
+    "code_repo",
+    "author_lab",
+    "loss_aggregation",
+    "kl_handling",
+    "base_model",
+    "benchmark_suite",
+    "headline_metric",
+    "vs_grpo_delta",
+    "training_steps",
+    "ineffective_tricks",
+    "reproducibility",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2511.05993",
+    "https://arxiv.org/pdf/2511.05993",
+    "https://huggingface.co/papers/2511.05993"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2511.05993 Abstract：三大因素 'clipping thresholds / number of off-policy updates / diversity of training data'",
+    "entropy_regularization": "arXiv 2511.05993 Abstract：提出 Positive-Advantage Reweighting 方法",
+    "stability_issue_addressed": "arXiv 2511.05993 Abstract：分析 entropy 与 response diversity / calibration / performance 的相关性"
+  }
+}

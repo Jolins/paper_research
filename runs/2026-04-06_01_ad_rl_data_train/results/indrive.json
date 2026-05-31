@@ -1,0 +1,116 @@
+{
+  "title": "InDRiVE: Reward-Free World-Model Pretraining for Autonomous Driving via Latent Disagreement",
+  "authors": [
+    "Feeza Khan Khanzada",
+    "Jaerock Kwon"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2025",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2512.18850",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2512.18850",
+  "code_repo": null,
+  "project_page": null,
+  "problem_type": "方法论文",
+  "task": "urban driving（城市自动驾驶：车道保持与碰撞规避）",
+  "key_contribution": "提出基于 DreamerV3 的 reward-free 预训练框架 InDRiVE，利用潜在集成分歧（latent ensemble disagreement）作为内在动机信号驱动无奖励探索，在 CARLA 中仅用 500k 环境步预训练即可实现 zero-shot 迁移到未见城镇，并以 10k 步 few-shot 微调达到接近任务专训 DreamerV3 的性能，同时泛化能力显著更强。",
+  "research_question": "能否通过纯内在动机驱动的 reward-free 世界模型预训练，学习到可复用的驾驶潜在表示，从而消除对手工任务奖励的依赖，并实现 zero-shot / few-shot 迁移到新环境和新任务？",
+  "learning_paradigm": "hybrid（reward-free 内在动机预训练 + 少量外在奖励微调）",
+  "modality": "camera（128x128 前视语义分割图像）",
+  "method_summary": "InDRiVE 基于 DreamerV3 的循环状态空间模型（RSSM）构建世界模型，采用 32x32 离散随机潜在变量。预训练阶段使用 K=8 的集成前向预测器，以预测下一时刻随机潜在状态的方差作为潜在分歧（Latent Disagreement）内在奖励信号，驱动想象空间中的 actor-critic 探索策略学习。预训练完成后冻结世界模型参数，仅用 10k 步外在奖励微调任务策略和价值网络，实现 few-shot 下游任务适配。该方法同时对比了 ICM 和 RND 两种替代内在动机方案，证明潜在分歧在驾驶场景中的优越性。",
+  "dataset": "CARLA 0.9.15 仿真环境（Town01 训练，Town02 测试迁移；车辆密度 5/10/20；10 Hz 控制频率；1000 步/回合）",
+  "metrics": {
+    "zero_shot_success_rate": {
+      "InDRiVE_Town01_avg": "75.65%",
+      "InDRiVE_Town02_avg": "73.20%",
+      "generalization_gap": "2.45 个百分点",
+      "ICM_Town01_avg": "62.58%",
+      "ICM_Town02_avg": "48.61%",
+      "ICM_gap": "13.97 个百分点",
+      "RND_Town01_avg": "68.58%",
+      "RND_Town02_avg": "55.83%",
+      "RND_gap": "12.75 个百分点"
+    },
+    "few_shot_lane_following": {
+      "InDRiVE_Town01": "97.59%",
+      "InDRiVE_Town02": "93.67%",
+      "InDRiVE_gap": "3.92 个百分点",
+      "DreamerV3_Town01": "100%",
+      "DreamerV3_Town02": "89.01%",
+      "DreamerV3_gap": "10.99 个百分点"
+    },
+    "few_shot_collision_avoidance": {
+      "InDRiVE_Town01": "96.43%",
+      "InDRiVE_Town02": "94.78%",
+      "InDRiVE_gap": "1.65 个百分点（所有方法中最小）"
+    },
+    "来源": "Table III（zero-shot）, Table IV（few-shot 车道保持）, Table V（few-shot 碰撞规避）, Table VI（平均 zero-shot 汇总）"
+  },
+  "baselines": [
+    "DreamerV3（从零开始使用任务奖励训练 510k 步）",
+    "DreamerV3 + ICM（潜在空间内在好奇心模块）",
+    "DreamerV3 + RND（潜在空间随机网络蒸馏）"
+  ],
+  "code_available": "no",
+  "limitations": "1) 仅在 CARLA Town01 到 Town02 的迁移上验证，未涉及更多城镇或真实世界；2) 观测仅使用语义分割图像而非原始 RGB；3) 采用简化的离散控制空间（3x3=9 个动作）；4) 结果应被视为城镇/布局迁移下的受控实验证据，而非完整驾驶系统的评估；5) 未提供 GPU 型号和训练时间等硬件细节。",
+  "rl_paradigm": "model-based RL（基于 DreamerV3 世界模型的 imagination-based RL + 内在动机探索）",
+  "policy_type": "actor-critic（DreamerV3 风格的想象空间 actor-critic，预训练探索策略 + 微调任务策略）",
+  "reward_design": "混合（预训练阶段为纯内在奖励 / 微调阶段为手工设计外在奖励）",
+  "reward_components": [
+    "内在奖励：潜在分歧（Latent Disagreement）= K 个集成预测器对下一潜在状态预测方差的均值",
+    "外在奖励-航点进度（waypoint progress，车道保持权重 1.0 / 碰撞规避权重 0.5）",
+    "外在奖励-速度跟踪（speed tracking，车道保持 0.05 / 碰撞规避 0.03）",
+    "外在奖励-车道保持惩罚（lane keeping penalty，车道保持 2.0 / 碰撞规避 1.0）",
+    "外在奖励-碰撞惩罚（collision penalty，车道保持 30.0 / 碰撞规避 80.0）",
+    "外在奖励-到达目的地奖励（destination bonus = 100）",
+    "外在奖励-时间惩罚（0.01）",
+    "外在奖励-横向速度惩罚（上限 0.5 m/s）"
+  ],
+  "reward_conflict_handling": "分阶段处理：预训练阶段仅使用内在奖励（无冲突）；微调阶段使用加权求和的多分量外在奖励，通过手动调整权重平衡安全性与任务进度，车道保持与碰撞规避任务使用不同的权重配置。",
+  "curriculum_design": "隐式课程：预训练期间每 10,000 步随机重采样交通密度（从 {5, 10, 20} 辆车中选取），形成逐步多样化的训练分布。",
+  "exploration_strategy": "潜在集成分歧（Latent Ensemble Disagreement）：使用 K=8 个轻量级前向预测器预测下一步随机潜在状态，以预测方差均值作为认识论不确定性代理和内在奖励信号，驱动策略探索世界模型不确定的状态区域。同时对比了 ICM（前向预测误差）和 RND（随机网络蒸馏）两种替代方案。",
+  "action_space": "离散（steering: {-0.3, 0.0, 0.3} x throttle: {0.0, 0.2, 0.3} x brake: 固定 0.0 = 共 9 个离散动作，10 Hz 控制频率）",
+  "observation_space": "raw sensor（128x128 前视语义分割图像，3 通道 RGB 编码的 CARLA 语义 palette，归一化至 [0,1]；无高级路线指令或特权仿真状态）",
+  "expert_data_source": "none（reward-free 预训练无需专家数据；CARLA TrafficManager 控制非自车车辆）",
+  "simulator_or_real_world": "CARLA（0.9.15 同步模式）",
+  "closed_loop_eval": "yes",
+  "driving_score": null,
+  "route_completion": null,
+  "collision_rate": null,
+  "intervention_rate": null,
+  "long_horizon_planning": "未提及",
+  "data_source_type": "simulator（CARLA 在线交互生成）",
+  "data_scale": "预训练 500k 环境步（Town01）；微调 10k 环境步/任务；评估每配置 50 回合 x 5 随机种子",
+  "training_efficiency_metric": "500k 步 reward-free 预训练 + 10k 步 few-shot 微调即可达到接近 510k 步从零任务训练的性能；zero-shot 泛化差距仅 2.45 个百分点（对比 ICM 13.97 和 RND 12.75）；few-shot 碰撞规避泛化差距仅 1.65 个百分点（所有方法中最小）",
+  "reward_design_method": "hand-crafted（外在奖励为手工设计的加权多分量奖励）+ intrinsic reward（预训练阶段的潜在分歧内在奖励为自动计算）",
+  "world_model_type": "latent（DreamerV3 风格 RSSM：确定性隐状态 h_t + 离散随机潜在 s_t，32 个类别变量 x 32 类，特征表示 u_t = [h_t; s_t]）",
+  "sim_platform": "CARLA（0.9.15）",
+  "curriculum_strategy": "none（无显式课程策略，但交通密度每 10k 步随机重采样可视为隐式多样化）",
+  "open_source_status": "none",
+  "uncertain": [
+    "doi",
+    "code_repo",
+    "project_page",
+    "driving_score",
+    "route_completion",
+    "collision_rate",
+    "intervention_rate"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2512.18850",
+    "https://arxiv.org/html/2512.18850"
+  ],
+  "_evidence": {
+    "metrics.zero_shot_success_rate": "Table III, Table VI（论文原文）",
+    "metrics.few_shot_lane_following": "Table IV（论文原文）",
+    "metrics.few_shot_collision_avoidance": "Table V（论文原文）",
+    "reward_components": "Table I（论文原文，外在奖励权重配置）",
+    "exploration_strategy": "Section III-B / Equation 3（论文原文，Latent Disagreement 公式）",
+    "action_space": "Section IV-B（论文原文）",
+    "observation_space": "Section IV-B（论文原文）",
+    "method_summary.RSSM": "Section III-A（论文原文）",
+    "method_summary.ensemble": "Section III-B（论文原文，K=8 ensemble）",
+    "data_scale": "Section IV-A（论文原文，500k 预训练 + 10k 微调）"
+  }
+}

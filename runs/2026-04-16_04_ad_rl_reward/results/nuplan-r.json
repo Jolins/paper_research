@@ -1,0 +1,121 @@
+{
+  "paper_info": {
+    "title": "nuPlan-R: A Closed-Loop Planning Benchmark for Autonomous Driving via Reactive Multi-Agent Simulation",
+    "authors": [
+      "Mingxing Peng (HKUST (Guangzhou), Intelligent Transportation Thrust)",
+      "Ruoyu Yao (HKUST (Guangzhou), Robotics and Autonomous Systems Thrust)",
+      "Xusen Guo (HKUST (Guangzhou), Intelligent Transportation Thrust)",
+      "Jun Ma (HKUST (Guangzhou) / HKUST Hong Kong, Senior Member IEEE)"
+    ],
+    "year": 2025,
+    "venue": "arXiv 2025 (预印本)",
+    "venue_tier": "tier_4",
+    "arxiv_id": "2511.10403",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2511.10403",
+    "code_repo": "计划开源 (论文声称 will open-source)",
+    "project_page": null
+  },
+  "research_positioning": {
+    "problem_type": "benchmark",
+    "task": "自动驾驶闭环规划评测 (closed-loop planning evaluation)",
+    "key_contribution": "在 nuPlan 框架中用噪声解耦扩散模型替代传统规则式 IDM 反应式 agent，引入交互感知 agent 选择机制和两个新评测指标 (Success Rate 和 All-Core Pass Rate)，构建更真实的闭环规划 benchmark。实验表明学习型规划器在反应式环境中表现更优，而规则型规划器在 IDM 简化动态中的优势无法泛化。",
+    "research_question": "现有闭环评测基准依赖规则式反应 agent (如 IDM)，缺乏行为多样性和真实人类交互，如何构建更公平、更真实的闭环规划评测环境？"
+  },
+  "method_overview": {
+    "learning_paradigm": "hybrid (扩散模型训练反应式 agent + 评测多种 IL/规则型规划器)",
+    "modality": "multi-modal (vectorized scene representation: agent 状态 + 地图特征)",
+    "method_summary": "nuPlan-R 在 nuPlan 闭环模拟框架中集成学习型反应式多 agent 模拟。核心创新包括：1) 采用 Diffusion Transformer (DiT) 架构的反应式 agent 模型，通过交叉注意力处理向量化场景表示（agent token + 地图特征），使用噪声解耦扩散方法为每个 agent-时间 token 独立分配噪声水平；2) 交互感知 agent 选择机制，综合距离衰减、相对速度和航向差异为每个周围车辆评分，选择 top-k agent 作为反应式 agent，其余使用日志回放；3) 引入 Success Rate (SR) 和 All-Core Pass Rate (PR) 两个新指标补充原有 CLS。ego 车辆和反应式 agent 以 10Hz 同步更新。"
+  },
+  "evaluation": {
+    "dataset": "nuPlan 数据集，使用 Test14-Random 和 Test14-Hard 两个测试集",
+    "metrics": "反应式 agent 质量评估 (Table II): TTC JSD (×10⁻²) 本方法=1.49 vs IDM=6.15; Cluster-Traj. FID 本方法=1.84 vs IDM=2.52; Shannon Entropy 本方法=0.987 vs IDM=0.841; Off-Road 4.79% vs IDM=0.0%; 规划器评测 (Table III, Test14-Random): Diffusion-Planner CLS 88.46 (IDM-R-CLS: 83.21), PlanTF CLS 84.98 (IDM-R-CLS: 78.86), PDM-Closed CLS 90.62 (IDM-R-CLS: 91.64); (Table III, Test14-Hard): Diffusion-Planner CLS 75.70 (IDM-R-CLS: 68.83), PlanTF CLS 73.41 (IDM-R-CLS: 60.34)",
+    "baselines": "反应式 agent 对比: IDM, FDM-N, Nexus, Log-Replay; 规划器评测: Log-Replay, IDM, PDM-Closed, GC-PGP, UrbanDriverOL, RasterModel, PlanTF, Diffusion-Planner, PDM-Hybrid"
+  },
+  "rl_method": {
+    "rl_paradigm": "model-based RL [uncertain — nuPlan-R 本身是评测框架，反应式 agent 使用扩散模型训练，评测的规划器包含 RL 和 IL 方法]",
+    "policy_type": "diffusion policy (反应式 agent 使用 Diffusion Transformer) / 其他 (被评测的规划器涵盖多种类型)",
+    "reward_design": "手工设计的多目标评估体系：Closed-Loop Score (CLS) 聚合安全性、舒适度、碰撞时间、进度效率等子指标；新增 Success Rate (SR) 和 All-Core Pass Rate (PR)",
+    "reward_components": "安全性: 碰撞检测 (ego-other collision, other-other collision)；舒适度: 加速度/jerk 约束；效率: 进度效率 (progress efficiency)；碰撞时间: TTC；合规性: off-road 检测、wrong-way 检测",
+    "reward_conflict_handling": "CLS 使用多子指标聚合（加权求和方式继承自 nuPlan 原始框架）；SR 和 PR 提供补充视角",
+    "curriculum_design": "未涉及",
+    "exploration_strategy": "不适用 (评测框架)"
+  },
+  "driving_specific": {
+    "action_space": "trajectory (规划器输出轨迹)",
+    "observation_space": "vectorized (向量化场景表示: agent 状态 [位置、速度、航向、尺寸] + 地图特征 [车道、交叉口])",
+    "expert_data_source": "human driving (nuPlan 真实驾驶数据) + rule-based planner (IDM / PDM-Closed)",
+    "simulator_or_real_world": "nuPlan (闭环模拟框架，集成学习型反应式 agent)"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "yes",
+    "driving_score": "CLS (Test14-Random): Diffusion-Planner 88.46, PDM-Closed 90.62, PlanTF 84.98, Log-Replay 94.25; CLS (Test14-Hard): Diffusion-Planner 75.70, PDM-Closed 67.33, PlanTF 73.41, Log-Replay 85.85 (Table III)",
+    "route_completion": null,
+    "collision_rate": "Ego-Other Collision (Table II, 反应式 agent 评估): 本方法 1.45% vs IDM 2.33% vs Log-Replay 1.53%",
+    "intervention_rate": null,
+    "long_horizon_planning": "未提及"
+  },
+  "planning_specific": {
+    "planning_paradigm": "评测框架支持 modular / end-to-end / hybrid 规划器",
+    "input_representation": "vectorized scene (agent 状态 + 地图特征)",
+    "output_representation": "trajectory",
+    "action_space": "trajectory",
+    "safety_mechanism": "CLS 中的碰撞/off-road 惩罚子指标",
+    "interpretability": "none (基础框架不提供可解释性机制)",
+    "simulator_or_real_world": "nuPlan (闭环模拟)",
+    "closed_loop_eval": "yes",
+    "driving_score": "CLS: 见 Table III",
+    "route_completion": null,
+    "collision_rate": "见 Table II 和 Table III"
+  },
+  "world_model_specific": {
+    "model_type": "neural simulator (学习型反应式 agent 实现的多 agent 模拟)",
+    "generation_modality": "BEV (鸟瞰视角轨迹生成)",
+    "conditioning": "action-conditioned (ego planner 动作影响反应式 agent 行为)",
+    "rollout_horizon": "闭环模拟持续整个场景长度 (nuPlan 标准场景)",
+    "controllability": "actor behavior (反应式 agent 行为可通过噪声调度和 agent 选择机制控制)",
+    "downstream_use": "evaluation / closed-loop simulation",
+    "fidelity_metrics": "TTC JSD (×10⁻²): 1.49 (vs IDM 6.15); Cluster-Trajectory FID: 1.84 (vs IDM 2.52); Shannon Entropy: 0.987 (vs IDM 0.841) — Table II",
+    "architecture": "Diffusion Transformer (DiT) + cross-attention + 噪声解耦扩散 (基于 Nexus 框架)",
+    "temporal_consistency": "yes (噪声解耦设计: 逐帧替换机制，低噪声 token 替换为新高噪声帧以适应环境变化)"
+  },
+  "il_method": {
+    "il_paradigm": "BC (被评测的学习型规划器如 GC-PGP, UrbanDriverOL, PlanTF, Diffusion-Planner 使用 IL/BC)",
+    "expert_data_source": "human (nuPlan 真实驾驶数据)",
+    "distribution_shift_handling": "未详述（评测框架层面关注反应式环境对分布偏移的影响）",
+    "policy_architecture": "Transformer (PlanTF) / diffusion (Diffusion-Planner) / GNN (GC-PGP) / CNN (RasterModel) 等多种",
+    "temporal_modeling": "未统一详述"
+  },
+  "uncertain": [
+    "rl_method.rl_paradigm — nuPlan-R 是评测框架，非 RL 方法本身",
+    "code_repo — 论文声称将开源但截至 2026-04-16 检索时状态不确定",
+    "driving_metrics.route_completion — 论文未单独报告 route completion 指标"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2511.10403",
+    "https://arxiv.org/html/2511.10403v1",
+    "https://www.alphaxiv.org/overview/2511.10403",
+    "https://www.themoonlight.io/en/review/nuplan-r-a-closed-loop-planning-benchmark-for-autonomous-driving-via-reactive-multi-agent-simulation"
+  ],
+  "_evidence": {
+    "reactive_agent_quality": "Table II: TTC JSD 1.49 (vs IDM 6.15, Nexus 1.80); FID 1.84 (vs IDM 2.52, Nexus 2.17); Entropy 0.987 (vs IDM 0.841)",
+    "test14_random_results": "Table III (Test14-Random): Diffusion-Planner CLS 88.46 SR 93.63% PR 82.47%; PDM-Closed CLS 90.62 SR 95.40% PR 82.76%; Log-Replay CLS 94.25 SR 97.29% PR 90.73%",
+    "test14_hard_results": "Table III (Test14-Hard): Diffusion-Planner CLS 75.70 SR 84.19% PR 64.70%; PDM-Closed CLS 67.33 SR 80.88% PR 46.69%; PlanTF CLS 73.41 SR 79.41% PR 67.28%",
+    "key_finding": "学习型规划器 (PlanTF, Diffusion-Planner) 在反应式环境中 CLS 提升 (PlanTF: 78.86→84.98, Diffusion-Planner: 83.21→88.46 on Random); 规则型 (PDM-Closed: 91.64→90.62) 和混合型 (PDM-Hybrid: 91.29→90.48) 小幅下降",
+    "interaction_aware_selection": "Section III-C: I_i = w_d·exp(-d_i/d_thresh) + w_v·|v_rel|/max(|v_rel|) + w_h·(1-|cos(Δθ_i)|)",
+    "diffusion_architecture": "Section III-B: Diffusion Transformer (DiT) backbone, Nexus-based, 独立噪声分配 k_{a,t}∈(0,1]",
+    "new_metrics": "Section III-D: SR = CLS > 0 的场景比例; PR = 所有核心子指标 > 0.5 的场景比例"
+  },
+  "reward_type": "rule-based",
+  "reward_granularity": "dense",
+  "reward_source": "hand-crafted",
+  "reward_aggregation": "multiplicative",
+  "reward_space": "observation-space",
+  "reward_automation_level": "fully-manual",
+  "reward_robustness": "不适用（评测基准）",
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+  "code_available": "yes",
+  "limitations": "不适用"
+}

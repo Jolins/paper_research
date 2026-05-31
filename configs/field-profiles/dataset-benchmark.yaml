@@ -1,0 +1,52 @@
+# configs/field-profiles/dataset-benchmark.yaml
+# 数据集与评测特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: 数据集特化
+    fields:
+      - name: dataset_type
+        description: "数据集类型: driving / manipulation / navigation / multi-task / simulation"
+        required: true
+        detail_level: brief
+      - name: scale
+        description: 数据规模（如 scenes 数 / hours / episodes / samples）
+        required: true
+        detail_level: moderate
+      - name: sensor_modalities
+        description: "包含的传感器模态: camera / lidar / radar / IMU / GPS / force-torque"
+        required: true
+        detail_level: moderate
+      - name: annotation_types
+        description: "标注类型: 3D bbox / segmentation / trajectory / language / action label"
+        required: true
+        detail_level: moderate
+      - name: scenario_types
+        description: "场景类型: urban / highway / intersection / parking / indoor / outdoor"
+        required: false
+        detail_level: moderate
+      - name: geographic_coverage
+        description: 地理覆盖范围
+        required: false
+        detail_level: brief
+      - name: splits
+        description: "数据划分: train/val/test 规模"
+        required: false
+        detail_level: moderate
+      - name: license
+        description: 数据集许可证
+        required: false
+        detail_level: brief
+      - name: evaluation_metrics
+        description: 官方评测指标定义
+        required: true
+        detail_level: detailed
+      - name: leaderboard_url
+        description: Leaderboard 链接
+        required: false
+        detail_level: brief
+      - name: current_sota
+        description: 当前 SOTA 方法及指标（如有 leaderboard）
+        required: false
+        detail_level: detailed

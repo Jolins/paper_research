@@ -1,0 +1,122 @@
+{
+  "title": "Free Process Rewards without Process Labels",
+  "authors": [
+    "Lifan Yuan",
+    "Wendi Li",
+    "Huayu Chen",
+    "Ganqu Cui",
+    "Ning Ding",
+    "Kaiyan Zhang",
+    "Bowen Zhou",
+    "Zhiyuan Liu",
+    "Hao Peng"
+  ],
+  "year": 2024,
+  "venue": "ICML 2025",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2412.01981",
+  "url": "https://arxiv.org/abs/2412.01981",
+  "code_repo": "https://github.com/PRIME-RL/ImplicitPRM",
+  "author_lab": "UIUC (Hao Peng 组) + Tsinghua C3I (Zhiyuan Liu / Bowen Zhou / Ning Ding 组) + Shanghai AI Lab",
+
+  "problem_type": "reward 建模 (PRM) — 作为 GRPO/RLOO 的 reward 来源理论基础",
+  "key_contribution": "提出 Implicit PRM：证明只用 response 级 outcome label 训练的 ORM，只要将 reward 参数化为 log π_φ/π_ref，即可在 token 级天然得到 process reward，无需任何 step 级标注或 MCTS rollout。是 PRIME (2502.01456) 作为 GRPO reward 源的直接理论前置，将 PRM 从 '昂贵标注 / MCTS 构造' 解放为 '零新增数据成本'。",
+  "research_question": "能否不依赖 step 级标注或 MCTS 搜索构造的 process supervision，仅用 outcome label 就训练出有效的 process reward model？",
+  "improvement_axis": [
+    "reward_design"
+  ],
+
+  "learning_paradigm": "PRM training (非 RL 本身，而是作为 RL reward 的来源)",
+  "method_summary": "把 outcome reward 参数化为策略与参考模型的 log 似然比 r_φ(y) = β·log[π_φ(y)/π_ref(y)]（DPO 视角）。命题 3.1 证明该参数化下 Q^t_φ(y_<t, y_t) = β·log E[exp(r_φ(y)/β)]，是 outcome reward 在 prefix 下的精确期望。因而 q^t_φ − q^(t-1)_φ = β·log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)] 就是 token 级 process reward——无需 step label 即可获得。作者在 CE / DPO / KTO / NCA 四种 loss 下均验证有效。作为 RL 的 reward 源时（PRIME 使用），只需用 CE loss 训 ORM，前向两次（policy + ref）即可得 token 级密集 reward。",
+  "base_algorithm": "DPO 派生（作为 reward model 训练范式；本身不是 RL 算法）",
+
+  "advantage_computation": "本文不直接做 RL；其输出的 token-level reward r^t_φ = β·log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)] 可被下游 RL (PRIME-style GRPO/RLOO) 用于 per-token advantage，与 outcome baseline 组合；在 PRIME (2502.01456) 中实际采用 group-relative (mean-std) 对 process reward 单独 normalize 后与 outcome advantage 相加",
+  "importance_ratio_level": "N/A (本文为 reward model 训练；下游 PRIME 使用时为 token-level)",
+  "clip_strategy": "N/A (本文非 RL；下游 PRIME 默认沿用 GRPO symmetric clip)",
+  "loss_aggregation": "PRM 训练 loss: L_CE(φ) = -E[(r_o(y)·log σ(r_φ(y))) + (1 - r_o(y))·log(1 - σ(r_φ(y)))]，即标准 cross-entropy over response-level labels",
+  "kl_handling": "通过 β·log(π_φ/π_ref) 参数化自然蕴含隐式 KL 约束（β = 0.05 经验选定）；本文不做显式 KL penalty",
+  "sampling_strategy": "训练数据: 33K 数学 instruction × 8 rollout/instruction（UltraInteract math rollouts），base policy 为 Llama-3.1-8B-Instruct；研究表明 CE loss 即使 1 response/instruction 也能持续提升 generator",
+  "critic_used": "no (本文是 PRM 训练；PRM 本身即替代 value/critic 角色，下游 RL 可 critic-free)",
+  "reward_source": "implicit PRM via DPO-derived log-ratio (只需 outcome label)",
+  "entropy_regularization": "none (非 RL 算法)",
+
+  "base_model": "Llama-3.1-8B-Instruct (PRM 的起点与 reference model)；下游 generator 评估使用三个模型（具体列表见原文 Table 1）",
+  "benchmark_suite": [
+    "MATH-500 (best-of-N reranking 主实验)",
+    "GSM8K",
+    "OlympiadBench",
+    "TheoremQA",
+    "CollegeMath"
+  ],
+  "headline_metric": "Best-of-64 on MATH-500 三 generator 平均: Implicit PRM + DPO = 50.4%；Implicit PRM + CE = 48.4%（不配对数据）；Implicit PRM + NCA = 49.4%；KTO = 45.7%。Math-Shepherd baseline = 47.8%。DPO 变体 '超越 previous SOTA'",
+  "vs_grpo_delta": "本文不直接对比 GRPO（论文范畴是 PRM 训练）。核心量化增益是 vs Math-Shepherd: CE 变体 38.6×–38.8× 更省 FLOPs，DPO 变体在 8 responses 时 146.5× 更省 FLOPs；准确率同时 +2.6pt (DPO) / +0.6pt (CE 不配对)。作为 RL reward 源被 PRIME 接入后，PRIME 自报相对 verifier-only GRPO 在 AIME/AMC/MATH 平均 +2–5pt (见 2502.01456)",
+  "baselines": [
+    "Math-Shepherd (MCTS-based 显式 PRM)",
+    "EurusRM",
+    "ArmoRM",
+    "SkyworkRM",
+    "GRM-Llama",
+    "RLHFlow 系列 PRM",
+    "OmegaPRM (作为概念对照)"
+  ],
+  "training_steps": "33K instructions × 8 responses = 264K response-level samples；相比 Math-Shepherd 的 MCTS 构造节省约 38.8× 数据量",
+  "compute_cost": "相比 Math-Shepherd 38.6×–38.8× 更省 FLOPs (CE 变体)，146.5× 更省 FLOPs (DPO 变体 @ 8 responses)；参考模型前向开销在 Llama-3.1-70B generator 下约占 reward 计算的 9.1%（总 reward 开销 22.2%）",
+
+  "stability_issue_addressed": "解决 process reward 数据获取瓶颈（过度依赖 MCTS 或人工 step 标注）；间接稳定 RL：PRIME 使用后可缓解纯 outcome RL 的稀疏奖励与 entropy collapse 问题",
+  "effective_tricks": [
+    "log-ratio 参数化 r_φ = β·log(π_φ/π_ref) 是 token-level reward 的来源",
+    "CE loss 即使只有 1 response/instruction 也能持续提升 generator（解决 label imbalance）",
+    "scaling responses 比 scaling instructions 更有效（更多 rollout 比更多 prompt 更值得）",
+    "β = 0.05 为经验最优",
+    "majority voting 与 implicit PRM 正交，可直接组合增益",
+    "DPO loss 在配对数据充足时给出最佳 Best-of-N (50.4%)",
+    "CE loss 在数据稀缺时最稳健（下游 PRIME 采用此配置）"
+  ],
+  "ineffective_tricks": [
+    "在 outcome-trained 基础上额外加 Math-Shepherd step label 不带来任何增益（说明 outcome label 已足够）",
+    "加入 off-domain (通用 / 代码) instructions 反而损害数学 PRM 性能（任务相关性重要）",
+    "policy 能力（PRM 对 token 的 likelihood）与 PRM classifier 能力不强相关——KTO 作为 PRM 最弱，但作为 policy 下游提升却是最佳，提示 '强 PRM ≠ 强 policy improver'"
+  ],
+  "ablation_dimensions": [
+    "loss function (CE / DPO / KTO / NCA 四选一)",
+    "数据规模 (instructions × responses)",
+    "有无 step label (对照 Math-Shepherd)",
+    "有无 reference model (实验发现移除 ref 不一定害 implicit PRM)",
+    "任务相关性 (数学 vs 跨域)",
+    "majority voting 组合"
+  ],
+  "reproducibility": "yes (代码 + 训练数据 + 权重均开源: https://github.com/PRIME-RL/ImplicitPRM 与 lifan-yuan/ImplicitPRM 镜像；训练数据 UltraInteract math rollouts 发布于 Hugging Face)",
+  "follow_up_citation_count": "[uncertain] 作为 PRIME (2502.01456) 的直接理论前置被高频引用；PRIME 本身在 2025 年的 GRPO 变体文献（如 GRPO-Zero / DAPO / Qwen3 系列技术报告）中被广泛讨论。精确 Google Scholar 引用数未在本次检索中核实",
+
+  "_sources": [
+    "https://arxiv.org/abs/2412.01981",
+    "https://arxiv.org/html/2412.01981v1",
+    "https://icml.cc/virtual/2025/poster/46278",
+    "https://proceedings.mlr.press/v267/yuan25c.html",
+    "https://openreview.net/forum?id=8ThnPFhGm8",
+    "https://github.com/PRIME-RL/ImplicitPRM",
+    "https://github.com/lifan-yuan/ImplicitPRM",
+    "https://deep-diver.github.io/ai-paper-reviewer/paper-reviews/2412.01981/",
+    "https://c3i.ee.tsinghua.edu.cn/en/publication/lifan_yuan_free-process-rewards-without-process-labels_arxiv2024/",
+    "https://arxiv.org/html/2502.01456v1 (PRIME 交叉验证)"
+  ],
+  "_evidence": {
+    "title": "arxiv 2412.01981 标题 + ICML 2025 proceedings 标题一致",
+    "authors": "arxiv abs 页 + Tsinghua C3I 官方页 + ICML 作者列表交叉确认",
+    "venue": "icml.cc/virtual/2025/poster/46278 + proceedings.mlr.press/v267/yuan25c.html 确认 ICML 2025",
+    "reward_formula": "arxiv html v1 Proposition 3.1 与 PRIME (2502.01456) 交叉引用，两文公式一致: r_φ(y_t) = β log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)]",
+    "base_model_and_data": "GitHub PRIME-RL/ImplicitPRM README 明示 Llama-3.1-8B-Instruct + 33K UltraInteract math rollouts",
+    "headline_metric": "arxiv html v1 Table 1: DPO 50.4% / CE 48.4% / NCA 49.4% / KTO 45.7% / Math-Shepherd 47.8% (三 generator 平均 Best-of-64 MATH-500)",
+    "efficiency_gains": "arxiv html v1 Table / 讨论: 38.6-38.8× FLOPs 节约 (CE)，146.5× (DPO @ 8 responses)",
+    "loss_functions": "arxiv abs + html v1 讨论 CE/DPO/KTO/NCA 四种",
+    "ineffective_tricks": "arxiv html v1 Section 5 讨论：添加 Math-Shepherd step label 无增益；off-domain instruction 有害；KTO 作为 PRM 最弱但 policy 提升最佳",
+    "reproducibility": "GitHub PRIME-RL/ImplicitPRM 与 lifan-yuan/ImplicitPRM README",
+    "prime_integration": "arxiv html 2502.01456v1 PRIME 方法节明示采用 r_φ = β log(π_φ/π_ref) 作为 GRPO reward 源"
+  },
+
+  "uncertain": [
+    "follow_up_citation_count (具体 Google Scholar 数字本次未核实)",
+    "headline_metric 中三个 generator 模型的精确列表（原文 Table 1 未完整 scrape）",
+    "training_steps/compute_cost 中 GPU 小时与节点数（原文未以 A100-hours 统一口径披露）"
+  ]
+}

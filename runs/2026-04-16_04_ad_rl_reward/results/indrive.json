@@ -1,0 +1,149 @@
+{
+  "paper_info": {
+    "title": "InDRiVE: Reward-Free World-Model Pretraining for Autonomous Driving via Latent Disagreement",
+    "authors": [
+      "Feeza Khan Khanzada",
+      "Jaerock Kwon"
+    ],
+    "year": 2025,
+    "venue": "arXiv preprint",
+    "venue_tier": "tier_4",
+    "arxiv_id": "2512.18850",
+    "doi": "10.48550/arXiv.2512.18850",
+    "url": "https://arxiv.org/abs/2512.18850",
+    "code_repo": "未公开",
+    "project_page": "无"
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "城市自动驾驶（车道跟随、碰撞避免）",
+    "key_contribution": "提出 InDRiVE，一种基于 DreamerV3 的 MBRL 框架，利用潜空间集成不一致（latent ensemble disagreement）作为内在动机信号进行无奖励预训练，实现零样本迁移至未见城镇，少样本适配下游驾驶任务（车道跟随、碰撞避免）。",
+    "research_question": "能否仅通过内在动机（不依赖任务特定奖励信号）预训练世界模型和探索策略，使其习得可泛化的驾驶表征，并在未见环境中实现零样本/少样本迁移？"
+  },
+  "method_overview": {
+    "learning_paradigm": "model-based RL",
+    "modality": "camera（语义分割图像）",
+    "method_summary": "InDRiVE 采用 DreamerV3 架构的循环状态空间模型（RSSM）作为世界模型骨干，训练 K=8 个轻量级预测器集成，通过计算 1024 维离散潜空间（32 个分类变量 x 32 个类别）上的集成方差作为内在奖励信号。第一阶段在 CARLA Town01 中进行 500k 步无奖励预训练，探索策略通过想象空间中的 actor-critic 最大化内在回报。第二阶段冻结动力学模型和内在模块，仅用 10k 步少量任务奖励微调任务策略和价值网络，实现车道跟随和碰撞避免等下游任务的快速适配。"
+  },
+  "evaluation": {
+    "dataset": "CARLA 模拟器（Town01 训练，Town02 零样本测试）",
+    "metrics": {
+      "零样本迁移成功率（Table III）": {
+        "InDRiVE_Town01": "75.65%",
+        "InDRiVE_Town02": "73.20%",
+        "泛化差距": "2.45 个百分点",
+        "ICM_Town01": "62.58%",
+        "ICM_Town02": "48.61%",
+        "ICM_泛化差距": "13.97 个百分点",
+        "RND_Town01": "68.58%",
+        "RND_Town02": "55.83%",
+        "RND_泛化差距": "12.75 个百分点"
+      },
+      "少样本车道跟随成功率（Table IV）": {
+        "InDRiVE_Town01": "97.59%",
+        "InDRiVE_Town02": "93.67%",
+        "DreamerV3_Town01": "100.00%",
+        "DreamerV3_Town02": "89.01%"
+      },
+      "少样本碰撞避免成功率（Table V）": {
+        "InDRiVE_Town01": "96.43%",
+        "InDRiVE_Town02": "94.78%",
+        "DreamerV3_Town01": "92.12%",
+        "DreamerV3_Town02": "88.38%"
+      }
+    },
+    "baselines": [
+      "DreamerV3（任务特定训练，510k 步）",
+      "DreamerV3+ICM（预测误差好奇心）",
+      "DreamerV3+RND（随机网络蒸馏）"
+    ]
+  },
+  "可复现性": {
+    "code_available": "no",
+    "limitations": "仅限于 CARLA Town01→Town02 迁移、语义分割观测和简化离散控制空间；结果是城镇/布局迁移的受控实验证据，非完整驾驶栈；未在 RGB 观测、连续控制、更多城镇或天气变化上评测；未进行 sim-to-real 迁移验证。"
+  },
+  "provenance": {
+    "_sources": [
+      "https://arxiv.org/abs/2512.18850",
+      "https://arxiv.org/html/2512.18850"
+    ],
+    "_evidence": {
+      "metrics": "Table III (零样本), Table IV (车道跟随), Table V (碰撞避免), Table VI (泛化差距)",
+      "hyperparameters": "Table II",
+      "reward_weights": "Table I",
+      "method_details": "Section III, Section IV",
+      "limitations": "Section VI"
+    }
+  },
+  "rl_method": {
+    "rl_paradigm": "model-based RL",
+    "policy_type": "actor-critic（想象空间中的独立探索策略和任务策略）",
+    "reward_design": "intrinsic-motivation（内在动机：潜空间集成不一致）+ 手工设计（下游任务奖励）",
+    "reward_components": {
+      "内在奖励": "K=8 集成预测器在 1024 维离散潜空间上的均值方差",
+      "车道跟随外部奖励（Table I）": "路点进度权重 1.0、目标速度 5.0 m/s、速度奖励缩放 0.05、车道保持惩罚 2.0、碰撞惩罚 30.0、到达奖励 100、时间惩罚 0.01",
+      "碰撞避免外部奖励（Table I）": "路点进度权重 0.5、目标速度 3.0 m/s、速度奖励缩放 0.03、车道保持惩罚 1.0、碰撞惩罚 80.0、到达奖励 100、时间惩罚 0.01"
+    },
+    "reward_conflict_handling": "两阶段分离：预训练阶段纯内在奖励（α=1.0），微调阶段纯外部奖励（α=0.0），无需多目标冲突处理",
+    "curriculum_design": "流量密度课程：每 10k 步从 {5, 10, 20} 辆车中重新采样交通密度",
+    "exploration_strategy": "潜空间集成不一致（ensemble disagreement）驱动的好奇心探索，K=8 个轻量级预测器的均值方差作为内在奖励"
+  },
+  "driving_specific": {
+    "action_space": "离散控制，9 个动作组合：油门 {0.0, 0.2, 0.3} x 转向 {-0.3, 0.0, 0.3}，制动固定为 0.0",
+    "observation_space": "128x128 前视语义分割图像，归一化至 [0,1]",
+    "expert_data_source": "none（无奖励预训练，不使用专家数据）",
+    "simulator_or_real_world": "CARLA 0.9.15"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "yes",
+    "driving_score": "未使用标准 driving score",
+    "route_completion": "未单独报告",
+    "collision_rate": "碰撞避免成功率 InDRiVE: Town01 96.43% / Town02 94.78%（Table V）",
+    "intervention_rate": "未提及",
+    "long_horizon_planning": "未提及"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end",
+    "input_representation": "语义分割图像（128x128）",
+    "output_representation": "离散控制命令（油门+转向）",
+    "action_space": "离散：9 个动作组合",
+    "safety_mechanism": "none（依赖学习到的策略）",
+    "interpretability": "none",
+    "simulator_or_real_world": "CARLA 0.9.15",
+    "closed_loop_eval": "yes",
+    "driving_score": "未使用",
+    "route_completion": "未单独报告",
+    "collision_rate": "Town02 碰撞避免成功率 94.78%（Table V）"
+  },
+  "world_model_specific": {
+    "model_type": "latent dynamics（RSSM 循环状态空间模型）",
+    "generation_modality": "latent（离散随机潜空间 + 确定性隐状态）",
+    "conditioning": "action-conditioned",
+    "rollout_horizon": "想象轨迹 H=15 步",
+    "controllability": "动作条件生成",
+    "downstream_use": "RL training（想象空间中训练 actor-critic）",
+    "fidelity_metrics": "未报告生成质量指标",
+    "architecture": "RSSM（DreamerV3 骨干）：32 个分类变量 x 32 个类别的离散随机潜空间",
+    "temporal_consistency": "yes（通过 RSSM 循环结构维护时序一致性）"
+  },
+  "il_method": {
+    "il_paradigm": "其他（非 IL 方法，纯 RL）",
+    "expert_data_source": "none",
+    "distribution_shift_handling": "none（纯 RL，无需处理 IL 分布偏移）",
+    "policy_architecture": "MLP（想象空间中的 actor-critic）",
+    "temporal_modeling": "RSSM 循环状态维护时序信息"
+  },
+  "uncertain": [
+    "doi"
+  ],
+  "reward_type": "hybrid",
+  "reward_granularity": "dense",
+  "reward_source": "intrinsic-motivation",
+  "reward_aggregation": "single",
+  "reward_space": "latent-space",
+  "reward_automation_level": "fully-auto",
+  "reward_robustness": "reward-hacking-mitigation",
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none"
+}

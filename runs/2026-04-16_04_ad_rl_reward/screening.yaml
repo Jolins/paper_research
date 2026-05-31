@@ -1,0 +1,563 @@
+meta:
+  run_id: 2026-04-16_04_ad_rl_reward
+  skill_version: paper-screen@v2.0
+  generated_at: '2026-04-16T10:30:54'
+  total_candidates_input: 37
+  total_candidates_after_merge: 37
+  total_accepted: 6
+  total_override: 1
+  total_tier_cut: 26
+  total_citation_cut: 4
+  tier_1_2_ratio: 0.8571
+  tier_ratio_threshold: 0.8
+  tier_ratio_passed: true
+  constraint_violated_requires_user_confirmation: false
+accepted:
+- paper_id: safedreamer
+  title: 'SafeDreamer: Safe Reinforcement Learning with World Models'
+  venue: ICLR 2024
+  tier: tier_1
+  citation_count: 180
+  year: 2024
+  role: seminal
+  read_priority: P0
+  quality_score: 0.919
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.234
+    citation: 0.135
+    author_prior: 0.15
+  matched_teams:
+  - 北京大学
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=180 ≥ 50
+  version_family_id: '2307.07176'
+- paper_id: think2drive
+  title: 'Think2Drive: Efficient RL by Thinking in Latent World Model for AD'
+  venue: ECCV 2024
+  tier: tier_1
+  citation_count: 120
+  year: 2024
+  role: seminal
+  read_priority: P0
+  quality_score: 0.886
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.246
+    citation: 0.09
+    author_prior: 0.15
+  matched_teams:
+  - 上海交通大学 ReThinklab / MVIG
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=120 ≥ 50
+  version_family_id: '2402.16720'
+- paper_id: carl
+  title: 'CaRL: Learning Scalable Planning Policies with Simple Rewards'
+  venue: CoRL 2025
+  tier: tier_1
+  citation_count: 15
+  year: 2025
+  role: representative
+  read_priority: P1
+  quality_score: 0.8372
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.276
+    citation: 0.0112
+    author_prior: 0.15
+  matched_teams:
+  - NVIDIA Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=15 ≥ 10
+  version_family_id: '2504.17838'
+- paper_id: navsim
+  title: 'NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking'
+  venue: NeurIPS 2024
+  tier: tier_1
+  citation_count: 100
+  year: 2024
+  role: benchmark
+  read_priority: P1
+  quality_score: 0.811
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.186
+    citation: 0.075
+    author_prior: 0.15
+  matched_teams:
+  - NVIDIA Research
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=100 ≥ 50
+  version_family_id: navsim
+- paper_id: gpudrive
+  title: 'GPUDrive: Data-driven, Multi-agent Driving Simulation at 1 Million FPS'
+  venue: ICLR 2025
+  tier: tier_1
+  citation_count: 50
+  year: 2025
+  role: benchmark
+  read_priority: P1
+  quality_score: 0.7825
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.195
+    citation: 0.0375
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=50 ≥ 50
+  version_family_id: '2408.01584'
+- paper_id: autovla
+  title: 'AutoVLA: A Vision-Language-Action Model for E2E AD with Adaptive Reasoning
+    and RL Fine-Tuning'
+  venue: NeurIPS 2025
+  tier: tier_1
+  citation_count: 20
+  year: 2025
+  role: recent_sota
+  read_priority: P2
+  quality_score: 0.64
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.225
+    citation: 0.015
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=20 ≥ 10
+  version_family_id: '2506.13757'
+tier_cut:
+- paper_id: v-max
+  title: 'V-Max: A Reinforcement Learning Framework for Autonomous Driving'
+  venue: RLC 2025
+  tier: unknown
+  citation_count: 10
+  year: 2025
+  reason: 'unknown venue: ''RLC 2025'' 无法匹配任何 tier'
+- paper_id: road
+  title: 'ROAD: Responsibility-Oriented Reward Design for RL in Autonomous Driving'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 3
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: dense-to-sparse
+  title: 'Driving Beyond Privilege: Distilling Dense-Reward Knowledge into Sparse-Reward
+    Policies'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: risk-aware-obj
+  title: 'Balancing Progress and Safety: A Novel Risk-Aware Objective for RL in Autonomous
+    Driving'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 3
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: pe-rlhf
+  title: 'PE-RLHF: Trustworthy Human-AI Collaboration: RL with Human Feedback and
+    Physics Knowledge for Safe AD'
+  venue: Transportation Research Part C 2025
+  tier: unknown
+  citation_count: 25
+  year: 2025
+  reason: 'unknown venue: ''Transportation Research Part C 2025'' 无法匹配任何 tier'
+- paper_id: rlhf-lane-change
+  title: RLHF for Lane Changing of Autonomous Vehicles in Mixed Traffic
+  venue: arXiv 2024
+  tier: tier_4
+  citation_count: 12
+  year: 2024
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: neuro-cognitive
+  title: Neuro-Cognitive Reward Modeling for Human-Centered Autonomous Vehicle Control
+  venue: arXiv 2026
+  tier: tier_4
+  citation_count: 1
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: reward-models-survey
+  title: 'Reward Models in Deep Reinforcement Learning: A Survey'
+  venue: IJCAI 2025
+  tier: tier_3
+  citation_count: 15
+  year: 2025
+  reason: tier_3 无 override 理由 (citation=15, 非 benchmark/seminal)
+- paper_id: irl-dal
+  title: 'IRL-DAL: Safe and Adaptive Trajectory Planning via Energy-Guided Diffusion
+    Models'
+  venue: arXiv 2026
+  tier: tier_4
+  citation_count: 2
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: rethinking-airl
+  title: 'Rethinking Adversarial Inverse Reinforcement Learning: Policy Imitation
+    and Transferable Reward Recovery'
+  venue: arXiv 2024
+  tier: tier_4
+  citation_count: 20
+  year: 2024
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: game-theoretic-rl
+  title: Game-Theoretic Risk-Shaped Reinforcement Learning for Safe Autonomous Driving
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: indrive
+  title: 'InDRiVE: Reward-Free World-Model Pretraining for AD via Latent Disagreement'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 3
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: imagine-2-drive
+  title: 'Imagine-2-Drive: Leveraging High-Fidelity World Models via Multi-Modal Diffusion
+    Policies'
+  venue: arXiv 2024
+  tier: tier_4
+  citation_count: 15
+  year: 2024
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: dreamerad
+  title: 'DreamerAD: Efficient RL via Latent World Model for AD'
+  venue: arXiv 2026
+  tier: tier_4
+  citation_count: 2
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: vl-safe
+  title: 'VL-SAFE: Vision-Language Model-Guided Safety-Aware RL with World Models
+    for AD'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: lord
+  title: 'LORD: Large Models based Opposite Reward Design for Autonomous Driving'
+  venue: WACV 2025
+  tier: unknown
+  citation_count: 30
+  year: 2025
+  reason: 'unknown venue: ''WACV 2025'' 无法匹配任何 tier'
+- paper_id: llm-reward-gen
+  title: Generating and Evolving Reward Functions for Highway Driving with Large Language
+    Models
+  venue: IEEE IV 2025
+  tier: unknown
+  citation_count: 20
+  year: 2025
+  reason: 'unknown venue: ''IEEE IV 2025'' 无法匹配任何 tier'
+- paper_id: learningflow
+  title: 'LearningFlow: Automated Policy Learning Workflow for Urban Driving with
+    LLMs'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 8
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: vlm-rl
+  title: 'VLM-RL: A Unified Vision Language Models and RL Framework for Safe AD'
+  venue: Transportation Research Part C 2025
+  tier: unknown
+  citation_count: 20
+  year: 2025
+  reason: 'unknown venue: ''Transportation Research Part C 2025'' 无法匹配任何 tier'
+- paper_id: drivevlm-rl
+  title: 'DriveVLM-RL: Neuroscience-Inspired RL with VLM for Safe and Deployable AD'
+  venue: arXiv 2026
+  tier: tier_4
+  citation_count: 1
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: la-rl
+  title: 'LA-RL: Language Action-guided RL with Safety Guarantees for Autonomous Highway
+    Driving'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 4
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: read
+  title: 'READ: End-to-End AD Made Safer with Efficient Reinforcement Learning'
+  venue: OpenReview 2025
+  tier: tier_4
+  citation_count: 8
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: offline-rl-e2e
+  title: Offline Reinforcement Learning for End-to-End Autonomous Driving
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: latent-wam
+  title: 'Latent-WAM: Latent World Action Modeling for End-to-End Autonomous Driving'
+  venue: arXiv 2026
+  tier: tier_4
+  citation_count: 2
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: nuplan-r
+  title: 'nuPlan-R: A Closed-Loop Planning Benchmark via Reactive Multi-Agent Simulation'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 8
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: pareto-space
+  title: Learning the Pareto Space of Multi-Objective Autonomous Driving
+  venue: arXiv 2026
+  tier: tier_4
+  citation_count: 2
+  year: 2026
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+citation_cut:
+- paper_id: reward-review
+  title: A Review of Reward Functions for Reinforcement Learning in the context of
+    Autonomous Driving
+  venue: arXiv 2024
+  tier: tier_4
+  citation_count: 40
+  year: 2024
+  reason: 发表 > 1 年 (714 天), citation=40 < 50
+- paper_id: c-morl
+  title: 'C-MORL: Multi-Objective RL through Efficient Discovery of Pareto Front'
+  venue: ICLR 2025
+  tier: tier_1
+  citation_count: 30
+  year: 2025
+  reason: 发表 > 1 年 (560 天), citation=30 < 50
+- paper_id: cimrl
+  title: 'CIMRL: Combining IMitation and Reinforcement Learning for Safe Autonomous
+    Driving'
+  venue: CVPR 2024 Workshop
+  tier: tier_1
+  citation_count: 15
+  year: 2024
+  reason: 发表 > 1 年 (672 天), citation=15 < 50
+- paper_id: rad
+  title: 'RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based RL'
+  venue: NeurIPS 2025
+  tier: tier_1
+  citation_count: 25
+  year: 2025
+  reason: 发表 > 1 年 (422 天), citation=25 < 50
+override:
+- paper_id: irl-vla
+  title: 'IRL-VLA: Training a Vision-Language-Action Policy via Reward World Model
+    for E2E AD'
+  venue: arXiv 2025
+  tier: tier_4
+  citation_count: 10
+  year: 2025
+  role: recent_sota
+  read_priority: P2
+  quality_score: 0.5175
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.27
+    citation: 0.0075
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_4 放行：已被 tier_1/2 论文引用
+  citation_gate_reason: 发表 6-12 个月, citation=10 ≥ 10
+  version_family_id: '2508.06571'
+  override_reason: tier_4 放行：已被 tier_1/2 论文引用
+  approved_by: auto
+user_overrides:
+  override_reason: "用户全员 override: AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严"
+  approved_by: user
+  papers:
+  # citation_cut → override (含 3 篇 tier_1)
+  - paper_id: c-morl
+    title: "C-MORL: Multi-Objective RL through Efficient Discovery of Pareto Front"
+    venue: "ICLR 2025"
+    tier: tier_1
+    role: representative
+    read_priority: P1
+  - paper_id: cimrl
+    title: "CIMRL: Combining IMitation and Reinforcement Learning for Safe Autonomous Driving"
+    venue: "CVPR 2024 Workshop"
+    tier: tier_1
+    role: representative
+    read_priority: P1
+  - paper_id: rad
+    title: "RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based RL"
+    venue: "NeurIPS 2025"
+    tier: tier_1
+    role: representative
+    read_priority: P1
+  - paper_id: reward-review
+    title: "A Review of Reward Functions for RL in the context of AD"
+    venue: "arXiv 2024"
+    tier: tier_4
+    role: survey
+    read_priority: P0
+  # tier_cut → override (unknown venue)
+  - paper_id: v-max
+    title: "V-Max: A Reinforcement Learning Framework for Autonomous Driving"
+    venue: "RLC 2025"
+    tier: unknown
+    role: representative
+    read_priority: P1
+  - paper_id: pe-rlhf
+    title: "PE-RLHF: RL with Human Feedback and Physics Knowledge for Safe AD"
+    venue: "Transportation Research Part C 2025"
+    tier: unknown
+    role: representative
+    read_priority: P1
+  - paper_id: lord
+    title: "LORD: Large Models based Opposite Reward Design for AD"
+    venue: "WACV 2025"
+    tier: unknown
+    role: representative
+    read_priority: P1
+  - paper_id: llm-reward-gen
+    title: "Generating and Evolving Reward Functions for Highway Driving with LLMs"
+    venue: "IEEE IV 2025"
+    tier: unknown
+    role: representative
+    read_priority: P1
+  - paper_id: vlm-rl
+    title: "VLM-RL: A Unified VLM and RL Framework for Safe AD"
+    venue: "Transportation Research Part C 2025"
+    tier: unknown
+    role: representative
+    read_priority: P1
+  # tier_cut → override (tier_3)
+  - paper_id: reward-models-survey
+    title: "Reward Models in Deep Reinforcement Learning: A Survey"
+    venue: "IJCAI 2025"
+    tier: tier_3
+    role: survey
+    read_priority: P1
+  # tier_cut → override (tier_4 arXiv, 高相关)
+  - paper_id: road
+    title: "ROAD: Responsibility-Oriented Reward Design for RL in AD"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: dense-to-sparse
+    title: "Driving Beyond Privilege: Distilling Dense-Reward Knowledge into Sparse-Reward Policies"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: risk-aware-obj
+    title: "Balancing Progress and Safety: Risk-Aware Objective for RL in AD"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: rlhf-lane-change
+    title: "RLHF for Lane Changing of Autonomous Vehicles in Mixed Traffic"
+    venue: "arXiv 2024"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: neuro-cognitive
+    title: "Neuro-Cognitive Reward Modeling for Human-Centered AV Control"
+    venue: "arXiv 2026"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: irl-dal
+    title: "IRL-DAL: Safe and Adaptive Trajectory Planning via Energy-Guided Diffusion Models"
+    venue: "arXiv 2026"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: rethinking-airl
+    title: "Rethinking Adversarial IRL: Policy Imitation and Transferable Reward Recovery"
+    venue: "arXiv 2024"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: game-theoretic-rl
+    title: "Game-Theoretic Risk-Shaped RL for Safe AD"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: indrive
+    title: "InDRiVE: Reward-Free World-Model Pretraining for AD via Latent Disagreement"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: imagine-2-drive
+    title: "Imagine-2-Drive: Leveraging High-Fidelity World Models via Multi-Modal Diffusion Policies"
+    venue: "arXiv 2024"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: dreamerad
+    title: "DreamerAD: Efficient RL via Latent World Model for AD"
+    venue: "arXiv 2026"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: vl-safe
+    title: "VL-SAFE: VLM-Guided Safety-Aware RL with World Models for AD"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: learningflow
+    title: "LearningFlow: Automated Policy Learning Workflow for Urban Driving with LLMs"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: drivevlm-rl
+    title: "DriveVLM-RL: Neuroscience-Inspired RL with VLM for Safe and Deployable AD"
+    venue: "arXiv 2026"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: la-rl
+    title: "LA-RL: Language Action-guided RL with Safety Guarantees for AD"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: read
+    title: "READ: End-to-End AD Made Safer with Efficient RL"
+    venue: "OpenReview 2025"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: offline-rl-e2e
+    title: "Offline Reinforcement Learning for End-to-End Autonomous Driving"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: null
+    read_priority: P2
+  - paper_id: latent-wam
+    title: "Latent-WAM: Latent World Action Modeling for E2E AD"
+    venue: "arXiv 2026"
+    tier: tier_4
+    role: recent_sota
+    read_priority: P2
+  - paper_id: nuplan-r
+    title: "nuPlan-R: A Closed-Loop Planning Benchmark via Reactive Multi-Agent Simulation"
+    venue: "arXiv 2025"
+    tier: tier_4
+    role: benchmark
+    read_priority: P2
+  - paper_id: pareto-space
+    title: "Learning the Pareto Space of Multi-Objective Autonomous Driving"
+    venue: "arXiv 2026"
+    tier: tier_4
+    role: null
+    read_priority: P2

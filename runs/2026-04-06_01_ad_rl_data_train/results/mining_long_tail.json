@@ -1,0 +1,75 @@
+{
+  "title": "Mining the Long Tail: A Comparative Study of Data-Centric Criticality Metrics for Robust Offline Reinforcement Learning in Autonomous Motion Planning",
+  "authors": ["Antonio Guillen-Perez"],
+  "year": 2025,
+  "venue": "arXiv 2025（预印本）",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2508.18397",
+  "doi": "10.48550/arXiv.2508.18397",
+  "url": "https://arxiv.org/abs/2508.18397",
+  "code_repo": "https://github.com/AntonioAlgaida/LongTailOfflineRL",
+  "project_page": "https://antonioalgaida.github.io/",
+
+  "problem_type": "方法论文",
+  "task": "自动驾驶运动规划（autonomous motion planning）",
+  "key_contribution": "系统性地提出并对比了三大家族六种 data-centric criticality weighting 方案（启发式、不确定性、行为稀有性），用于从大规模真实驾驶日志中挖掘长尾安全关键场景以提升 offline RL 数据质量。研究发现基于模型不确定性的加权方法（CQL-E）能将碰撞率从 16.0% 降至 5.5%（近 3 倍改善），并揭示了时间步级与场景级加权在反应安全性与长视野规划之间的权衡关系。",
+  "research_question": "在大规模真实驾驶数据中存在极端数据不平衡（长尾分布）的情况下，哪种 data-centric criticality 加权策略能最有效地提升离线 RL 驾驶策略的安全性和鲁棒性？",
+
+  "learning_paradigm": "offline RL",
+  "modality": "结构化状态特征（vectorized：ego kinematics + agents + map polylines + traffic lights + goal waypoints）",
+  "method_summary": "本文针对离线 RL 训练数据中长尾安全关键场景被大量平凡场景淹没的问题，提出了系统性的数据策展（data curation）方法。设计了三大家族六种 criticality 加权方案：(1) 启发式方法（CQL-H/CQL-HS）——基于运动学波动性、交互评分、偏离道路距离、车道偏差和社交密度的手工特征加权；(2) 不确定性方法（CQL-E/CQL-ES）——使用 K=5 个 ensemble 模型预测动作的协方差矩阵迹作为认知不确定性信号；(3) 行为稀有性方法（CQL-AR/CQL-ARS）——基于 2D 动作直方图的平滑逆频率识别统计上罕见的操作。每种方法分时间步级和场景级两种粒度。使用 goal-conditioned CQL + attention-based 架构训练 7 个智能体，在 Waymax 仿真器中进行闭环评测。",
+
+  "dataset": "Waymo Open Motion Dataset (WOMD) v1.2",
+  "metrics": "碰撞率、偏离道路率、闯红灯率、成功率、目标距离。关键结果（Table 3）：基线 CQL 碰撞率 16.0% -> CQL-E（不确定性-时间步级）碰撞率 5.5%（近 3 倍降低）；偏离道路率 29.5% -> 15.0%；闯红灯率 15.0% -> 2.5%；成功率 63.5% -> 81.0%；目标距离 3.78m -> 1.25m。CQL-AR（行为稀有性）碰撞率 6.5% 为次优；CQL-HS（启发式-场景级）碰撞率 11.5% 表现最差。",
+  "baselines": ["CQL（标准均匀采样基线）", "CQL+BC（添加行为克隆辅助损失，权重从 0.99 衰减至 0）"],
+
+  "code_available": "yes",
+  "limitations": "研究主要在仿真环境（Waymax）中进行，未在真实世界机器人平台上验证；未探索混合加权方案（结合三种信号家族）；场景级和时间步级加权存在固有权衡，尚无统一最优方案。",
+
+  "rl_paradigm": "offline RL",
+  "policy_type": "CQL（Conservative Q-Learning）+ attention-based Transformer 编码器架构",
+  "reward_design": "手工设计（multi-objective）",
+  "reward_components": "多目标加权 reward：目标进度（正奖励）、安全惩罚（二次函数随接近度递增）、舒适性惩罚（jerk 和横向加速度）、路径遵循惩罚、规则合规惩罚（闯红灯违规）",
+  "reward_conflict_handling": "加权求和（weighted sum）",
+  "curriculum_design": "未提及（数据策展替代课程学习的功能）",
+  "exploration_strategy": "不适用（离线 RL 不涉及在线探索）",
+
+  "action_space": "连续 2D 向量 [a_accel, a_steer]：加速度范围 [-10.0, 8.0] m/s^2，转向角速度范围 [-1.0, 1.0] rad/s",
+  "observation_space": "结构化向量化表示（Table 2）：ego 当前速度（1D）；16 个最近 agents 的位置、速度、朝向、边界框、类型（N x 10）；64 条 map polylines 每条 10 个点（M x P x 2）；交通灯红灯状态 + 停止线距离（2D）；5 个未来目标路径点（G x 2）",
+  "expert_data_source": "human driving（Waymo Open Motion Dataset 真实人类驾驶日志）",
+  "simulator_or_real_world": "Waymax（基于 JAX 的高保真仿真器，使用 WOMD 地图和智能体数据）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "未提及（使用成功率作为综合指标：基线 63.5% -> CQL-E 81.0%，Table 3）",
+  "route_completion": "未提及",
+  "collision_rate": "基线 CQL 16.0% -> CQL-E 5.5%（近 3 倍降低，Table 3）",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "yes（论文明确发现场景级加权（scenario-level）改善长视野规划，Figure 4）",
+
+  "data_source_type": "real-world logs（Waymo Open Motion Dataset v1.2 真实驾驶日志）",
+  "data_scale": "100,000+ 训练场景；1,000 个验证场景（held-out）；原始数据约 32GB",
+  "training_efficiency_metric": "碰撞率降低近 3 倍（16.0% -> 5.5%）；成功率提升 27%（63.5% -> 81.0%）；偏离道路率降低 49%（29.5% -> 15.0%）",
+  "reward_design_method": "hand-crafted（多目标加权工程设计）",
+  "world_model_type": "none",
+  "sim_platform": "Waymax",
+  "curriculum_strategy": "none（使用 criticality-weighted 数据采样替代课程策略）",
+  "open_source_status": "code / model",
+
+  "uncertain": ["route_completion", "intervention_rate", "driving_score"],
+  "_sources": [
+    "https://arxiv.org/abs/2508.18397",
+    "https://arxiv.org/html/2508.18397",
+    "https://github.com/AntonioAlgaida/LongTailOfflineRL",
+    "https://github.com/AntonioAlgaida/WaymoOfflineRL",
+    "https://antonioalgaida.github.io/"
+  ],
+  "_evidence": {
+    "collision_rate": "Table 3 (arXiv 论文原文)：基线 CQL 16.0% -> CQL-E 5.5%",
+    "metrics": "Table 3 (arXiv 论文原文)",
+    "observation_space": "Table 2 (arXiv 论文原文)",
+    "action_space": "Section III / Table 2 (arXiv 论文原文)",
+    "data_scale": "Section IV (arXiv 论文原文) 及 GitHub README",
+    "long_horizon_planning": "Figure 4 (arXiv 论文原文)：场景级 vs 时间步级加权对比",
+    "method_summary": "Section III-IV (arXiv 论文原文) 六种 criticality 方案描述"
+  }
+}

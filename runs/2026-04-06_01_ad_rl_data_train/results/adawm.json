@@ -1,0 +1,111 @@
+{
+  "title": "AdaWM: Adaptive World Model based Planning for Autonomous Driving",
+  "authors": [
+    "Hang Wang",
+    "Xin Ye",
+    "Feng Tao",
+    "Abhirup Mallik",
+    "Burhaneddin Yaman",
+    "Liu Ren",
+    "Junshan Zhang"
+  ],
+  "year": 2025,
+  "venue": "ICLR 2025",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2501.13072",
+  "doi": null,
+  "url": "https://openreview.net/forum?id=NEu8wgPctU",
+  "code_repo": null,
+  "project_page": null,
+  "problem_type": "方法论文",
+  "task": "urban driving（城市自动驾驶规划，含右转、左转、环岛等多种场景）",
+  "key_contribution": "提出 AdaWM 框架解决世界模型 pretrain-finetune 中的分布偏移问题，通过 mismatch identification（基于 TV 距离量化策略和动力学模型不匹配程度）和 alignment-driven finetuning（基于 LoRA 低秩适配选择性更新策略或模型），在 CARLA 多任务上显著超越 DreamerV3 等基线。",
+  "research_question": "在世界模型 RL 的 pretrain-finetune 范式中，如何诊断并高效修正策略不匹配与动力学模型不匹配导致的性能退化？",
+  "learning_paradigm": "hybrid（offline 预训练 + online RL 微调，offline-to-online）",
+  "modality": "camera（鸟瞰视图 BEV 表示）",
+  "method_summary": "AdaWM 解决世界模型 pretrain-finetune 范式中的分布偏移问题。首先，通过 Total Variation（TV）距离分别量化策略不匹配（D_TV(pi||pi_hat)）和动力学模型不匹配（D_TV(P||P_hat)），以阈值参数 C 决定优先更新哪个组件。其次，对动力学模型采用 LoRA 低秩适配（仅更新低维权重矩阵 B），对策略采用加权凸组合分解（更新混合权重 Delta）。理论分析（Theorem 1）给出性能差距上界的分解公式，证明选择性更新的合理性。",
+  "dataset": "CARLA 仿真器（Bench2Drive 数据集用于预训练，CARLA Leaderboard v2 任务用于评测）",
+  "metrics": {
+    "CARLA_tasks": {
+      "ROM03": {"TTC": 2.05, "SR": 0.82},
+      "RTD12": {"TTC": 1.25, "SR": 0.66},
+      "LTM03": {"TTC": 1.32, "SR": 0.72},
+      "LTD03": {"TTC": 1.92, "SR": 0.70}
+    },
+    "指标说明": "TTC = Time-to-Collision（越高越安全），SR = Success Rate（成功率，越高越好）",
+    "对比DreamerV3": {
+      "ROM03": {"TTC_提升": "0.95 -> 2.05（+115%）", "SR_提升": "0.40 -> 0.82（+105%）"},
+      "RTD12": {"TTC_提升": "0.42 -> 1.25（+198%）", "SR_提升": "0.32 -> 0.66（+106%）"},
+      "LTM03": {"TTC_提升": "0.25 -> 1.32（+428%）", "SR_提升": "0.28 -> 0.72（+157%）"},
+      "LTD03": {"TTC_提升": "0.15 -> 1.92（+1180%）", "SR_提升": "0.35 -> 0.70（+100%）"}
+    },
+    "来源": "Table 2, Table 3（论文原文）"
+  },
+  "baselines": [
+    "DreamerV3（最强 RL 基线，model-based RL）",
+    "UniAD（监督学习方法）",
+    "VAD（监督学习方法）",
+    "Think2Drive（基于 DreamerV3 的 RL 方法）",
+    "消融对比：No finetuning / Policy-only / Model-only / Model+Policy"
+  ],
+  "code_available": "no（论文声称将提供实验复现文档和超参数，但截至目前未发现公开代码仓库）",
+  "limitations": "1) 实验仅在 CARLA 仿真器上验证，未涉及真实世界数据；2) 阈值参数 C 需要调优（敏感性实验显示 C=5 最优，过大或过小均导致性能下降）；3) 论文未充分讨论多智能体交互场景的泛化能力。",
+  "rl_paradigm": "model-based RL（offline-to-online，pretrain-finetune 范式）",
+  "policy_type": "actor-critic（基于 DreamerV3 的 actor-critic 架构，策略为加权凸组合分解）",
+  "reward_design": "手工设计（五个属性的加权求和）",
+  "reward_components": [
+    "safety（安全性）",
+    "comfort（舒适性）",
+    "driving time（驾驶时间）",
+    "velocity（速度）",
+    "distance to waypoints（到路径点的距离）"
+  ],
+  "reward_conflict_handling": "加权求和（weighted sum of five attributes）",
+  "curriculum_design": null,
+  "exploration_strategy": "基于 DreamerV3 的 imagination-based 探索，在学习的世界模型潜在空间中进行策略优化",
+  "action_space": "连续（加速/制动控制）",
+  "observation_space": "BEV（鸟瞰视图，统一多模态信息的视觉表示）",
+  "expert_data_source": "rule-based planner（Bench2Drive 数据集和 CARLA Leaderboard v2 提供的专家轨迹）",
+  "simulator_or_real_world": "CARLA",
+  "closed_loop_eval": "yes",
+  "driving_score": null,
+  "route_completion": null,
+  "collision_rate": null,
+  "intervention_rate": null,
+  "long_horizon_planning": "未提及",
+  "data_source_type": "simulator（CARLA 仿真器生成的驾驶数据）",
+  "data_scale": "预训练使用 Bench2Drive 数据集和 CARLA Leaderboard v2 数据",
+  "training_efficiency_metric": "预训练 12 小时（单 V100 GPU）；微调仅需 1 小时（单 V100 GPU）；LoRA 低秩适配仅更新低维参数子集，显著降低微调成本",
+  "reward_design_method": "hand-crafted（五属性加权求和：安全、舒适、驾驶时间、速度、路径点距离）",
+  "world_model_type": "latent（基于 DreamerV3 的 RNN 潜在动力学模型，含自编码器 + 循环隐状态预测 + 解码器）",
+  "sim_platform": "CARLA",
+  "curriculum_strategy": "none（但采用 pretrain-finetune 范式，预训练任务与微调任务不同）",
+  "open_source_status": "none（承诺开源但截至目前未公开）",
+  "uncertain": [
+    "doi",
+    "code_repo",
+    "project_page",
+    "expert_data_source",
+    "driving_score",
+    "route_completion",
+    "collision_rate",
+    "intervention_rate",
+    "curriculum_design"
+  ],
+  "_sources": [
+    "https://openreview.net/forum?id=NEu8wgPctU",
+    "https://arxiv.org/abs/2501.13072",
+    "https://arxiv.org/html/2501.13072v1",
+    "https://proceedings.iclr.cc/paper_files/paper/2025/hash/d4c745dcbaf8ef0d7e145754e31b1516-Abstract-Conference.html"
+  ],
+  "_evidence": {
+    "metrics.CARLA_tasks": "Table 2（论文原文）",
+    "metrics.消融对比": "Table 3（论文原文）",
+    "metrics.参数敏感性": "Table 4（论文原文）：C=5 为最优阈值",
+    "training_efficiency_metric": "论文原文：预训练 12h / 微调 1h（单 V100 GPU）",
+    "method_summary.TV_距离": "Section 3.1（论文原文）",
+    "method_summary.LoRA": "Section 3.2（论文原文）",
+    "method_summary.理论分析": "Theorem 1（论文原文）",
+    "reward_components": "Section 4.1（论文原文）"
+  }
+}

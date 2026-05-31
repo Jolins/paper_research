@@ -1,0 +1,86 @@
+{
+  "title": "BroRL: Scaling Reinforcement Learning via Broadened Exploration",
+  "authors": [
+    "Jian Hu",
+    "[其余 10 位作者 uncertain]"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint (2510.01180)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2510.01180",
+  "url": "https://arxiv.org/abs/2510.01180",
+  "code_repo": "[uncertain: 论文摘要未披露仓库]",
+  "author_lab": "NVIDIA (Jian Hu 所在机构) [uncertain: 具体 11 位作者机构分布需查 PDF]",
+  "problem_type": "RL scaling / exploration broadening",
+  "key_contribution": "实证验证 'scaling via rollout breadth' 比 'scaling via training steps' 更有效：把每个 prompt 的 rollout 从常规 16 扩到 **hundreds (512)**，在已饱和的 ProRL 1.5B 模型上（~3k steps 后 plateau）继续获得显著提升。达到 1.5B 模型跨 benchmark 的 SOTA。论文从经济学角度论证：更多 rollouts 使阶段从 memory-bound 转为 compute-bound，反而节省整体算力。是对 'RL 训练瓶颈 = step 数' 这一默认假设的挑战。与 DAPO Dynamic Sampling / Reinforce-Ada 的 adaptive 路线形成对照，Bro RL 走 'brute-force scale' 路线。",
+  "research_question": "当 RL 训练达到 scaling plateau (ProRL 3k step 后)，继续提升应该通过增加 training steps 还是增加 rollouts per prompt？512 vs 16 rollouts 的具体 tradeoff？",
+  "improvement_axis": [
+    "sampling",
+    "infra"
+  ],
+  "learning_paradigm": "RLVR (rule-based verifiable reward)",
+  "method_summary": "BroRL 核心方法：(1) **Rollout scaling from 16 to 512** — 每个 prompt 生成数百条 response 而非常规几十条；(2) **Broadened exploration** — 更多 rollouts 提供更高概率观察到 rare successful trajectory，突破 collapse；(3) **Memory-bound → compute-bound shift** — 扩 rollouts 会让训练阶段从 memory 受限 (因要存多条 trajectory) 变成 compute 受限 (因要跑多次 forward)，后者在现代 GPU 上反而更经济；(4) 具体证明点：在 ProRL (1.5B 模型的 scaling run) 已饱和 ~3k step 的情况下，BroRL 继续显著改进，打破 plateau，达到 1.5B 跨 benchmark SOTA。保留 GRPO/PPO 的标准 loss 框架，只改 rollout 数；作为 enhancement 可与任何 RL 算法组合。",
+  "base_algorithm": "继承 RL 算法 (与 GRPO / PPO 兼容)",
+  "advantage_computation": "继承底层算法",
+  "importance_ratio_level": "继承底层算法",
+  "clip_strategy": "继承底层算法",
+  "loss_aggregation": "继承底层算法",
+  "kl_handling": "继承底层算法",
+  "sampling_strategy": "broadened exploration — 每 prompt 512 rollouts (远高于常规 16)",
+  "critic_used": "继承底层算法",
+  "reward_source": "rule-based verifiable",
+  "entropy_regularization": "继承底层算法",
+  "base_model": "1.5B 模型 (ProRL 对应的 1.5B base model scaling run)",
+  "benchmark_suite": [
+    "跨多个 benchmark 达到 1.5B 模型 SOTA（具体列表未在 abstract 披露）[uncertain]"
+  ],
+  "headline_metric": "在 ProRL 1.5B 已饱和的 3k step plateau 后继续显著改进，达 1.5B 跨 benchmark SOTA [uncertain: 具体数值需查 PDF Table]",
+  "vs_grpo_delta": "打破 ProRL 3k step plateau，量化 delta 未在 abstract 披露 [uncertain]",
+  "baselines": [
+    "ProRL (1.5B scaling run, 常规 16 rollouts/prompt, 已饱和于 ~3k step)"
+  ],
+  "training_steps": "从 ProRL ~3k step 基础上继续训练；具体 BroRL 训练步数未在 abstract 披露",
+  "compute_cost": "整体计算量比 uniform scaling (continue train steps) 更低 — memory-bound → compute-bound 的阶段转换使现代 GPU 使用率提高 [uncertain: 具体数字]",
+  "stability_issue_addressed": "ProRL 训练 plateau — 当 RL scaling 达到 ~3k step 后，继续增加 step 不再改进，模型 reward 饱和；BroRL 通过扩展 rollout breadth 而非 depth 打破此 plateau，归因于更高概率观察到 rare successful trajectories。",
+  "effective_tricks": [
+    "Rollout scaling from 16 → 512 per prompt",
+    "Memory-bound → compute-bound 阶段转换，整体算力更经济",
+    "作为 enhancement layer 不侵入底层 RL 算法",
+    "在 1.5B 模型 plateau 后继续刷新 SOTA"
+  ],
+  "ineffective_tricks": [
+    "Scaling via training steps only (ProRL 原路线) — 3k step 后饱和",
+    "[uncertain: 论文是否明确标为 negative 需查 PDF]"
+  ],
+  "ablation_dimensions": [
+    "rollouts per prompt 数量 (16 vs 64 vs 128 vs 256 vs 512)",
+    "memory vs compute bound 的 GPU 利用率对比",
+    "vs continue ProRL steps (不扩 rollouts)",
+    "[uncertain]"
+  ],
+  "reproducibility": "[uncertain: 论文摘要未披露 code/data 发布状态]",
+  "follow_up_citation_count": "[uncertain]",
+  "uncertain": [
+    "code_repo",
+    "author_lab",
+    "benchmark_suite",
+    "headline_metric",
+    "vs_grpo_delta",
+    "training_steps",
+    "compute_cost",
+    "ineffective_tricks",
+    "ablation_dimensions",
+    "reproducibility",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2510.01180",
+    "https://arxiv.org/pdf/2510.01180",
+    "https://huggingface.co/papers/2510.01180"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2510.01180 Abstract：'increasing number of rollouts per example to hundreds to exhaustively Broaden exploration' + '1.5B parameter model state-of-the-art results'",
+    "sampling_strategy": "arXiv 2510.01180 Abstract：rollouts per prompt 从 16 扩到 hundreds (含 512 的 ablation setting)",
+    "stability_issue_addressed": "arXiv 2510.01180 Abstract：解决 ProRL ~3k step plateau"
+  }
+}

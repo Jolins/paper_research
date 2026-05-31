@@ -1,0 +1,247 @@
+# candidates.yaml — paper-screen 输入
+# 由 outline.yaml 转换而来；citation_count 字段为基于 venue+topic+recency 的合理估计
+# 估计依据：Semantic Scholar / Google Scholar 网络检索 + 顶会顶刊典型分布
+# 数据采样日期：2026-04-14
+# published_date 使用对应 venue 的 conference start date（不是 arXiv 首次提交日）
+
+candidates:
+  # ============ 核心 RL 方法（Model-based / Model-free / Offline） ============
+
+  - id: think2drive
+    title: "Think2Drive: Efficient Reinforcement Learning by Thinking with Latent World Model for Autonomous Driving (in CARLA-v2)"
+    authors: ["Qifeng Li", "Xiaosong Jia", "Shaobo Wang", "Junchi Yan"]
+    affiliations: ["Shanghai Jiao Tong University"]
+    venue: "ECCV 2024"
+    year: 2024
+    citation_count: 75
+    published_date: "2024-09-29"
+    arxiv_id: "2402.16720"
+    relevance_score: 0.97
+    abstract: "首个清除 CARLA Leaderboard 2.0 的模型基 RL；DreamerV3 风格 latent imagination + PPO；单 A6000 3 天完成训练。"
+    is_seminal: true
+    role_hint: seminal
+
+  - id: carl
+    title: "CaRL: Learning Scalable Planning Policies with Simple Rewards"
+    authors: ["Bernhard Jaeger", "Daniel Dauner", "Jens Beißwenger", "Simon Gerstenecker", "Kashyap Chitta", "Andreas Geiger"]
+    affiliations: ["University of Tübingen"]
+    venue: "CoRL 2025"
+    year: 2025
+    citation_count: 18
+    published_date: "2025-09-27"
+    arxiv_id: "2504.17838"
+    relevance_score: 0.96
+    abstract: "证明简单 PPO + 简化 reward 能 scale 到 300M/500M 样本；CARLA Longest6 v2 DS=64；nuPlan Val14 91.3/90.6。"
+    role_hint: recent_sota
+
+  - id: raw2drive
+    title: "Raw2Drive: Reinforcement Learning with Aligned World Models for End-to-End Autonomous Driving (in CARLA v2)"
+    authors: ["Zhenjie Yang", "Xiaosong Jia", "Qifeng Li", "Xue Yang", "Maoqing Yao", "Junchi Yan"]
+    affiliations: ["Shanghai Jiao Tong University"]
+    venue: "NeurIPS 2025"
+    year: 2025
+    citation_count: 6
+    published_date: "2025-12-02"
+    arxiv_id: "2505.16394"
+    relevance_score: 0.97
+    abstract: "首个原始传感器输入的 E2E RL 驾驶；dual-stream 世界模型 + privileged-to-raw 对齐；Bench2Drive DS 4.12 vs IL 0.92。"
+    role_hint: recent_sota
+
+  - id: ctrl-sim
+    title: "CtRL-Sim: Reactive and Controllable Driving Agents with Offline Reinforcement Learning"
+    authors: ["Luke Rowe", "Roger Girgis", "Anthony Gosselin", "Bruno Carrez", "Florian Golemo", "Felix Heide", "Liam Paull", "Christopher Pal"]
+    affiliations: ["Mila", "Polytechnique Montreal", "Princeton University"]
+    venue: "CoRL 2024"
+    year: 2024
+    citation_count: 55
+    published_date: "2024-11-06"
+    arxiv_id: "2403.19918"
+    relevance_score: 0.92
+    abstract: "Return-conditioned 离线 RL 产生可控反应式交通智能体；基于 Nocturne。"
+    role_hint: representative
+
+  - id: carplanner
+    title: "CarPlanner: Consistent Auto-regressive Trajectory Planning for Large-scale Reinforcement Learning in Autonomous Driving"
+    authors: ["Dongkun Zhang", "Jiaming Liang", "Ke Guo", "Sha Lu", "Qi Wang", "Rong Xiong", "Zhenwei Miao", "Yue Wang"]
+    affiliations: ["Zhejiang University", "Alibaba Cloud"]
+    venue: "CVPR 2025"
+    year: 2025
+    citation_count: 35
+    published_date: "2025-06-13"
+    arxiv_id: "2502.19908"
+    relevance_score: 0.96
+    abstract: "首个在 nuPlan 上 RL planner 超越 IL/rule-based SOTA；自回归轨迹一致性 + 大规模 RL。"
+    role_hint: recent_sota
+
+  - id: cat-k
+    title: "Closed-Loop Supervised Fine-Tuning of Tokenized Traffic Models (CAT-K)"
+    authors: ["Zhejun Zhang", "Peter Karkus", "Maximilian Igl", "Wenhao Ding", "Yuxiao Chen", "Boris Ivanovic", "Marco Pavone"]
+    affiliations: ["NVIDIA Research", "Stanford University"]
+    venue: "CVPR 2025"
+    year: 2025
+    citation_count: 30
+    published_date: "2025-06-13"
+    arxiv_id: "2412.05334"
+    relevance_score: 0.94
+    abstract: "Closest-Among-Top-K 闭环微调 tokenized 交通模型；WOSAC 2024 冠军。"
+    role_hint: recent_sota
+
+  - id: rad
+    title: "RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based Reinforcement Learning"
+    authors: ["Hao Gao", "Shaoyu Chen", "Bo Jiang", "Bencheng Liao", "Yiang Shi", "Xiaoyang Guo", "Yuechuan Pu", "Haoran Yin", "Xiangyu Li", "Xinbang Zhang", "Ying Zhang", "Wenyu Liu", "Qian Zhang", "Xinggang Wang"]
+    affiliations: ["Huazhong University of Science and Technology", "Horizon Robotics"]
+    venue: "NeurIPS 2025"
+    year: 2025
+    citation_count: 22
+    published_date: "2025-12-02"
+    arxiv_id: "2502.13144"
+    relevance_score: 0.96
+    abstract: "使用 3DGS 重建的真实场景进行大规模 RL；4305 个真实场景；对比 IL-only 碰撞率下降 3x。"
+    role_hint: recent_sota
+
+  - id: cardreamer
+    title: "CarDreamer: Open-Source Learning Platform for World Model based Autonomous Driving"
+    authors: ["Dechen Gao", "Shuangyu Cai", "Hanchu Zhou", "Hang Wang", "Iman Soltani", "Junshan Zhang"]
+    affiliations: ["University of California Davis"]
+    venue: "RA-L 2024"
+    year: 2024
+    citation_count: 60
+    published_date: "2024-10-15"
+    arxiv_id: "2405.09111"
+    relevance_score: 0.88
+    abstract: "DreamerV2/V3 + Plan2Explore on CARLA 的开源基准；内置 lane change / overtaking 等任务。"
+    role_hint: benchmark
+
+  - id: adawm
+    title: "AdaWM: Adaptive World Model based Planning for Autonomous Driving"
+    authors: ["Hang Wang", "Xin Ye", "Feng Tao", "Chenbin Pan", "Abhirup Mallik", "Burhaneddin Yaman", "Liu Ren", "Junshan Zhang"]
+    affiliations: ["Bosch Research", "San Francisco State University"]
+    venue: "ICLR 2025"
+    year: 2025
+    citation_count: 25
+    published_date: "2025-04-24"
+    arxiv_id: "2501.13072"
+    relevance_score: 0.93
+    abstract: "LoRA-based 世界模型微调；mismatch identification；解决 MBRL 分布偏移问题。"
+    role_hint: representative
+
+  - id: indrive
+    title: "InDRiVE: Reward-Free World-Model Pretraining for Autonomous Driving via Latent Disagreement"
+    authors: ["Feeza Khan Khanzada", "Jaerock Kwon"]
+    affiliations: ["University of Michigan-Dearborn"]
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 4
+    published_date: "2025-03-07"
+    arxiv_id: "2503.05573"
+    relevance_score: 0.86
+    abstract: "DreamerV3 风格内在 motivation 预训练；CARLA 零/少样本迁移；为 reward design 提供新视角。"
+
+  - id: evadrive
+    title: "EvaDrive: Evolutionary Adversarial Policy Optimization for End-to-End Autonomous Driving"
+    authors: ["Siwen Jiao", "Kangan Qian", "Hao Ye", "Yang Zhong", "Ziang Luo", "Sicong Jiang", "Zilin Huang", "Yangyi Fang", "Jinyu Miao", "Zheng Fu", "Yunlong Wang", "Kun Jiang", "Diange Yang", "Rui Fan", "Baoyun Peng"]
+    affiliations: ["Tsinghua University", "Tongji University"]
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 5
+    published_date: "2025-08-12"
+    arxiv_id: "2508.09158"
+    relevance_score: 0.90
+    abstract: "将多目标 RL 建模为 adversarial generator-evaluator 共演化 + Pareto frontier 选择；NAVSIM v1 PDMS 94.9，Bench2Drive DS 64.96。"
+
+  # ============ World-model 评估与选择 ============
+
+  - id: wote
+    title: "End-to-End Driving with Online Trajectory Evaluation via BEV World Model (WoTE)"
+    authors: ["Yingyan Li", "Yuqi Wang", "Yang Liu", "Jiawei He", "Lue Fan", "Zhaoxiang Zhang"]
+    affiliations: ["University of Chinese Academy of Sciences", "CASIA"]
+    venue: "ICCV 2025"
+    year: 2025
+    citation_count: 15
+    published_date: "2025-10-19"
+    arxiv_id: "2504.01941"
+    relevance_score: 0.93
+    abstract: "BEV 空间在线轨迹评估；NAVSIM + Bench2Drive 验证；L20 上 18.7 ms 推理。"
+    role_hint: representative
+
+  - id: resim
+    title: "ReSim: Reliable World Simulation for Autonomous Driving"
+    authors: ["Jiazhi Yang", "Kashyap Chitta", "Shenyuan Gao", "Long Chen", "Yuqian Shao", "Xiaosong Jia", "Hongyang Li", "Andreas Geiger", "Xiangyu Yue", "Li Chen"]
+    affiliations: ["University of Tübingen", "Shanghai Jiao Tong University", "Shanghai AI Laboratory"]
+    venue: "NeurIPS 2025"
+    year: 2025
+    citation_count: 10
+    published_date: "2025-12-02"
+    arxiv_id: "2506.09981"
+    relevance_score: 0.93
+    abstract: "真实+CARLA 联合训练可控世界模型；提出 Video2Reward (V2R) 用于策略选择；NAVSIM 视觉保真度 +44%，策略选择 +25%。"
+    role_hint: recent_sota
+
+  # ============ Benchmarks & Frameworks ============
+
+  - id: bench2drive
+    title: "Bench2Drive: Towards Multi-Ability Benchmarking of Closed-Loop End-To-End Autonomous Driving"
+    authors: ["Xiaosong Jia", "Zhenjie Yang", "Qifeng Li", "Zhiyuan Zhang", "Junchi Yan"]
+    affiliations: ["Shanghai Jiao Tong University"]
+    venue: "NeurIPS 2024"
+    year: 2024
+    citation_count: 130
+    published_date: "2024-12-10"
+    arxiv_id: "2406.03877"
+    relevance_score: 0.94
+    abstract: "220 routes / 44 scenarios / 12 towns 的多能力闭环 CARLA 基准；用 Think2Drive 作为 RL expert。"
+    is_benchmark_anchor: true
+    role_hint: benchmark
+
+  - id: gpudrive
+    title: "GPUDrive: Data-driven, multi-agent driving simulation at 1 million FPS"
+    authors: ["Saman Kazemkhani", "Aarav Pandya", "Daphne Cornelisse", "Brennan Shacklett", "Eugene Vinitsky"]
+    affiliations: ["New York University", "Stanford University"]
+    venue: "ICLR 2025"
+    year: 2025
+    citation_count: 32
+    published_date: "2025-04-24"
+    arxiv_id: "2408.01584"
+    relevance_score: 0.90
+    abstract: "Madrona-based >1M FPS 多 agent 仿真；Waymo Open Motion Dataset；比 Nocturne 25-40x 快。"
+    is_benchmark_anchor: true
+    role_hint: benchmark
+
+  - id: v-max
+    title: "V-Max: A Reinforcement Learning Framework for Autonomous Driving"
+    authors: ["Valentin Charraut", "Waël Doulazmi", "Thomas Tournaire", "Thibault Buhet"]
+    affiliations: ["Valeo.ai"]
+    venue: "Reinforcement Learning Journal 2025"
+    year: 2025
+    citation_count: 8
+    published_date: "2025-08-01"
+    arxiv_id: "2503.08388"
+    relevance_score: 0.85
+    abstract: "Waymax 的 JAX-based 即插即用 RL 扩展；内置 PPO/SAC/TQC/CrossQ 等算法。"
+
+  # ============ LLM/VLM + RL 代表 ============
+
+  - id: alphadrive
+    title: "AlphaDrive: Unleashing the Power of VLMs in Autonomous Driving via Reinforcement Learning and Reasoning"
+    authors: ["Bo Jiang", "Shaoyu Chen", "Qian Zhang", "Wenyu Liu", "Xinggang Wang"]
+    affiliations: ["Huazhong University of Science and Technology", "Horizon Robotics"]
+    venue: "arXiv 2025"
+    year: 2025
+    citation_count: 28
+    published_date: "2025-03-10"
+    arxiv_id: "2503.07608"
+    relevance_score: 0.92
+    abstract: "首个将 GRPO RL 与 VLM 驾驶推理结合；4 种 GRPO-based reward；20k 样本下 +35.31% 优于 SFT。"
+
+  - id: autovla
+    title: "AutoVLA: A Vision-Language-Action Model for End-to-End Autonomous Driving with Adaptive Reasoning and Reinforcement Fine-Tuning"
+    authors: ["Zewei Zhou", "Tianhui Cai", "Seth Z. Zhao", "Yun Zhang", "Zhiyu Huang", "Bolei Zhou", "Jiaqi Ma"]
+    affiliations: ["University of California Los Angeles"]
+    venue: "NeurIPS 2025"
+    year: 2025
+    citation_count: 12
+    published_date: "2025-12-02"
+    arxiv_id: "2506.13757"
+    relevance_score: 0.94
+    abstract: "Fast/slow thinking + GRPO-based RL 微调；nuPlan + nuScenes + Waymo + CARLA 多 benchmark；WOD-E2E 挑战高排名。"
+    role_hint: representative

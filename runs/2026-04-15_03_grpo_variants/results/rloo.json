@@ -1,0 +1,100 @@
+{
+  "title": "Back to Basics: Revisiting REINFORCE-Style Optimization for Learning from Human Feedback in LLMs",
+  "authors": [
+    "Arash Ahmadian",
+    "Chris Cremer",
+    "Matthias Gallé",
+    "Marzieh Fadaee",
+    "Julia Kreutzer",
+    "Olivier Pietquin",
+    "Ahmet Üstün",
+    "Sara Hooker"
+  ],
+  "year": 2024,
+  "venue": "ACL 2024 (Long Papers)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2402.14740",
+  "url": "https://arxiv.org/abs/2402.14740",
+  "code_repo": "https://huggingface.co/collections/vwxyzjn/rloo-ppov2-tl-dr-summarize-checkpoints-66679a3bfd95ddf66c97420d (TRL 官方实现与检查点)",
+  "author_lab": "Cohere / Cohere For AI",
+  "problem_type": "critic-free (PPO 组件必要性重新审视 / RLOO 方法提出)",
+  "key_contribution": "论证 PPO 中的诸多组件 (value function、GAE、clipping 等) 在 RLHF 场景下并非必要; 提出 RLOO (REINFORCE Leave-One-Out), 使用 k 个同 prompt 采样中去除当前样本的其余 k-1 个样本的平均 reward 作为无偏 baseline, 以极简的 REINFORCE-style 目标同时击败 PPO 与 DPO; 是后续 critic-free / group-based advantage (GRPO 等) 路线的历史起源文献。",
+  "research_question": "在 RLHF 场景下, PPO 的哪些组件 (value function / GAE / clipping / token-level modeling) 是真正必需的? 是否可以用更简单的 REINFORCE-style 算法取得更好效果?",
+  "improvement_axis": [
+    "critic",
+    "advantage_normalization",
+    "loss_aggregation"
+  ],
+  "learning_paradigm": "RLHF",
+  "method_summary": "RLOO 将整条 completion 视为单个 action (sequence-level), 采用经典 REINFORCE 的 policy gradient ∇logπ(y|x) · (R-b)。关键创新在于 baseline b 的构造: 对同一 prompt 采样 k 个 completion, 第 i 个样本的 baseline 为其他 k-1 个样本 reward 的均值 (leave-one-out), 这是无偏且方差较低的估计。KL 惩罚作为 per-token reward 项加入到最终奖励中, 不再使用独立的 value network 与 GAE。相对 PPO, RLOO 去掉了 critic 与 clipping, 只保留 policy 与 reference 两个核心模型, vRAM 节省 50-70%, 在 Pythia 6.9B 上训练速度快约 3 倍。",
+  "base_algorithm": "REINFORCE",
+  "advantage_computation": "REINFORCE leave-one-out baseline (sequence-level): 对同一 prompt 采样 k 个 completion, 第 i 个样本的 advantage = R_i − (1/(k−1)) · Σ_{j≠i} R_j。即以组内其他 k−1 个样本的平均 reward 作为 baseline, 无偏且方差较低。是 GRPO group-mean baseline 的直接前身 (GRPO 的 group-mean-std 可看作 RLOO 的 online 归一化变体)。",
+  "importance_ratio_level": "sequence-level (整条 completion 作为单个 action, 不使用 token-level importance ratio)",
+  "clip_strategy": "none (论文明确指出 PPO clipping 在 RLHF 中平均触发率 < 5%, 因此移除; 属于 on-policy REINFORCE, 没有 importance ratio 与 clip 机制)",
+  "loss_aggregation": "per-sequence-then-mean (整条 completion 作为单个 action, 一个序列一个 advantage 值, 对 batch 求平均)",
+  "kl_handling": "KL in reward (将 per-token KL(π || π_ref) 作为 per-token reward 的一部分累加到最终 reward 中, 不使用独立的 KL penalty 项, 也不使用 critic 估计 KL)",
+  "sampling_strategy": "vanilla group (每个 prompt 采 k 个 completion, 论文中测试 k=2 和 k=4; 不做 dynamic filtering)",
+  "critic_used": "no (完全移除 value network, 仅保留 policy 与 reference 两个模型)",
+  "reward_source": "outcome reward model (使用预训练好的二元偏好分类 RM, 对整条 completion 输出 scalar reward; TL;DR 与 HH 各自有对应 RM)",
+  "entropy_regularization": "none (未使用显式 entropy bonus; KL 惩罚作为隐式正则)",
+  "base_model": "Pythia-6.9B, Pythia-1B, LLaMA-7B (SFT 后的 checkpoint 作为初始策略)",
+  "benchmark_suite": "TL;DR Summarize (Reddit 摘要, 116k 指令 / 93k 偏好对); Anthropic HH (Helpful & Harmless, 112k 对话偏好对)",
+  "headline_metric": "RLOO (k=4) vs baselines 的 GPT-4 win-rate (Table 1): TL;DR 77.9% vs PPO 67.6% vs DPO 66.6% vs RAFT 73.2%; HH-Pythia 43.7% vs PPO 29.2% vs DPO 39.0%; HH-Llama 64.1% vs PPO 32.0% vs DPO 61.9%。RLOO (k=2) 在 Pythia 6.9B 上也显著超过 PPO。",
+  "vs_grpo_delta": "该论文早于 GRPO (DeepSeekMath 2024 年 2 月), 但其 leave-one-out baseline 是 GRPO group-mean baseline 的直接前身。相对 PPO: TL;DR +10.3pp, HH-Pythia +14.5pp, HH-Llama +32.1pp (Table 1); 相对 DPO: TL;DR +11.3pp, HH-Pythia +4.7pp, HH-Llama +2.2pp。训练效率: vRAM −50~70%, Pythia-6.9B 上 wall-clock 约 3× 加速 (HuggingFace TRL 复现报告)。",
+  "baselines": [
+    "PPO (含 value function 和 clipping)",
+    "DPO (Direct Preference Optimization, offline)",
+    "RAFT (Reward rAnked FineTuning, SFT-on-best-of-k)",
+    "Vanilla REINFORCE (单样本, 无 leave-one-out baseline)",
+    "Vanilla REINFORCE + moving-average baseline"
+  ],
+  "training_steps": "TL;DR 约 1 epoch; HH 类似; 具体 step 数论文未单独列出, 但强调相比 PPO 收敛更快、wall-clock 更短",
+  "compute_cost": "RLOO 相比 PPO 节省 50-70% vRAM (仅需 policy + reference + reward 3 个模型, 无 value network); Pythia-1B 上 2× 加速, Pythia-6.9B 上约 3× 加速 (HuggingFace TRL 复现报告)",
+  "stability_issue_addressed": "off-policy divergence (通过 KL-in-reward 约束); variance reduction (通过 leave-one-out baseline 替代 critic 的 GAE 估计); 未观察到 entropy collapse / length explosion 等 GRPO 时代才出现的问题",
+  "effective_tricks": [
+    "Leave-one-out baseline (RLOO, k=2/4): 相比 vanilla REINFORCE 显著降低方差, 击败 PPO",
+    "将整条 completion 作为单个 action (sequence-level), 而非 token-level",
+    "KL 惩罚直接加入 per-token reward, 不独立建模",
+    "移除 value network: 参数无偏 baseline (leave-one-out) 足够",
+    "移除 clipping: PPO clipping 在 RLHF 中平均触发率 < 5%, 属冗余",
+    "使用高方差无偏估计 (λ=1.0) 优于 GAE 低 λ"
+  ],
+  "ineffective_tricks": [
+    "PPO 的 clipping 机制 (触发率 < 5%, 对 RLHF 帮助有限)",
+    "独立的 value network 与 GAE (高成本, 无显著收益)",
+    "token-level action 建模 (sequence-level 足够)",
+    "Vanilla REINFORCE without baseline (方差过大, 难收敛)"
+  ],
+  "ablation_dimensions": [
+    "k 值选择 (k=2 vs k=4)",
+    "baseline 类型 (leave-one-out vs moving average vs none)",
+    "是否使用 value function",
+    "是否使用 clipping",
+    "GAE 的 λ 选择 (1.0 vs 低 λ)"
+  ],
+  "reproducibility": "yes (TRL 官方实现已集成 RLOOTrainer, HuggingFace 提供 Pythia 1B/6.9B checkpoints; 论文代码遵循 Cohere For AI 开源协议)",
+  "follow_up_citation_count": "[uncertain] 截至 2026-04, 根据 Semantic Scholar 估计约 300-500 次被引, 其中大量来自 GRPO 家族 (DeepSeekMath, DAPO, Dr.GRPO, GSPO 等) 作为 critic-free 路线的起源文献被引用",
+  "_sources": [
+    "https://arxiv.org/abs/2402.14740",
+    "https://arxiv.org/html/2402.14740",
+    "https://aclanthology.org/2024.acl-long.662/",
+    "https://aclanthology.org/2024.acl-long.662.pdf",
+    "https://huggingface.co/blog/putting_rl_back_in_rlhf_with_rloo",
+    "https://huggingface.co/papers/2402.14740"
+  ],
+  "_evidence": {
+    "authors": "arXiv 2402.14740 页面作者列表",
+    "key_contribution": "论文 Abstract; Ahmadian et al. 2024 引言部分明确声明 PPO 的 motivational principles 在 RLHF 下不再关键",
+    "advantage_computation": "HuggingFace TRL 官方博客 putting_rl_back_in_rlhf_with_rloo 中给出 baseline = (rlhf_reward.sum(0) - rlhf_reward) / (rloo_k - 1) 的实现代码",
+    "headline_metric": "ACL 2024 Long Paper PDF Table 1: RLOO (k=4) TL;DR 77.9%, HH-Pythia 43.7%, HH-Llama 64.1%",
+    "vs_grpo_delta": "Table 1 计算: 77.9-67.6=10.3pp, 43.7-29.2=14.5pp, 64.1-32.0=32.1pp",
+    "compute_cost": "HuggingFace putting_rl_back_in_rlhf_with_rloo 博客: 50-70% vRAM 节省, 2-3× 速度提升",
+    "kl_handling": "HuggingFace TRL 代码: per_token_reward[-1] += score_from_rm, KL 作为 per-token reward 项",
+    "effective_tricks": "论文 Ablation 章节: clipping 触发率 < 5%, 高方差无偏估计 (λ=1.0) 最佳",
+    "base_model": "论文 Experimental Setup 章节: Pythia-1B/6.9B, LLaMA-7B",
+    "benchmark_suite": "论文 Experimental Setup 章节: TL;DR Summarize (116k/93k), Anthropic HH (112k)"
+  },
+  "uncertain": [
+    "follow_up_citation_count"
+  ]
+}

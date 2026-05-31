@@ -1,0 +1,110 @@
+# configs/taxonomy.yaml
+# 主题分类树：用于 outline 生成时的主题路由和字段 profile 选择
+
+core_topics:
+  - id: ad-imitation-learning
+    name: Autonomous Driving Imitation Learning
+    name_zh: 自动驾驶模仿学习
+    keywords:
+      - behavior cloning
+      - inverse reinforcement learning
+      - DAgger
+      - learning from demonstration
+      - expert demonstration
+      - imitation learning for driving
+    field_profile: ad-imitation-learning.yaml
+    related_topics: [ad-reinforcement-learning, planning-e2e]
+
+  - id: ad-reinforcement-learning
+    name: Autonomous Driving Reinforcement Learning
+    name_zh: 自动驾驶强化学习
+    keywords:
+      - reward shaping
+      - reward conflict
+      - curriculum learning
+      - offline RL
+      - online RL
+      - safe RL
+      - multi-objective RL
+      - decision transformer
+      - driving policy
+    field_profile: ad-reinforcement-learning.yaml
+    related_topics: [ad-imitation-learning, planning-e2e, world-model]
+
+  - id: robot-learning
+    name: Robot Learning
+    name_zh: 机器人学习
+    keywords:
+      - manipulation
+      - locomotion
+      - grasping
+      - dexterous
+      - sim2real
+      - robot policy
+    field_profile: robot-learning.yaml
+    related_topics: [embodied-intelligence, llm-vla]
+
+  - id: embodied-intelligence
+    name: Embodied Intelligence
+    name_zh: 具身智能
+    keywords:
+      - embodied agent
+      - embodied policy
+      - embodied reasoning
+      - navigation
+      - mobile manipulation
+      - interactive perception
+    field_profile: embodied-intelligence.yaml
+    related_topics: [robot-learning, llm-vla]
+
+  - id: llm-vla
+    name: LLM / VLA / VLM for Agents and Control
+    name_zh: 大语言模型与视觉语言动作模型
+    keywords:
+      - vision language action
+      - VLA
+      - VLM
+      - LLM agent
+      - language conditioned policy
+      - foundation model for control
+      - RT-2
+      - OpenVLA
+      - pi0
+    field_profile: llm-vla.yaml
+    related_topics: [embodied-intelligence, world-model]
+
+  - id: world-model
+    name: World Model / Latent Dynamics / Simulation
+    name_zh: 世界模型
+    keywords:
+      - world model
+      - latent dynamics
+      - video prediction
+      - imagination
+      - model-based RL
+      - GAIA-1
+      - UniSim
+      - Cosmos
+    field_profile: world-model.yaml
+    related_topics: [ad-reinforcement-learning, llm-vla]
+
+support_topics:
+  - id: perception-bev
+    name: Perception / BEV / Occupancy
+    name_zh: 感知与BEV
+    field_profile: perception-bev.yaml
+
+  - id: prediction
+    name: Motion Prediction
+    name_zh: 运动预测
+    field_profile: prediction.yaml
+
+  - id: planning-e2e
+    name: Planning / End-to-End Driving
+    name_zh: 规划与端到端驾驶
+    field_profile: planning-e2e.yaml
+
+  - id: dataset-benchmark
+    name: Dataset / Benchmark / Evaluation
+    name_zh: 数据集与评测
+    field_profile: dataset-benchmark.yaml

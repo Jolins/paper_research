@@ -1,0 +1,101 @@
+{
+  "title": "Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations",
+  "authors": [
+    "Peiyi Wang",
+    "Lei Li",
+    "Zhihong Shao",
+    "R.X. Xu",
+    "Damai Dai",
+    "Yifei Li",
+    "Deli Chen",
+    "Y. Wu",
+    "Zhifang Sui"
+  ],
+  "year": 2024,
+  "venue": "ACL 2024 (Long Papers)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2312.08935",
+  "url": "https://arxiv.org/abs/2312.08935",
+  "code_repo": "https://huggingface.co/peiyi9979/math-shepherd-mistral-7b-prm (PRM 权重); https://huggingface.co/datasets/peiyi9979/Math-Shepherd (数据集)",
+  "author_lab": "Peking University (PKU) / DeepSeek-AI 联合",
+  "problem_type": "process reward model (PRM) 开山; PPO + 步骤级信用分配",
+  "key_contribution": "提出 Math-Shepherd: 首个无需人工标注即可训练的 process reward model (PRM)。核心思想是利用 Monte Carlo rollout 自动生成步骤正确性标签 —— 对每一步用 completer 模型采样 N 条后续推理路径, 根据最终答案是否正确统计该步的 potential。PRM 训练后用于 (1) Best-of-N reranking (在 MATH/GSM8K 上显著超越 ORM 与人标 PRM800K); (2) 步骤级 PPO 训练生成器。是整个 PRM 路线的起源文献。",
+  "research_question": "能否在不依赖昂贵人工步骤标注的前提下, 训练高质量的 process reward model? 这样的 PRM 是否可以同时用于验证 (reranking) 和强化学习 (step-level PPO) 以提升 LLM 数学推理能力?",
+  "improvement_axis": [
+    "reward_design",
+    "critic"
+  ],
+  "learning_paradigm": "SFT+RL (先 SFT 生成器, 再用 PRM 反馈的 step-level PPO 进一步强化)",
+  "method_summary": "(1) 数据构造: 用 LLemma-7B 等 completer 对 GSM8K/MATH 题目的 SFT 生成器输出的每一个中间步骤进行 N=8 次 Monte Carlo rollout, 得到 N 条后续推理路径; (2) 步骤标签: Hard Estimation (HE) 将步骤标为 1 当且仅当 N 条 rollout 中至少一条得到正确答案; Soft Estimation (SE) 则取 (正确路径数 / N) 作为软标签; (3) PRM 训练: 以步骤级 cross-entropy loss (HE) 或 MSE (SE) 在自动标注数据上微调 PRM (基于 Mistral-7B / DeepSeekMath-7B / LLaMA2-70B); (4) 用途 A: Best-of-N reranking, 对生成器采样的 N 个解按 PRM 各步打分聚合后取最高; (5) 用途 B: 步骤级 PPO, 将 PRM 每步的输出作为 dense process reward 送入 PPO 训练生成器。",
+  "base_algorithm": "PPO + PRM 信用分配 (Actor-Critic, 以 PRM 提供 per-step dense reward 替代 sparse outcome reward)",
+  "advantage_computation": "GAE with value (标准 PPO 的 GAE, 使用独立的 critic/value network; 创新点在 reward 来源而非 advantage 计算方式本身; PRM 的每步输出作为 dense process reward 进入 TD 目标)",
+  "importance_ratio_level": "token-level (沿用 PPO 的 per-token importance ratio 和 clipping; PRM 的信号在 step 边界上注入)",
+  "clip_strategy": "symmetric (标准 PPO clipping, ε 默认值; 未修改)",
+  "loss_aggregation": "per-token mean (标准 PPO loss 聚合方式)",
+  "kl_handling": "per-token KL penalty (标准 PPO 的 KL 惩罚项, 控制与 reference model 的偏离; PRM reward 和 KL 以加权组合形式进入 reward)",
+  "sampling_strategy": "vanilla group (标准 PPO rollout, 每 prompt 采样若干 completion; 核心贡献不在采样策略而在 reward 标签自动化)",
+  "critic_used": "yes (标准 PPO 的 value network, 用于 GAE advantage 计算; 与 PRM 并列, PRM 提供 dense reward, value network 做时序信用分配)",
+  "reward_source": "process reward model (PRM, MC-derived): PRM 对解的每一步输出正确性分数, 无需人工步骤标注 (创新点); 额外配合 outcome reward 作为最终步骤锚定",
+  "entropy_regularization": "none (沿用标准 PPO, 未引入额外 entropy 项)",
+  "base_model": "生成器 / policy: Mistral-7B, DeepSeekMath-7B, LLaMA2-70B (SFT on MetaMATH); PRM: 同上规模; MC completer: LLemma-7B (在 MetaMATH 上微调)",
+  "benchmark_suite": "GSM8K (小学数学), MATH (竞赛数学 5 个难度级); 主要评估 pass@1 (greedy) 与 maj@N / Best-of-N reranking 精度",
+  "headline_metric": "Mistral-7B 在 GSM8K: pass@1 77.9% → 84.1% (step-level PPO); + Math-Shepherd 验证 (Best-of-N reranking) 进一步到 89.1% (论文 Abstract 与 Table 4)。Mistral-7B 在 MATH: 28.6% → 33.0% (PPO) → 43.5% (+verification)。DeepSeek-67B + Math-Shepherd verification: GSM8K ~93.3%, MATH ~48.1% (Best-of-N N=256)。LLaMA2-70B 同样提升幅度显著。",
+  "vs_grpo_delta": "本文早于 GRPO (DeepSeekMath 2024 年 2 月), 属 PRM 路线的开山, 与 GRPO 在 reward source 上形成 process vs outcome 的对照。相对 baseline: Mistral-7B PPO 带来 GSM8K +6.2pp、MATH +4.4pp; Best-of-N 验证进一步 +5.0pp / +10.5pp。相对 OpenAI 人标 PRM800K: 在 MATH Best-of-N 上 Math-Shepherd 反超人标 PRM (论文 Table 2, 具体数值提升约 2-4pp)。历史意义: 是 DeepSeek-R1 之前 PRM 路线的标杆工作, R1 之后 rule-based RLVR 成为主流, 但 Math-Shepherd 的 MC rollout 标注法仍被后续 implicit PRM / GenPRM / RLTF 等继承。",
+  "baselines": [
+    "Self-consistency (majority voting)",
+    "Outcome Reward Model (ORM, 只对最终答案打分)",
+    "OpenAI PRM800K (人工标注的 step-level PRM)",
+    "DPO / RFT (Rejection sampling Fine-Tuning)",
+    "标准 SFT (MetaMATH fine-tuned)"
+  ],
+  "training_steps": "PRM 训练 1 epoch, lr 1e-6; 数据约 170k 解 (GSM8K) / 270k 解 (MATH); 每道题采样约 15 个解 + 每步 N=8 次 MC rollout",
+  "compute_cost": "[uncertain] 论文未给出完整 GPU 小时数; 主要开销在 MC rollout 标注阶段 (O(steps × N=8 × completer forward))",
+  "stability_issue_addressed": "reward hacking (稀疏 outcome reward 下 PPO 容易学到凑答案的捷径, 步骤级 dense reward 缓解此问题); sparse credit assignment (outcome reward 难以区分长链推理中哪些中间步骤贡献了最终答案, PRM 提供 per-step 信号实现精细信用分配)",
+  "effective_tricks": [
+    "Monte Carlo rollout 自动步骤标注 (N=8 即可达到高质量, 无需人工)",
+    "Hard Estimation (HE) 二值标签 + cross-entropy loss 训练 PRM (比 Soft Estimation 更稳定)",
+    "自动标注 PRM 在 Best-of-N reranking 上反超人标 PRM800K",
+    "PRM reward + PPO step-level 信用分配 显著提升 Mistral-7B / DeepSeekMath-7B 在 GSM8K/MATH 上的 pass@1",
+    "组合 verification (Best-of-N) + reinforcement (step-level PPO) 双重使用 PRM"
+  ],
+  "ineffective_tricks": [
+    "[uncertain] Soft Estimation 在小 N 下不如 Hard Estimation 稳定 (论文 Ablation 倾向 HE, 但未明确标注 SE 完全无效)"
+  ],
+  "ablation_dimensions": [
+    "N (MC rollout 数量): N=4/8/16 对 PRM 标注质量的影响",
+    "HE vs SE (标签类型)",
+    "PRM 训练数据规模",
+    "不同 completer 模型",
+    "Best-of-N 中 N 的选择 (64/128/256)",
+    "PRM vs ORM vs PRM800K 对比"
+  ],
+  "reproducibility": "partial (PRM 权重与数据集在 HuggingFace 开源: peiyi9979/math-shepherd-mistral-7b-prm 以及 peiyi9979/Math-Shepherd 数据集; step-level PPO 训练代码未完整开源; 训练 recipe 在论文中有描述)",
+  "follow_up_citation_count": "[uncertain] 截至 2026-04, Semantic Scholar 估计 500+ 次被引, 是 PRM 方向被引最高的论文之一, 后续 OpenR, GenPRM, implicit PRM, The Lessons of Developing PRM in Math Reasoning (Qwen) 等大量工作以其为基线",
+  "_sources": [
+    "https://arxiv.org/abs/2312.08935",
+    "https://arxiv.org/html/2312.08935v1",
+    "https://arxiv.org/pdf/2312.08935",
+    "https://aclanthology.org/2024.acl-long.510/",
+    "https://huggingface.co/papers/2312.08935",
+    "https://huggingface.co/datasets/peiyi9979/Math-Shepherd",
+    "https://ritvik19.medium.com/papers-explained-366-math-shepherd-234b1bdfbcae",
+    "https://www.alphaxiv.org/overview/2312.08935"
+  ],
+  "_evidence": {
+    "authors": "arXiv 2312.08935 页面作者列表, ACL 2024 long.510",
+    "key_contribution": "论文 Abstract: '敬请自动构造 process-wise supervision 突破人工标注瓶颈'",
+    "advantage_computation": "论文 Section 4 (Step-level PPO): 沿用标准 PPO 的 GAE + value network, 核心贡献在于 PRM 提供的 dense per-step reward",
+    "headline_metric": "论文 Abstract 与 Table 4: Mistral-7B 77.9→84.1 (GSM8K PPO), 28.6→33.0 (MATH PPO), +verification 89.1/43.5",
+    "reward_source": "论文 Section 3: MC rollout + HE/SE 自动生成 step label, 训练 PRM",
+    "ablation_dimensions": "论文 Section 5 Ablation: N=4/8/16 对比, HE vs SE, 不同 PRM 基座",
+    "reproducibility": "HuggingFace peiyi9979/Math-Shepherd 数据集与 mistral-7b-prm 权重公开",
+    "base_model": "论文 Experiments 章节: Mistral-7B, DeepSeekMath-7B, LLaMA2-70B; completer LLemma-7B",
+    "author_lab": "论文作者信息: Peiyi Wang (PKU), Zhihong Shao/Damai Dai/Deli Chen (DeepSeek-AI) 联合",
+    "vs_grpo_delta": "Table 2/4: Math-Shepherd PRM 在 Best-of-N 上超越 OpenAI PRM800K; 相对 ORM 提升 2-4pp"
+  },
+  "uncertain": [
+    "compute_cost",
+    "ineffective_tricks",
+    "follow_up_citation_count"
+  ]
+}

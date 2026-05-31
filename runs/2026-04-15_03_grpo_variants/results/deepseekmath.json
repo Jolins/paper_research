@@ -1,0 +1,112 @@
+{
+  "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+  "authors": [
+    "Zhihong Shao",
+    "Peiyi Wang",
+    "Qihao Zhu",
+    "Runxin Xu",
+    "Junxiao Song",
+    "Xiao Bi",
+    "Haowei Zhang",
+    "Mingchuan Zhang",
+    "Y.K. Li",
+    "Y. Wu",
+    "Daya Guo"
+  ],
+  "year": 2024,
+  "venue": "arXiv preprint (2024)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2402.03300",
+  "url": "https://arxiv.org/abs/2402.03300",
+  "code_repo": "https://github.com/deepseek-ai/DeepSeek-Math",
+  "author_lab": "DeepSeek AI（含清华大学、北京大学合作者）",
+  "problem_type": "GRPO 原始",
+  "key_contribution": "提出 Group Relative Policy Optimization (GRPO)：PPO 的一种 critic-free 变体,通过在同一 prompt 下采样 G 个输出,用组内均值-方差对 reward 做归一化作为 baseline,从而省去价值网络、大幅降低 RL 训练的内存开销。同时构建了 120B tokens 数学预训练语料,训练出 7B 规模的 DeepSeekMath,在 MATH benchmark 上达到 51.7% (不用工具),接近 Gemini-Ultra / GPT-4 水平。",
+  "research_question": "如何在保持数学推理能力增益的同时,大幅削减 PPO 式 RLHF 的计算/内存成本(特别是 critic 网络)?如何结合数据工程与 RL 让 7B 级开源模型逼近闭源前沿模型的数学推理能力?",
+  "improvement_axis": [
+    "critic",
+    "advantage_normalization",
+    "reward_design"
+  ],
+  "learning_paradigm": "SFT+RL",
+  "method_summary": "DeepSeekMath 分三步:(1) 基于 DeepSeek-Coder-Base-v1.5 7B 继续预训练 120B 数学 tokens 得到 DeepSeekMath-Base;(2) 用 776K 数学指令数据做 SFT 得到 DeepSeekMath-Instruct;(3) 用新提出的 GRPO 算法做 RL 得到 DeepSeekMath-RL。GRPO 相对 PPO 的核心修改:去掉 value/critic 网络,对每个 prompt 采样 G 个输出,将组内 reward 做 (r_i - mean)/std 归一化后作为每个 token 的 advantage;importance ratio 仍是 token-level 的 π_θ/π_old;保留对称 clipping;KL 作为惩罚直接加到 loss(非 reward),采用 Schulman 的无偏估计器 k3 = π_ref/π_θ - log(π_ref/π_θ) - 1。奖励来自在 DeepSeekMath-Instruct 基础上训练的 outcome reward model。",
+  "base_algorithm": "PPO",
+  "advantage_computation": "group-relative (mean-std)；对每个 prompt 采样 G 个输出后，用组内归一化 Ã_i = (r_i - mean(r)) / std(r) 作为序列级优势，并广播到该序列的每个 token（outcome supervision）；论文同时给出 process supervision 变体，此时 token t 的优势为该 token 之后所有 step 归一化 reward 的累加和。",
+  "importance_ratio_level": "token-level",
+  "clip_strategy": "symmetric；沿用标准 PPO 的对称 clipping：clip(π_θ/π_old, 1-ε, 1+ε)，ε 为固定超参数。未引入 clip-higher 或 dynamic clipping。",
+  "loss_aggregation": "per-sequence-then-mean；按论文公式 (1/G) Σ_i (1/|o_i|) Σ_t {min(ratio·A, clip(ratio, 1-ε, 1+ε)·A) - β·KL}，即先在每个序列内部对 token 求平均，再在组内对 G 个序列求平均。",
+  "kl_handling": "KL 作为 loss 中的显式惩罚项（非加到 reward），系数 β=0.04；使用无偏 KL 估计器 k3 = π_ref/π_θ - log(π_ref/π_θ) - 1，而非 PPO 的 log-ratio 估计。参考策略 π_ref 为 SFT 后的 DeepSeekMath-Instruct。",
+  "sampling_strategy": "vanilla group；对每个 question 从旧策略 π_old 中采样 G=64 个独立 outputs 构成一组，max length 1024。未做动态过滤(全对/全错)或按难度筛选,属于普通组采样。",
+  "critic_used": "no；GRPO 的核心卖点之一就是去除 value/critic 网络,直接用组内 baseline (mean-std) 替代价值函数估计,将 RL 训练的显存占用从【同时 4 个大模型】(policy+ref+reward+value)降到【3 个大模型】(policy+ref+reward)。",
+  "reward_source": "outcome reward model；在 DeepSeekMath-Instruct 基础上、用 Wang et al. 2023b 方法训练的 outcome/process reward model(论文同时给出 outcome 和 process 两个变体对比)；RL 期间 reward model 会持续迭代更新,并保留 10% 历史样本 replay。注：DeepSeekMath 并未使用纯 rule-based 的 verifiable reward,这一点与后续的 DeepSeek-R1 不同。",
+  "entropy_regularization": "none；论文未引入显式熵正则项,也未用 clip-higher 来提升熵。",
+  "base_model": "DeepSeekMath-Instruct 7B（由 DeepSeek-Coder-Base-v1.5 7B 继续预训练 120B 数学 tokens 再 SFT 得到）",
+  "benchmark_suite": [
+    "MATH",
+    "GSM8K",
+    "CMATH",
+    "MGSM-zh",
+    "Minerva Math",
+    "SAT",
+    "MMLU-STEM",
+    "OCW",
+    "AGIEval"
+  ],
+  "headline_metric": "DeepSeekMath-RL 7B（GRPO 后）: MATH 51.7% pass@1, GSM8K 88.2% pass@1, CMATH 88.8% pass@1；配合 self-consistency (maj@64) 后 MATH 提升到 60.9%（论文 Table 5）。这是 7B 级别开源模型在 MATH 上首次突破 50%，接近 Gemini-Ultra / GPT-4 水平。",
+  "vs_grpo_delta": "该论文即是 GRPO 的首次提出,没有【vs GRPO】的概念。论文内部对比:GRPO 相对 SFT baseline (DeepSeekMath-Instruct) 的增益为 MATH +4.9% (46.8%→51.7%), GSM8K +5.3% (82.9%→88.2%), CMATH +4.2% (84.6%→88.8%)（论文 Table 5)。论文同时对比了 RFT / DPO / online RFT / PPO,结论是 GRPO 与 online RFT 和 PPO 效果相近,但显著更省内存。",
+  "baselines": [
+    "DeepSeekMath-Instruct (SFT)",
+    "RFT (Rejection Finetuning)",
+    "DPO",
+    "online RFT",
+    "PPO (with critic)"
+  ],
+  "training_steps": "训练数据: GSM8K 和 MATH 的 CoT 格式 prompt 共约 144K 条；batch size 1024, max length 1024, G=64 采样/prompt；具体总 step 数和 token 数论文未明确报告。",
+  "compute_cost": "[uncertain]；论文强调 GRPO 相对 PPO 省去了与 policy 同规模的 value network,因此显存开销下降约 1 个大模型的量级,但未给出具体 GPU 小时或节点数。",
+  "stability_issue_addressed": "none（主要目标不是稳定性而是内存效率）；GRPO 的核心动机是去除 critic 以削减显存,次要收益是组内归一化提供了更稳健的 baseline 估计。论文未声称解决 entropy collapse / length explosion / reward hacking 等稳定性问题,这些问题要到 DAPO、Dr. GRPO 等后续工作才被明确识别与修复。",
+  "effective_tricks": [
+    "去 critic、用组内 mean-std 归一化做 baseline（核心贡献,ablation 显示显存和效果兼顾）",
+    "KL 作为 loss 惩罚项 + k3 无偏估计器 (相比把 KL 加到 reward 更稳定)",
+    "reward model 迭代训练 + 10% 历史 replay (防止 reward model 过时)",
+    "outcome supervision 已足够强, process supervision 收益有限（论文同时给出两种变体）",
+    "120B tokens 数学预训练语料(Common Crawl 筛选 + fastText 二阶段迭代)是比 RL 算法本身更大的增益来源"
+  ],
+  "ineffective_tricks": [
+    "process supervision 相对 outcome supervision 仅带来边际提升,不值得其 PRM 标注成本(论文 Section 5.2.2 讨论)",
+    "iterative RL（反复更新 reward model）相对单次 RL 提升有限,主要在 in-distribution 上体现"
+  ],
+  "ablation_dimensions": [
+    "outcome vs process supervision",
+    "iterative RL vs single-round RL",
+    "reward model vs 直接监督",
+    "GRPO vs PPO vs RFT vs online RFT vs DPO 的横向对比（论文 Table 10）"
+  ],
+  "可复现性": {
+    "reproducibility": "partial；模型权重(DeepSeekMath-Base / Instruct / RL 7B)完全开源在 HuggingFace, 预训练语料筛选 pipeline 有详细说明但未完整放出, GRPO 的训练代码未独立开源(需参考社区实现如 TRL、OpenRLHF)。"
+  },
+  "follow_up_citation_count": "[uncertain]；作为 GRPO 开山之作,DeepSeek-R1 / DAPO / Dr. GRPO / GSPO / VAPO / ReMax 等几乎所有 2024-2026 年 GRPO 变体论文都会引用它,Google Scholar 引用量在数千级别（截至 2026-04 估计 >3000),但未逐篇核验。",
+  "uncertain": [
+    "compute_cost",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2402.03300",
+    "https://arxiv.org/pdf/2402.03300",
+    "https://arxiv.org/html/2402.03300v3",
+    "https://github.com/deepseek-ai/DeepSeek-Math",
+    "https://huggingface.co/papers/2402.03300",
+    "https://cameronrwolfe.substack.com/p/grpo",
+    "https://www.oxen.ai/blog/how-deepseek-r1-grpo-and-previous-deepseek-models-work"
+  ],
+  "_evidence": {
+    "advantage_computation": "DeepSeekMath paper Section 4.1.2, Equation for outcome supervision: Ã_i = (r_i - mean(r)) / std(r), applied uniformly to all tokens in sequence i",
+    "clip_strategy": "DeepSeekMath paper Section 4.1.2, PPO-style objective with clip(ratio, 1-ε, 1+ε), symmetric epsilon",
+    "kl_handling": "DeepSeekMath paper Section 4.1.2, KL added directly to loss with coefficient β=0.04, using unbiased estimator D_KL[π_θ||π_ref] = π_ref/π_θ - log(π_ref/π_θ) - 1 (Schulman k3)",
+    "sampling_strategy": "DeepSeekMath paper Section 4.2.2, training config: G=64 samples per prompt, max_length=1024, batch_size=1024",
+    "reward_source": "DeepSeekMath paper Section 5.2, outcome/process reward model trained following Wang et al. 2023b, with 10% historical replay during iterative training",
+    "headline_metric": "DeepSeekMath paper Table 5, DeepSeekMath-RL 7B: MATH 51.7% (maj@1), 60.9% (maj@64); GSM8K 88.2%; CMATH 88.8%",
+    "vs_grpo_delta": "DeepSeekMath paper Table 5, DeepSeekMath-Instruct → DeepSeekMath-RL: MATH 46.8→51.7 (+4.9), GSM8K 82.9→88.2 (+5.3), CMATH 84.6→88.8 (+4.2)",
+    "training_steps": "DeepSeekMath paper Section 5.2.2, learning rate 1e-6, batch 1024, KL β=0.04, G=64, max length 1024, training on ~144K GSM8K+MATH CoT prompts",
+    "critic_used": "DeepSeekMath paper Section 4.1.2, 'GRPO foregoes the critic model, instead estimating the baseline from group scores'"
+  }
+}

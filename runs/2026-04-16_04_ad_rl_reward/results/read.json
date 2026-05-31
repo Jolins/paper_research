@@ -1,0 +1,119 @@
+{
+  "paper_info": {
+    "title": "READ: End-to-End Autonomous Driving Made Safer with Efficient Reinforcement Learning",
+    "authors": "匿名（ICLR 2026 双盲评审提交，后撤稿）",
+    "year": 2025,
+    "venue": "OpenReview 2025（ICLR 2026 withdrawn submission）",
+    "venue_tier": "tier_4",
+    "arxiv_id": null,
+    "doi": null,
+    "url": "https://openreview.net/forum?id=UOYkiemcUP",
+    "code_repo": null,
+    "project_page": null
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "城市自动驾驶（urban driving）——端到端驾驶策略的 RL 微调",
+    "key_contribution": "提出基于 reward decomposition 的 GRPO 强化学习微调框架，将复合奖励信号分解为语义清晰的子分量，为每个分量计算独立的策略梯度损失并优化加权和。在 DiffusionDrive 基线上仅 2 epoch 训练即将 NAVSIM PDMScore 从 87.7 提升至 88.8，nuScenes 碰撞率降低超 60%。",
+    "research_question": "如何高效地使用强化学习微调预训练的端到端驾驶模型，解决复合奖励信号导致的训练低效问题，同时避免灾难性遗忘？"
+  },
+  "method_overview": {
+    "learning_paradigm": "hybrid（IL 预训练 + RL 微调）",
+    "modality": "camera（多视角相机，继承 DiffusionDrive 架构）",
+    "method_summary": "READ 是一个轻量级 RL 微调框架，应用于已训练好的 DiffusionDrive 端到端驾驶模型。核心创新是 reward decomposition 策略：不使用单一的复合奖励信号构建 GRPO 策略梯度目标，而是将奖励分解为多个语义清晰的子分量（如碰撞安全、可行驶区域合规、自车进展、舒适性等），为每个子分量计算独立的策略梯度损失，最终优化这些损失的加权和。总损失将分解的 GRPO 策略梯度损失与原始 DiffusionDrive 的模仿学习损失相结合，实现高效微调且避免灾难性遗忘。仅需 2 epoch 训练（学习率 4.5e-5）即可显著提升性能。"
+  },
+  "evaluation": {
+    "dataset": "NAVSIM（NavSim benchmark）用于 PDMScore 评测；nuScenes 用于开环 L2 误差和碰撞率评测",
+    "metrics": "NAVSIM PDMScore: 87.7→88.8（+1.1，Table 未确认具体编号）；Ego Progress EP: 81.8→83.4；nuScenes 碰撞率: 0.088%→0.031%（降低超 60%）；nuScenes L2 误差: 58.56→58.32（基本持平）",
+    "baselines": "DiffusionDrive（IL-only 基线，PDMScore 87.7）；消融对比：单一复合奖励 GRPO（几乎无提升）vs 分解奖励 GRPO（显著提升）"
+  },
+  "code_available": "no",
+  "limitations": "论文为 ICLR 2026 撤稿提交，具体局限性描述未在可获取内容中确认 [uncertain]。可推断的局限性包括：(1) 仅在 NAVSIM 非反应式评测和 nuScenes 开环评测上验证，缺乏真正的闭环反应式评测；(2) 仅验证了 DiffusionDrive 一个基线模型；(3) 训练细节（如 reward 各分量的具体权重）未完全公开",
+  "rl_method": {
+    "rl_paradigm": "online RL（GRPO，基于 NAVSIM 的非反应式伪仿真环境）",
+    "policy_type": "GRPO（Group Relative Policy Optimization）微调 DiffusionDrive 的截断扩散策略",
+    "reward_design": "手工设计 + reward decomposition：将 PDMScore 的复合奖励分解为多个语义清晰的子分量，为每个分量计算独立的 GRPO 策略梯度损失",
+    "reward_components": "基于 PDMScore 指标分解的子分量，包括但不限于：(1) No-Collision (NC) — 无碰撞安全；(2) Drivable Area Compliance (DAC) — 可行驶区域合规；(3) Ego Progress (EP) — 自车进展；(4) Time-to-Collision (TTC) — 碰撞时间安全余量；(5) Comfort — 舒适性指标 [uncertain: 完整分量列表未在可获取内容中确认]",
+    "reward_conflict_handling": "decomposed（每个 reward 子分量独立计算策略梯度损失，通过加权和聚合，使策略能独立学习和平衡不同目标）",
+    "curriculum_design": "未明确提及",
+    "exploration_strategy": "GRPO 固有的组内相对排序探索（从锚定高斯分布中采样多条轨迹，计算组内相对优势）"
+  },
+  "driving_specific": {
+    "action_space": "trajectory（继承 DiffusionDrive：从锚定高斯分布去噪生成多模态轨迹）",
+    "observation_space": "BEV + raw sensor（继承 DiffusionDrive：多视角相机输入经视觉骨干网络编码为 BEV 特征，级联扩散 decoder 与场景上下文交互）",
+    "expert_data_source": "human driving / rule-based planner（继承 DiffusionDrive 的训练数据）",
+    "simulator_or_real_world": "NAVSIM（非反应式伪仿真）/ nuScenes（开环评测）"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "no（NAVSIM 为非反应式伪闭环评测，nuScenes 为开环评测）",
+    "driving_score": "PDMScore: 88.8（NAVSIM，DiffusionDrive 基线 87.7）",
+    "route_completion": "未报告",
+    "collision_rate": "nuScenes 开环碰撞率: 0.031%（DiffusionDrive 基线 0.088%，降低超 60%）",
+    "intervention_rate": "未报告",
+    "long_horizon_planning": "未提及"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end",
+    "input_representation": "BEV 特征（多视角相机经视觉骨干编码）+ 场景上下文",
+    "output_representation": "trajectory（多模态轨迹，由截断扩散模型生成）",
+    "action_space": "trajectory（多候选轨迹采样 + 选择）",
+    "safety_mechanism": "learned constraint（reward decomposition 中安全相关分量 NC/DAC/TTC 提供显式安全优化目标）",
+    "interpretability": "none（未明确提及可解释性机制）",
+    "simulator_or_real_world": "NAVSIM / nuScenes",
+    "closed_loop_eval": "no（非反应式伪闭环）",
+    "driving_score": "PDMScore 88.8",
+    "route_completion": "未报告",
+    "collision_rate": "0.031%（nuScenes 开环）"
+  },
+  "world_model_specific": {
+    "model_type": "不适用（READ 不使用世界模型）",
+    "generation_modality": "不适用",
+    "conditioning": "不适用",
+    "rollout_horizon": "不适用",
+    "controllability": "不适用",
+    "downstream_use": "不适用",
+    "fidelity_metrics": "不适用",
+    "architecture": "不适用（READ 为 RL 微调框架，无世界模型组件）",
+    "temporal_consistency": "不适用"
+  },
+  "il_method": {
+    "il_paradigm": "diffusion policy（继承 DiffusionDrive 的截断扩散策略）",
+    "expert_data_source": "human（NAVSIM/nuScenes 数据集中的人类驾驶轨迹）",
+    "distribution_shift_handling": "RL 微调（GRPO）重新校准动作空间概率分布，从模仿偏向转向最优偏向",
+    "policy_architecture": "diffusion（截断扩散模型 + 级联 Transformer decoder，继承 DiffusionDrive）",
+    "temporal_modeling": "未明确提及 [uncertain]"
+  },
+  "reward_type": "rule-based（基于 PDMScore 指标体系的规则化 reward）",
+  "reward_granularity": "dense（每条轨迹均有多维度评分）",
+  "reward_aggregation": "decomposed（将复合 PDMScore 分解为独立子分量，各自计算 GRPO 策略梯度损失，加权求和优化）",
+  "reward_source": "hand-crafted（基于 NAVSIM PDMScore 评测指标体系）",
+  "reward_space": "observation-space（基于轨迹与场景的几何关系计算碰撞、可行驶区域、进展等）",
+  "reward_automation_level": "semi-auto（reward 分量来自 PDMScore 标准化指标，但权重需手动调整）",
+  "reward_robustness": "reward-hacking-mitigation（分解策略避免单一复合 reward 导致的奖励黑客行为，消融实验表明单一 reward 几乎无提升而分解 reward 显著有效）",
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none",
+  "uncertain": [
+    "作者身份和所属机构（ICLR 2026 双盲提交后撤稿，作者匿名）",
+    "reward decomposition 的完整子分量列表及其具体权重",
+    "NAVSIM 评测的完整指标分解表（NC、DAC、EP、TTC、Comfort 各子项数值）",
+    "是否有额外的闭环评测实验",
+    "论文中 Table 的具体编号（OpenReview PDF 无法直接获取）",
+    "limitations 部分的原文描述",
+    "temporal_modeling 的具体实现方式"
+  ],
+  "_sources": [
+    "https://openreview.net/forum?id=UOYkiemcUP",
+    "https://openreview.net/pdf?id=UOYkiemcUP"
+  ],
+  "_evidence": {
+    "pdmscore": "OpenReview 摘要: PDMScore 87.7→88.8, 2 epochs, lr=4.5e-5",
+    "ego_progress": "搜索结果引用: EP 81.8→83.4",
+    "collision_rate": "OpenReview 摘要: nuScenes 碰撞率 0.088%→0.031%, 降低超 60%",
+    "l2_error": "OpenReview 摘要: L2 误差 58.56→58.32, 基本持平",
+    "training_efficiency": "OpenReview 摘要: 仅 2 epochs（约 20 分钟）vs 原始 100 epochs",
+    "reward_decomposition": "搜索结果引用: 将复合 reward 分解为语义清晰的子分量, 各自计算 GRPO 策略梯度损失, 加权和优化",
+    "ablation": "搜索结果引用: 单一复合 reward 几乎无提升, 分解 reward 为关键（Table 4 消融）",
+    "submission_status": "OpenReview: submitted 2025-09-13, modified 2025-11-14, ICLR 2026 withdrawn submission"
+  }
+}

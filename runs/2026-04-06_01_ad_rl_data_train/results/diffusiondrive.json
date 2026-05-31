@@ -1,0 +1,128 @@
+{
+  "title": "DiffusionDrive: Truncated Diffusion Model for End-to-End Autonomous Driving",
+  "authors": [
+    "Bencheng Liao",
+    "Shaoyu Chen",
+    "Haoran Yin",
+    "Bo Jiang",
+    "Cheng Wang",
+    "Sixu Yan",
+    "Xinbang Zhang",
+    "Xiangyu Li",
+    "Ying Zhang",
+    "Qian Zhang",
+    "Xinggang Wang"
+  ],
+  "year": 2025,
+  "venue": "CVPR 2025 Highlight",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2411.15139",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2411.15139",
+  "code_repo": "https://github.com/hustvl/DiffusionDrive",
+  "project_page": null,
+
+  "problem_type": "方法论文",
+  "task": "端到端自动驾驶（end-to-end autonomous driving）",
+  "key_contribution": "提出截断扩散模型（Truncated Diffusion Policy），通过引入先验多模态锚点轨迹并截断扩散调度（从 1000 步截断至 50 步训练、仅需 2 步推理），实现 10 倍去噪步数缩减，在 NAVSIM 上以 88.1 PDMS 达到 SOTA，同时保持 45 FPS 实时推理速度。此外设计级联扩散解码器增强与场景上下文的交互。",
+  "research_question": "如何在保持扩散模型多模态表达能力的同时实现实时端到端自动驾驶推理？",
+
+  "learning_paradigm": "IL（模仿学习，从人类驾驶演示直接学习）",
+  "modality": "multi-modal（多摄像头图像 + LiDAR BEV 栅格化 + 高精地图）",
+  "method_summary": "DiffusionDrive 将扩散模型应用于端到端自动驾驶规划。核心创新是截断扩散策略：通过 K-Means 聚类从训练集生成 N_anchor=20 条锚点轨迹，前向扩散仅在锚点高斯分布上添加有限噪声（截断至 50/1000 步），推理时仅需 2 步去噪即可生成高质量多模态轨迹。级联扩散解码器包含可变形空间交叉注意力（与 BEV/PV 特征交互）、agent/map 交叉注意力、时间步调制等模块，通过 2 级级联逐步精化轨迹。训练使用 L1 重建损失 + BCE 分类损失，在 NAVSIM navtrain 分割上训练 100 epochs。",
+
+  "dataset": "NAVSIM（基于 OpenScene/nuPlan，navtrain 训练 / navtest 评测）；nuScenes（开环评测）；CARLA Longest6（泛化测试）",
+  "metrics": {
+    "NAVSIM navtest（闭环指标）": {
+      "PDMS": "88.1（Table 1）",
+      "NC (No-Collision)": "98.2（Table 1）",
+      "DAC (Drivable Area Compliance)": "96.2（Table 1）",
+      "TTC": "94.7（Table 1）",
+      "Comfort": "100（Table 1）",
+      "EP (Ego Progress)": "82.2（Table 1）",
+      "Mode Diversity": "74%（Table 2）",
+      "FPS": "45（NVIDIA 4090, Table 2）",
+      "参数量": "60M（Table 2）"
+    },
+    "nuScenes（开环指标, ResNet-50）": {
+      "L2 Error (avg)": "0.57m（Table 7）",
+      "L2 Error (1s/2s/3s)": "0.27m / 0.54m / 0.90m（Table 7）",
+      "Collision Rate (avg)": "0.08%（Table 7）",
+      "FPS": "8.2（Table 7）"
+    },
+    "CARLA Longest6（泛化测试）": {
+      "Driving Score": "64.27±2.43（Table 9）",
+      "Route Completion": "94.16±1.46（Table 9）",
+      "Infraction Score": "0.69±0.02（Table 9）"
+    }
+  },
+  "baselines": [
+    "UniAD",
+    "PARA-Drive",
+    "LTF",
+    "Transfuser",
+    "DRAMA",
+    "VADv2-V8192",
+    "Hydra-MDP-V8192",
+    "Hydra-MDP-V8192-W-EP（NAVSIM 挑战赛冠军）",
+    "TransfuserDP（vanilla diffusion policy）",
+    "TransfuserTD（truncated diffusion baseline）",
+    "ST-P3",
+    "OccNet",
+    "VAD",
+    "SparseDrive"
+  ],
+
+  "code_available": "yes",
+  "limitations": "去噪过程与前向扩散过程存在理论不一致性，可能导致不可预测行为；IL 训练缺乏对负样本模态（碰撞轨迹）的监督，生成的多模态轨迹中包含碰撞轨迹；固定锚点集无法在线适应；nuScenes 开环评测场景相对简单，主要实验限于 NAVSIM 非反应式模拟环境",
+
+  "rl_paradigm": "无（纯 IL 方法，不涉及 RL）",
+  "policy_type": "diffusion policy（截断扩散策略）",
+  "reward_design": "无（纯模仿学习，无 reward 设计）",
+  "reward_components": null,
+  "reward_conflict_handling": null,
+  "curriculum_design": null,
+  "exploration_strategy": null,
+
+  "action_space": "trajectory（多模态轨迹：τ = {(x_t, y_t)}_{t=1}^{T_f}，T_f=8 个路点覆盖 4 秒未来，推理时采样 N_infer=20 条候选轨迹并选择最高置信度者）",
+  "observation_space": "multi-modal（3 张前向摄像头裁剪拼接为 1024×256 输入 + 5 路 LiDAR 融合后的 BEV 栅格图，感知范围前后左右各 32m；辅助感知含 3D 目标检测和 2D BEV 语义分割）",
+  "expert_data_source": "human driving（NAVSIM 中的人类驾驶演示数据，基于 nuPlan 大规模标注驾驶数据集）",
+  "simulator_or_real_world": "NAVSIM（非反应式模拟）+ nuScenes（开环）+ CARLA（泛化测试）",
+
+  "closed_loop_eval": "yes（NAVSIM 闭环指标含 NC/DAC/TTC/Comfort/EP；CARLA Longest6 闭环泛化测试）",
+  "driving_score": "NAVSIM PDMS 88.1；CARLA Longest6 DS 64.27±2.43",
+  "route_completion": "CARLA Longest6: 94.16±1.46（Table 9）",
+  "collision_rate": "nuScenes 开环: 0.08%（avg, Table 7）；NAVSIM NC: 98.2（Table 1）",
+  "intervention_rate": null,
+  "long_horizon_planning": "yes（4 秒规划视野，8 个路点）",
+
+  "data_source_type": "real-world logs（NAVSIM 基于 nuPlan 真实驾驶数据；nuScenes 真实传感器数据）",
+  "data_scale": "NAVSIM navtrain 分割（基于 nuPlan，最大公开标注驾驶数据集）；nuScenes 28,130 训练样本 / 6,019 验证样本",
+  "training_efficiency_metric": "推理去噪步数 10 倍缩减（20→2 步）；相比 TransfuserDP 实现 6 倍 FPS 提升（7→45 FPS）；相比 vanilla diffusion policy 运行时间缩减 650 倍；仅需 60M 参数（比 TransfuserDP 的 101M 少 39%）",
+  "reward_design_method": "无（纯 IL 方法）",
+  "world_model_type": "none",
+  "sim_platform": "NAVSIM（非反应式模拟评测）+ CARLA Longest6（泛化闭环评测）",
+  "curriculum_strategy": "none",
+  "open_source_status": "code + model（训练/评测脚本 + nuScenes 预训练权重已开源）",
+
+  "uncertain": [
+    "intervention_rate",
+    "doi",
+    "project_page"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2411.15139",
+    "https://arxiv.org/html/2411.15139v3",
+    "https://github.com/hustvl/DiffusionDrive",
+    "https://openaccess.thecvf.com/content/CVPR2025/html/Liao_DiffusionDrive_Truncated_Diffusion_Model_for_End-to-End_Autonomous_Driving_CVPR_2025_paper.html"
+  ],
+  "_evidence": {
+    "metrics.NAVSIM": "Table 1 + Table 2, arxiv.org/html/2411.15139v3",
+    "metrics.nuScenes": "Table 7, arxiv.org/html/2411.15139v3",
+    "metrics.CARLA": "Table 9, arxiv.org/html/2411.15139v3",
+    "training_efficiency_metric": "Table 2 + Section 4.2, arxiv.org/html/2411.15139v3",
+    "driving_score": "Table 1 (NAVSIM) + Table 9 (CARLA), arxiv.org/html/2411.15139v3",
+    "collision_rate": "Table 7 (nuScenes) + Table 1 (NAVSIM NC), arxiv.org/html/2411.15139v3",
+    "limitations": "DiffusionDriveV2 论文 (arxiv.org/html/2512.07745) 对 V1 的分析 + 社区评估"
+  }
+}

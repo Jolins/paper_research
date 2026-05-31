@@ -1,0 +1,104 @@
+{
+  "title": "DPO Meets PPO: Reinforced Token Optimization for RLHF",
+  "authors": [
+    "Han Zhong",
+    "Zikang Shan",
+    "Guhao Feng",
+    "Wei Xiong",
+    "Xinle Cheng",
+    "Li Zhao",
+    "Di He",
+    "Jiang Bian",
+    "Liwei Wang"
+  ],
+  "year": 2024,
+  "venue": "ICML 2025 (Spotlight); arXiv 2404.18922 (v1 2024-04-29, v4 2025-05-21)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2404.18922",
+  "url": "https://arxiv.org/abs/2404.18922",
+  "code_repo": "https://github.com/zkshan2002/RTO",
+  "author_lab": "北京大学 (Peking University) + Microsoft Research Asia + UIUC,以 Han Zhong、Liwei Wang (PKU) 与 Li Zhao、Jiang Bian (Microsoft) 为主导",
+  "problem_type": "PPO 变体 (DPO+PPO 混合 loss) — 把 DPO 隐式 token-level reward 接入 PPO 做 token-level 优化,属于 RLHF 领域非 GRPO 族但与 token-level credit assignment 维度高度相关的工作",
+  "key_contribution": "首次把 RLHF 建模为 token-level MDP 而非 contextual bandit,理论证明 DPO 最优解隐式给出了 token-wise reward r_φ(s_t,a_t)=β·log(π_DPO(a_t|s_t)/π_ref(a_t|s_t));基于此提出 RTO,先用偏好数据跑 DPO 得到 token-level reward 函数,再用这一 dense reward 在 PPO 中做 token-level 优化,超越纯 DPO 和纯 PPO,并在 1/8 数据量即可达到 PPO 水平",
+  "research_question": "如何把 DPO 的离线偏好信号转化为 PPO 可用的 dense token-level reward 信号,从而同时享受 DPO 的稳定性和 PPO 的 on-policy 优化能力?RLHF 的正确粒度是 sentence-level bandit 还是 token-level MDP?",
+  "improvement_axis": [
+    "reward_design",
+    "advantage_normalization",
+    "loss_aggregation"
+  ],
+  "learning_paradigm": "RLHF (offline preference → online RL two-stage pipeline)",
+  "method_summary": "方法分两阶段: (1) 在偏好数据上先训练 DPO 得到 π_DPO,理论证明 DPO 最优解等价于在 token-level MDP 下解 KL-正则化 MDP,其隐含的 token 级 reward 为 β·log(π_DPO/π_ref);(2) 把该 token-level reward r_RTO 作为 dense reward 信号代入 PPO,对 SFT 模型做 on-policy token-level RL。实际形式 (eq 4.6): r_RTO(s_t,a_t)=β₁·log(π_DPO/π_ref) - β₂·log(π/π_ref),第一项是 DPO 隐式 reward,第二项是逐 token KL 正则(β₂=dpo_reward_scale 推荐 0.05)。不再使用显式 outcome reward model,用 DPO 的 log-ratio 直接充当 process reward。算法上是对原版 PPO 的 reward 源替换: 把 sparse sentence-level reward 换成 dense token-level implicit reward",
+  "base_algorithm": "PPO with DPO-extracted token-level reward (不是 GRPO,但与 token-level credit assignment 这一维度高度相关)",
+  "advantage_computation": "GAE with value function (标准 PPO 设置,保留 critic/value head;advantage 在 token 级计算,基于 dense 的 DPO implicit reward 而非 sparse 的 sequence reward)",
+  "importance_ratio_level": "token-level (与 PPO 标准一致,每个 token 独立计算 π_θ(a_t|s_t)/π_old(a_t|s_t))",
+  "clip_strategy": "symmetric (标准 PPO clip,ε≈0.2,未对 clip 做改动,核心 novelty 在 reward 源而非 clipping) [uncertain: 论文未在正文列出具体 ε 值,但 Llama-3-8B 配置沿用 OpenRLHF 默认]",
+  "loss_aggregation": "per-token mean (PPO 标准设置,对每个 token 独立累加并取均值;由于 reward 本身是 token-level dense 的,信号自然分布在每个 token 上,无需 sequence-level 聚合)",
+  "kl_handling": "KL in reward (reward 本身就包含 KL 项: r_RTO = β₁·log(π_DPO/π_ref) - β₂·log(π/π_ref),第二项等价于 per-token KL 正则。论文不再在 PPO loss 外额外加 KL penalty,因为 KL 已经被嵌入 reward 定义) — 这是典型的 KL-in-reward shaping",
+  "sampling_strategy": "vanilla online PPO rollout (从当前 π 在线采样,没有 dynamic sampling 过滤;数据规模实验显示 RTO 只需 1/8 数据就能匹配 PPO 全量数据的性能)",
+  "critic_used": "yes (标准 PPO critic/value head,与原始 PPO 一致,MSE 回归 value target)",
+  "reward_source": "implicit PRM (DPO-derived token-level implicit reward) — 这是论文最关键的贡献。不需要训练显式 reward model,而是利用 DPO 最优解的数学性质: r_φ(s_t,a_t)=β·log(π_DPO(a_t|s_t)/π_ref(a_t|s_t)),直接把 DPO 的 log-ratio 当 dense 的 process reward 用。这是最早把 DPO 隐式 reward 接入 online RL 的工作,与后续 PRIME (2502.01456) 的 online implicit PRM 是一个族的两种范式: RTO 是 offline implicit PRM (DPO 一次训好后冻结),PRIME 是 online implicit PRM (边 RL 边更新 PRM)",
+  "entropy_regularization": "none (未显式使用 entropy 项,通过 KL-to-ref 隐式控制分布)",
+  "base_model": "(1) 学术实验: Pythia-2.8B(最早版本, HH-RLHF 单轮对话);(2) 工程化版本 (GitHub 与 ICML 2025 final): Llama-3-8B (OpenRLHF/Llama-3-8b-sft-mixture 作为 SFT 起点), 在 UltraFeedback 上训练",
+  "benchmark_suite": "AlpacaEval 2 (Length-Controlled Win Rate 与 Win Rate),Arena-Hard (Style-Controlled Win Rate 与 Win Rate),MT-Bench;早期 Pythia-2.8B 版本用 HH-RLHF + GPT-4 win rate + Oracle reward 评估 (非 math/code 基准,与 GRPO 系主要 AIME/MATH 基准不同)",
+  "headline_metric": "Llama-3-8B + UltraFeedback (GitHub README 披露): AlpacaEval 2 Length-Controlled Win Rate = 27.00, Win Rate = 22.45; Arena-Hard Style-Controlled = 20.3, Win Rate = 21.4。 Pythia-2.8B + HH-RLHF (Table 1): 对比 DPPO 的 Oracle Reward 胜率 61.1%、GPT-4 评估胜率 56%;对比 SFT 的 Oracle Reward 胜率 62.9%、GPT-4 胜率 61%",
+  "vs_grpo_delta": "相对 PPO: AlpacaEval 2 提升 +7.5 分 (LC win rate), Arena-Hard 提升 +4.1 分 (paper 摘要及 ICML 2025 final 版明确数字);相对 DPO 也在多数 benchmark 上胜出。数据效率: 仅用 1/8 preference data 就能达到 PPO 全量数据的水平,且持续随数据量扩大而提升,而 PPO 早期饱和。注意: 论文不直接 report vs GRPO,因为发表时 GRPO (DeepSeek Math, 2402) 属同期工作,两者目标域也不同 (RTO 侧重开放对话 AlpacaEval / Arena-Hard,GRPO 侧重数学推理 AIME/MATH)",
+  "baselines": [
+    "SFT",
+    "DPO",
+    "PPO",
+    "DPPO (PPO with DPO-derived sentence-level reward)",
+    "R-DPO",
+    "SimPO",
+    "IPO [uncertain]",
+    "KTO [uncertain]"
+  ],
+  "training_steps": "[uncertain] 具体 step 数未在摘要中披露;Pythia-2.8B 版本用 HH-RLHF helpful 子集全量训练,Llama-3-8B 版本用 UltraFeedback 子集",
+  "compute_cost": "[uncertain] 未明确披露 GPU 小时;属于小 SFT 模型 (Pythia-2.8B / Llama-3-8B) 的单机可复现规模",
+  "stability_issue_addressed": "sparse reward 导致的 credit assignment 困难 (传统 PPO 只在 sequence 末尾拿到 reward 信号,token 级 advantage 完全靠 GAE backpropagation 扩散,信号稀疏且噪声大);reward hacking (通过 KL-in-reward 与 DPO log-ratio 的 KL 对称性得到天然抑制);off-policy 的 DPO 与 on-policy 的 PPO 之间的数据分布错位 (DPO 用离线偏好,PPO 用在线采样,RTO 把 DPO 编码成 reward 之后再 on-policy rollout,绕过这一矛盾)",
+  "effective_tricks": [
+    "DPO-derived token-level implicit reward 替代 sparse outcome reward (最核心 trick,被后续 PRIME 等工作沿用)",
+    "KL 项嵌入 reward 定义本身 (r 自带 -β₂·log(π/π_ref)),而不是在 loss 外单独加 KL penalty",
+    "两阶段 pipeline: DPO 只用于提取 reward,之后冻结;PPO 在此 reward 上 on-policy 学习",
+    "只需调一个新超参 β₁ (dpo_reward_scale,推荐 0.05),其余沿用 PPO 默认",
+    "数据缩放性: 1/8 preference data 即达 PPO 全量水平"
+  ],
+  "ineffective_tricks": [
+    "纯 DPPO (PPO with DPO-derived sentence-level reward) 效果弱于 RTO — 证明必须把 DPO 的 log-ratio 下放到 token 级才有效,sentence 级聚合破坏了信号结构"
+  ],
+  "ablation_dimensions": [
+    "reward source: 原始 outcome RM vs DPO-derived sentence level (DPPO) vs DPO-derived token level (RTO)",
+    "reward scale β₁ 的选择",
+    "data scaling: 1/8 → 1/4 → 1/2 → full 下的性能曲线",
+    "base model 规模: Pythia-2.8B (学术版) vs Llama-3-8B (工程版)"
+  ],
+  "reproducibility": "yes (GitHub https://github.com/zkshan2002/RTO 提供完整训练脚本,基于 OpenRLHF;模型权重使用公开 Llama-3-8b-sft-mixture,数据用公开 UltraFeedback;超参披露完整,只有 dpo_reward_scale=0.05 一个新超参)",
+  "follow_up_citation_count": "[uncertain] ICML 2025 Spotlight,被 PRIME (2502.01456)、后续 implicit PRM 相关工作引用;在 DPO-PPO 交叉工作中属开创性引用基数较高,精确数值待更新",
+  "_sources": [
+    "https://arxiv.org/abs/2404.18922",
+    "https://arxiv.org/html/2404.18922v4",
+    "https://arxiv.org/pdf/2404.18922",
+    "https://ar5iv.labs.arxiv.org/html/2404.18922",
+    "https://github.com/zkshan2002/RTO",
+    "https://icml.cc/virtual/2025/poster/45726",
+    "https://proceedings.mlr.press/v267/zhong25b.html",
+    "https://huggingface.co/papers/2404.18922",
+    "https://www.themoonlight.io/en/review/dpo-meets-ppo-reinforced-token-optimization-for-rlhf"
+  ],
+  "_evidence": {
+    "title/authors/venue": "arxiv.org/abs/2404.18922 (ICML 2025 Spotlight)",
+    "key_contribution": "论文 Abstract 与 Theorem 4.2 (token-wise reward 的 DPO 推导)",
+    "reward_source": "论文 eq (4.6): r_RTO = β₁·log(π_DPO/π_ref) - β₂·log(π/π_ref)",
+    "headline_metric (Llama-3-8B)": "GitHub README https://github.com/zkshan2002/RTO 的 AlpacaEval 2 / Arena-Hard 分数表",
+    "headline_metric (Pythia-2.8B)": "论文 Table 1 的 HH-RLHF Oracle Reward 与 GPT-4 胜率",
+    "vs_grpo_delta": "Abstract: 'outperforms PPO by 7.5 points on AlpacaEval 2 and by 4.1 points on Arena-Hard'; 'reaches PPO performance with 1/8 of the data'",
+    "base_model": "GitHub README 明确 Llama-3-8B-sft-mixture;论文正文早期实验用 Pythia-2.8B",
+    "code_repo": "GitHub zkshan2002/RTO README"
+  },
+  "uncertain": [
+    "clip_strategy (ε 具体值未在摘要披露,推断为 PPO 默认 0.2)",
+    "training_steps",
+    "compute_cost",
+    "follow_up_citation_count",
+    "是否对比 IPO/KTO (baseline 列表中不确定)"
+  ]
+}

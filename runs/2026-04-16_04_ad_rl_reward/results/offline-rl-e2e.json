@@ -1,0 +1,122 @@
+{
+  "paper_info": {
+    "title": "Pseudo-Expert Regularized Offline RL for End-to-End Autonomous Driving in Photorealistic Closed-Loop Environments",
+    "authors": [
+      "Chihiro Noguchi",
+      "Takaki Yamamoto"
+    ],
+    "year": 2025,
+    "venue": "CVPR Findings 2026",
+    "venue_tier": "tier_1",
+    "arxiv_id": "2512.18662",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2512.18662",
+    "code_repo": "https://github.com/ToyotaInfoTech/PEBC",
+    "project_page": null
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "城市自动驾驶 (urban driving)，端到端轨迹规划，安全关键场景处理",
+    "key_contribution": "提出纯相机端到端 offline RL 框架 (PEBC)，仅在固定模拟器数据集上训练，不需要额外在线探索。核心创新是伪专家正则化 (Pseudo-Expert Behavior Cloning): 动态构建伪真值轨迹作为行为正则化信号，解决 offline RL 中 OOD 动作过估计问题。在 NeuroNCAP 神经渲染闭环环境中，安全关键场景碰撞率 29.9% vs IL baseline 65.9%，SRC 指标达 37.0。",
+    "research_question": "如何在不需要在线交互的前提下，利用 offline RL 突破端到端自动驾驶模仿学习的固有失败模式，同时解决 offline RL 的 OOD 过估计不稳定性？"
+  },
+  "method_overview": {
+    "learning_paradigm": "offline RL",
+    "modality": "camera (纯相机输入 + 自车状态)",
+    "method_summary": "基于 VADv2 架构构建行为正则化 actor-critic 框架。方法包含三个关键组件: (1) 伪专家构建 — 对每个训练状态 s，找到最近的两个真值路点进行线性插值，选择欧氏距离最小的离散动作作为伪专家动作 a_E(s)；(2) Actor 损失 = RL 策略梯度目标 - α·伪专家 BC 正则化项，α 控制正则化强度；(3) Reward 设计 = w_imitation·r_imitation + w_event·r_event，其中 r_imitation=-D(a, a_E) 为密集信号，r_event 为碰撞/出界等终止事件稀疏惩罚 (C=-10)。使用 4096 个离散动作原型 (k-means 聚类专家轨迹)，EMA 目标网络 (τ=1e-4) 和 actor 损失权重调度稳定训练。"
+  },
+  "evaluation": {
+    "dataset": "nuScenes (训练数据通过行为策略在 NeuroNCAP 中收集; 评测使用 nuScenes 验证集 137 场景 + 20 个安全关键场景)",
+    "metrics": "一般驾驶 (Table 1): Collision Rate 51.1%, Route Completion 52.8%, Longitudinal Jerk 0.75, Lateral Jerk 0.27 (VADv2* 最佳配置)。安全关键场景 (Table 1): Collision Rate 29.9%, SRC 37.0, JSR 34.3。VADv2† 变体: 一般驾驶 CR 35.8% RC 72.0%, 安全场景 CR 74.7%。消融实验 BC 权重 α (Table 2): α=0 时 CR 87.3%; α=0.1 最优 SRC 37.0。Reward 分量消融 (Table 3): 无 imitation reward 时 RC 降至 26.5%。行为策略消融 (Table 4): VAD(σ=0.2)+VAD(σ=0.4) 混合最优。",
+    "baselines": "UniAD (IL, CR 61.3%), VAD (IL, CR 67.2%), SparseDrive (IL, CR 81.8%), VADv2 (IL, CR 73.0%), VADv2 w/ Expert BC (IL, CR 66.4%), VADv2 w/ std. BC (Offline RL, CR 69.3%)"
+  },
+  "可复现性": {
+    "code_available": "partial (代码仓库已创建但标注为 'currently under preparation', 待审批后发布)",
+    "limitations": "论文承认 offline RL 中行为策略的原则性选择是一个关键但未充分探索的问题 ('we do not yet establish comprehensive criteria for behavior policy selection')。Jerk 指标未被显式优化，IL baseline 在舒适性指标上优于 offline RL 方法。仅在 nuScenes 规模数据集上验证，未在更大规模数据上测试。"
+  },
+  "rl_method": {
+    "rl_paradigm": "offline RL",
+    "policy_type": "actor-critic (行为正则化 actor-critic, 基于 VADv2 架构)，离散动作空间 K=4096 个动作原型",
+    "reward_design": "混合: 手工设计的密集模仿 reward + 稀疏事件 reward。r = w_imitation · r_imitation + w_event · r_event。r_imitation = -D(a_π_β, a_E(s))，为策略动作与伪专家动作的欧氏距离负值 (密集信号)。r_event = 终止事件惩罚 (碰撞/出路边/偏离路线各 C=-10)。默认参数 w_imitation=0.1, w_event=1.0。",
+    "reward_components": "两个分量: (1) r_imitation — 密集模仿信号，衡量当前策略动作与伪专家动作的距离，引导策略保持在安全分布附近；(2) r_event — 稀疏终止事件惩罚，包含碰撞、驶出可行驶区域、偏离路线三种终止条件，惩罚值 C=-10。",
+    "reward_conflict_handling": "加权求和: r = 0.1·r_imitation + 1.0·r_event，通过固定权重平衡密集引导与稀疏安全惩罚",
+    "curriculum_design": "未明确提及课程学习。行为策略通过不同噪声水平 (σ∈{0.1, 0.2, 0.4}) 和策略组合隐式提供难度梯度。",
+    "exploration_strategy": "offline RL 无在线探索。通过行为策略多样性 (不同噪声水平 VAD(σ=0.2)+VAD(σ=0.4) 混合) 和伪专家正则化实现离线数据的有效利用。"
+  },
+  "driving_specific": {
+    "action_space": "离散动作原型 (K=4096, k-means 聚类 nuScenes 专家轨迹)，每个原型代表完整的未来自车轨迹路点序列",
+    "observation_space": "raw sensor + BEV: 多视角相机图像 (exteroceptive) + 自车状态 (速度、转向角, proprioceptive)，通过可变形交叉注意力编码为 BEV 特征 (H×W×D 空间表示)",
+    "expert_data_source": "rule-based planner (VAD/VADv2 IL 策略加高斯噪声作为行为策略，在 NeuroNCAP 模拟器中收集数据; 伪专家从原始 nuScenes 专家日志插值构建)",
+    "simulator_or_real_world": "NeuroNCAP (基于 NeuRAD 神经渲染引擎, 从 nuScenes 公开数据学习的光真实感闭环模拟环境)"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "yes",
+    "driving_score": "未使用标准 driving score 指标",
+    "route_completion": "一般驾驶: 52.8% (VADv2* 最佳配置, Table 1); 72.0% (VADv2† 变体)",
+    "collision_rate": "一般驾驶: 51.1% (VADv2*), 35.8% (VADv2†); 安全关键场景: 29.9% (VADv2*), 74.7% (VADv2†) (Table 1)",
+    "intervention_rate": "未提及",
+    "long_horizon_planning": "未提及"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end",
+    "input_representation": "raw sensor (多视角相机图像 + 自车状态, 编码为 BEV 特征)",
+    "output_representation": "trajectory (从 4096 个离散动作原型中选择, 每个原型代表完整轨迹路点)",
+    "action_space": "离散轨迹原型 (K=4096, k-means 聚类)",
+    "safety_mechanism": "learned constraint (伪专家正则化作为隐式安全约束, 防止策略偏离专家行为分布; 事件惩罚 C=-10 对碰撞/出界进行显式惩罚)",
+    "interpretability": "none (无显式可解释性机制)",
+    "simulator_or_real_world": "NeuroNCAP (神经渲染闭环模拟, 基于 nuScenes 数据)",
+    "closed_loop_eval": "yes",
+    "driving_score": "SRC 37.0, JSR 34.3 (统一指标, Table 1)",
+    "route_completion": "52.8% (VADv2*, Table 1)",
+    "collision_rate": "51.1% 一般驾驶, 29.9% 安全关键场景 (VADv2*, Table 1)"
+  },
+  "world_model_specific": {
+    "model_type": "不适用 — 本文不包含世界模型组件",
+    "generation_modality": "不适用",
+    "conditioning": "不适用",
+    "rollout_horizon": "不适用",
+    "controllability": "不适用",
+    "downstream_use": "不适用",
+    "fidelity_metrics": "不适用",
+    "architecture": "不适用",
+    "temporal_consistency": "不适用"
+  },
+  "il_method": {
+    "il_paradigm": "BC (VADv2 IL 预训练作为初始化; 伪专家 BC 作为 offline RL 正则化项)",
+    "expert_data_source": "human (nuScenes 原始专家驾驶日志用于构建伪专家) + privileged planner (VADv2 IL 策略加噪声生成行为策略数据)",
+    "distribution_shift_handling": "offline RL 伪专家正则化 (α 权重控制 BC 正则化强度, 防止 OOD 动作过估计)",
+    "policy_architecture": "hybrid (VADv2 backbone: 多视角编码器 + BEV 可变形交叉注意力解码器 + 离散动作分类头)",
+    "temporal_modeling": "未明确说明 [uncertain]"
+  },
+  "uncertain": [
+    "temporal_modeling",
+    "intervention_rate",
+    "long_horizon_planning",
+    "doi"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2512.18662",
+    "https://arxiv.org/html/2512.18662",
+    "https://github.com/ToyotaInfoTech/PEBC"
+  ],
+  "_evidence": {
+    "metrics": "Table 1 (一般驾驶 137 场景 + 安全关键 20 场景主结果), Table 2 (BC 权重 α 消融), Table 3 (Reward 分量消融), Table 4 (行为策略消融), Table 5 (扩展行为策略分析 21 种组合)",
+    "reward_design": "Section: Actor Loss 公式 L_actor(θ), Reward 函数 r = w_imitation·r_imitation + w_event·r_event, 默认参数 w_imitation=0.1 w_event=1.0 C=-10",
+    "architecture": "Section: Policy Architecture (基于 VADv2, K=4096 离散动作, BEV 可变形交叉注意力)",
+    "pseudo_expert": "Section: Pseudo-Expert Construction (最近路点线性插值 + 最小欧氏距离选择)",
+    "baselines": "Table 1 (UniAD, VAD, SparseDrive, VADv2 等)",
+    "limitations": "Section: Discussion (行为策略选择标准未建立)",
+    "training_details": "AdamW lr=3e-5, 114K iterations, batch=8, NVIDIA H200, γ=0.9, τ=1e-4",
+    "venue_confirmation": "GitHub README 标注 'CVPR Findings 2026'; arXiv 版本标题为 'Offline Reinforcement Learning for End-to-End Autonomous Driving'"
+  },
+  "reward_type": "rule-based",
+  "reward_granularity": "dense",
+  "reward_source": "hand-crafted",
+  "reward_aggregation": "weighted-sum",
+  "reward_space": "observation-space",
+  "reward_automation_level": "fully-manual",
+  "reward_robustness": "dense-sparse-generalization",
+  "foundation_model_role": "none",
+  "foundation_model_used": "none",
+  "vlm_inference_mode": "none"
+}

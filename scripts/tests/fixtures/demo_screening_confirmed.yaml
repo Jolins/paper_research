@@ -1,0 +1,330 @@
+meta:
+  run_id: demo_run
+  skill_version: paper-screen@v2.0
+  generated_at: '2026-04-14T00:16:50'
+  total_candidates_input: 22
+  total_candidates_after_merge: 21
+  total_accepted: 8
+  total_override: 5
+  total_tier_cut: 5
+  total_citation_cut: 3
+  tier_1_2_ratio: 0.6154
+  tier_ratio_threshold: 0.8
+  tier_ratio_passed: true
+  constraint_violated_requires_user_confirmation: false
+accepted:
+- paper_id: uniad
+  title: Planning-oriented Autonomous Driving
+  venue: CVPR 2023
+  tier: tier_1
+  citation_count: 620
+  year: 2023
+  role: seminal
+  read_priority: P1
+  quality_score: 0.835
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.285
+    citation: 0.15
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=620 ≥ 50
+  version_family_id: uniad
+- paper_id: vadv2
+  title: 'VAD: Vectorized Scene Representation for Efficient Autonomous Driving'
+  venue: ICCV 2023
+  tier: tier_1
+  citation_count: 210
+  year: 2023
+  role: representative
+  read_priority: P1
+  quality_score: 0.82
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.27
+    citation: 0.15
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=210 ≥ 50
+  version_family_id: vadv2
+- paper_id: nuscenes
+  title: 'nuScenes: A multimodal dataset for autonomous driving'
+  venue: CVPR 2020
+  tier: tier_1
+  citation_count: 3500
+  year: 2020
+  role: benchmark
+  read_priority: P1
+  quality_score: 0.805
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.255
+    citation: 0.15
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=3500 ≥ 50
+  version_family_id: nuscenes
+- paper_id: diffusion_drive
+  title: 'DiffusionDrive: Truncated Diffusion Model for End-to-End Autonomous Driving'
+  venue: CVPR 2025
+  tier: tier_1
+  citation_count: 156
+  year: 2025
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.793
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.276
+    citation: 0.117
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 6-12 个月, citation=156 ≥ 10
+  version_family_id: '2411.15139'
+- paper_id: robot_learning_survey
+  title: A Survey on Robot Learning from Demonstration
+  venue: T-RO 2023
+  tier: tier_2
+  citation_count: 135
+  year: 2023
+  role: survey
+  read_priority: P1
+  quality_score: 0.7363
+  quality_breakdown:
+    venue: 0.38
+    relevance: 0.255
+    citation: 0.1013
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_2 (顶级期刊) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=135 ≥ 50
+  version_family_id: robot_learning_survey
+- paper_id: pdm
+  title: Parting with Misconceptions about Learning-based Vehicle Motion Planning
+  venue: CoRL 2023
+  tier: tier_1
+  citation_count: 89
+  year: 2023
+  role: representative
+  read_priority: P1
+  quality_score: 0.7308
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.264
+    citation: 0.0668
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=89 ≥ 50
+  version_family_id: pdm
+- paper_id: gen_drive
+  title: 'GenAD: Generalized Predictive Model for Autonomous Driving'
+  venue: NeurIPS 2024
+  tier: tier_1
+  citation_count: 72
+  year: 2024
+  role: recent_sota
+  read_priority: P1
+  quality_score: 0.721
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.267
+    citation: 0.054
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=72 ≥ 50
+  version_family_id: gen_drive
+- paper_id: fam_neurips_v
+  title: 'SomePaper: The Conference Version'
+  venue: NeurIPS 2024
+  tier: tier_1
+  citation_count: 75
+  year: 2024
+  role: representative
+  read_priority: P1
+  quality_score: 0.7112
+  quality_breakdown:
+    venue: 0.4
+    relevance: 0.255
+    citation: 0.0562
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  citation_gate_reason: 发表 > 1 年, citation=75 ≥ 50
+  version_family_id: '2405.99999'
+  merged_versions:
+  - fam_arxiv_v
+tier_cut:
+- paper_id: e2e_survey
+  title: 'End-to-End Autonomous Driving: Challenges and Frontiers'
+  venue: T-PAMI 2024
+  tier: unknown
+  citation_count: 180
+  year: 2024
+  reason: 'unknown venue: ''T-PAMI 2024'' 无法匹配任何 tier'
+- paper_id: aaai_low_cite
+  title: Some Random AAAI Paper
+  venue: AAAI 2024
+  tier: tier_3
+  citation_count: 20
+  year: 2024
+  reason: tier_3 无 override 理由 (citation=20, 非 benchmark/seminal)
+- paper_id: random_preprint_1
+  title: A Random Preprint From Nobody
+  venue: arXiv
+  tier: tier_4
+  citation_count: 5
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: random_preprint_2
+  title: Another Preprint From a Non-Whitelist Team
+  venue: arXiv
+  tier: tier_4
+  citation_count: 12
+  year: 2025
+  reason: 'tier_4 preprint 拒绝: 作者不在 author-prior 白名单; 未被 tier_1/2 论文引用'
+- paper_id: old_waymo_preprint
+  title: An Old Waymo Preprint That Never Went to Conference
+  venue: arXiv
+  tier: tier_4
+  citation_count: 15
+  year: 2023
+  reason: 'tier_4 preprint 拒绝: 顶尖团队但发表 ≥ 6 个月 (1070 天前); 未被 tier_1/2 论文引用'
+citation_cut:
+- paper_id: t_iv_benchmark
+  title: A Benchmark for Urban Driving in Simulation
+  venue: T-IV 2022
+  tier: tier_3
+  citation_count: 45
+  year: 2022
+  reason: 发表 > 1 年 (1352 天), citation=45 < 50
+- paper_id: old_low_cite
+  title: An Old ICLR Paper With Few Citations
+  venue: ICLR 2022
+  tier: tier_1
+  citation_count: 18
+  year: 2022
+  reason: 发表 > 1 年 (1474 天), citation=18 < 50
+- paper_id: medium_age_low_cite
+  title: A Recent CoRL Paper
+  venue: CoRL 2025
+  tier: tier_1
+  citation_count: 3
+  year: 2025
+  reason: 发表 6-12 个月 (186 天), citation=3 < 10
+override:
+- paper_id: aaai_high_cite
+  title: Early Behavior Cloning for Autonomous Driving
+  venue: AAAI 2020
+  tier: tier_3
+  citation_count: 280
+  year: 2020
+  role: representative
+  read_priority: P1
+  quality_score: 0.724
+  quality_breakdown:
+    venue: 0.34
+    relevance: 0.234
+    citation: 0.15
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_3 放行：citation_count=280 ≥ 200 (领域共识)
+  citation_gate_reason: 发表 > 1 年, citation=280 ≥ 50
+  version_family_id: aaai_high_cite
+  override_reason: tier_3 放行：citation_count=280 ≥ 200 (领域共识)
+  approved_by: auto
+- paper_id: waymo_recent
+  title: 'Waymo EMMA: Multimodal Driving Model'
+  venue: arXiv
+  tier: tier_4
+  citation_count: 8
+  year: 2026
+  role: recent_sota
+  read_priority: P2
+  quality_score: 0.66
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.264
+    citation: 0.006
+    author_prior: 0.15
+  matched_teams:
+  - Waymo Research
+  screening_reason: tier_4 放行：顶尖团队 Waymo Research + 发表 < 6 个月 (63 天前)
+  citation_gate_reason: 发表 < 6 个月 (63 天), 无 citation 阈值
+  version_family_id: waymo_recent
+  override_reason: tier_4 放行：顶尖团队 Waymo Research + 发表 < 6 个月 (63 天前)
+  approved_by: auto
+- paper_id: stanford_recent
+  title: 'Diffusion Policy 2: Improvements'
+  venue: arXiv
+  tier: tier_4
+  citation_count: 3
+  year: 2026
+  role: recent_sota
+  read_priority: P2
+  quality_score: 0.6472
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.255
+    citation: 0.0022
+    author_prior: 0.15
+  matched_teams:
+  - Stanford SAIL / IRIS
+  - UC Berkeley BAIR
+  screening_reason: tier_4 放行：顶尖团队 Stanford SAIL / IRIS + 发表 < 6 个月 (25 天前)
+  citation_gate_reason: 发表 < 6 个月 (25 天), 无 citation 阈值
+  version_family_id: stanford_recent
+  override_reason: tier_4 放行：顶尖团队 Stanford SAIL / IRIS + 发表 < 6 个月 (25 天前)
+  approved_by: auto
+- paper_id: cited_preprint
+  title: An Early Preprint That Was Cited
+  venue: arXiv
+  tier: tier_4
+  citation_count: 50
+  year: 2024
+  role: representative
+  read_priority: P2
+  quality_score: 0.5175
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.24
+    citation: 0.0375
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_4 放行：已被 tier_1/2 论文引用
+  citation_gate_reason: 发表 > 1 年, citation=50 ≥ 50
+  version_family_id: cited_preprint
+  override_reason: tier_4 放行：已被 tier_1/2 论文引用
+  approved_by: auto
+- paper_id: must_have_preprint
+  title: A Preprint User Insists On
+  venue: arXiv
+  tier: tier_4
+  citation_count: 0
+  year: 2025
+  role: representative
+  read_priority: P2
+  quality_score: 0.465
+  quality_breakdown:
+    venue: 0.24
+    relevance: 0.225
+    citation: 0.0
+    author_prior: 0.0
+  matched_teams: []
+  screening_reason: tier_4 放行：用户显式标记 must_include
+  citation_gate_reason: 发表 < 6 个月 (164 天), 无 citation 阈值
+  version_family_id: must_have_preprint
+  override_reason: tier_4 放行：用户显式标记 must_include
+  approved_by: auto
+user_overrides:
+- action: relax_tier_ratio
+  from: 0.8
+  to: 0.6
+  reason: 该领域 tier_1/2 覆盖有限, 用户手动接受更多 tier_3/4 override
+  approved_at: '2026-04-14T10:30:00'
+  approved_by: user

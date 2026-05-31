@@ -1,0 +1,113 @@
+{
+  "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
+  "authors": [
+    "Zichen Liu",
+    "Changyu Chen",
+    "Wenjun Li",
+    "Penghui Qi",
+    "Tianyu Pang",
+    "Chao Du",
+    "Wee Sun Lee",
+    "Min Lin"
+  ],
+  "year": 2025,
+  "venue": "COLM 2025 / arXiv 2503.20783",
+  "venue_tier": "tier_2",
+  "arxiv_id": "2503.20783",
+  "url": "https://arxiv.org/abs/2503.20783",
+  "code_repo": "https://github.com/sail-sg/understand-r1-zero",
+  "author_lab": "Sea AI Lab (Singapore) + National University of Singapore + Singapore Management University",
+  "problem_type": "GRPO 变体 (去偏) / 复现分析 / ablation",
+  "key_contribution": "系统指出 GRPO 目标函数存在两个优化偏置——(1) response-level length bias 源于按 1/|o_i| 归一化，导致错答越来越长、正确响应偏好变短；(2) question-level difficulty bias 源于按 std({R_i}) 归一化，使低方差问题 (过易/过难) 获得更大权重。提出 Dr. GRPO (GRPO Done Right)：同时移除这两项归一化，即可恢复 unbiased PPO 目标 (advantage 用 MC return + 无偏 baseline)。用 Qwen2.5-Math-7B + Dr. GRPO + 27h 8×A100 训练，AIME 2024 达到 43.3% (7B 级别 SOTA)。同时给出对 R1-Zero 的批判性分析：base model 的 pretraining 偏差与 prompt template 对 RL 结果影响巨大，且许多开源 PPO 实现本身就含有 length bias。",
+  "research_question": "R1-Zero 式训练中观察到的 response length 增长与 'aha moment' 是真正的 reasoning 能力涌现，还是被 GRPO 优化目标自身的 bias 人为放大的伪现象？如何用最小修改得到无偏的 group-based RL 目标？",
+  "improvement_axis": [
+    "advantage_normalization",
+    "loss_aggregation",
+    "reward_design"
+  ],
+  "learning_paradigm": "RL-zero (pure RL from base model, RLVR，minimalist 无 SFT)",
+  "method_summary": "Dr. GRPO 通过 '减法' 修复 GRPO 的两个偏置：(1) 移除 loss 中的 1/|o_i| 长度归一化——GRPO 原目标是 (1/G) Σ_i (1/|o_i|) Σ_t [...]，Dr. GRPO 把它改为按常量 (如 generation budget / MAX_TOKENS) 归一化，等价于 per-batch-token mean；(2) 移除 advantage 中的 std 归一化——GRPO 用 Â = (R - mean(R))/std(R)，Dr. GRPO 只用 Ã = R - mean(R)。这两项修改使 Dr. GRPO 精确恢复 PPO 的无偏目标 (β=0)，其中 advantage 等价于 MC return 加无偏 baseline。论文进一步发现许多主流 PPO 实现 (OpenRLHF, trl, verl) 的 masked_mean 也隐含 length bias，需要同步修复。",
+  "base_algorithm": "GRPO (显式批评并移除其两个归一化项，最终等价于 unbiased PPO-with-group-baseline)",
+  "advantage_computation": "group-relative (mean-only)：Ã_i,t = R(q, o_i) - mean({R(q,o_1), ..., R(q,o_G)})。明确移除 GRPO 中 std({R_i}) 归一化项 (论文 Eq. 4，以红色 xcancel 删除线标注)。论文结论：'both std and |o| should not appear in the RL objective'。",
+  "importance_ratio_level": "token-level (继承 PPO/GRPO 的 per-token importance ratio，未改动)",
+  "clip_strategy": "symmetric (对称 clip(r, 1-ε, 1+ε))，与 PPO/GRPO 一致，未改动 clipping",
+  "loss_aggregation": "per-batch-token mean (按常量归一)：等价于 masked_mean(ppo_loss, mask) / MAX_TOKENS 而非 / mask.sum()。这是 Dr. GRPO 的关键修改之一：不再按每条 response 的 |o_i| 除 (per-response length normalization)，而是按固定生成预算 (或 batch 全局 token 数) 归一，从而消除 response-level length bias。",
+  "kl_handling": "no KL (β=0)：Dr. GRPO 与 R1-Zero 方案一致不使用 KL 惩罚，专注于修复 GRPO 自身的目标函数偏置。",
+  "sampling_strategy": "vanilla group (原始 GRPO 式 group sampling，未引入 dynamic sampling)",
+  "critic_used": "no — 继承 GRPO 的 critic-free 设计；Dr. GRPO 的无偏推导中 advantage 是 MC return 减无偏 group mean baseline (论文 §3.2 与 Appendix A)。",
+  "reward_source": "rule-based verifiable：R(q, o) = 1 if o 含正确最终答案 else 0，基于 Math-Verify (HuggingFace) 的等价性检查",
+  "entropy_regularization": "none (论文没有加显式 entropy 项，也不靠 Clip-Higher)",
+  "base_model": "主实验: Qwen2.5-Math-7B (得到 Oat-Zero-7B)；附录/对比实验含 Qwen2.5-Math-1.5B、Qwen2.5-1.5B、Qwen2.5-Math-7B-Instruct、Llama-3.2-3B、Llama-3.2-3B-FineMath、DeepSeek-V3-Base",
+  "benchmark_suite": [
+    "AIME 2024",
+    "AMC",
+    "MATH500",
+    "Minerva Math",
+    "OlympiadBench"
+  ],
+  "headline_metric": "Oat-Zero-7B (Qwen2.5-Math-7B + Dr. GRPO) on AIME 2024 = 43.3% (7B 当时 SOTA)；MATH500 = 80.0%；AMC = 62.7%；Minerva = 30.1%；OlympiadBench = 41.0%；Avg = 51.4%。论文 Table 4 (v2)。",
+  "vs_grpo_delta": "(1) Qwen2.5-Math-7B base → Oat-Zero-7B (Dr. GRPO)：AIME24 16.7 → 43.3 (+26.6)，MATH500 50.6 → 80.0 (+29.4)，Avg 26.5 → 51.4 (+24.9)。论文 Table 4。(2) Dr. GRPO vs GRPO 训练动态 (Qwen2.5-1.5B base，R1 template on MATH)：Fig. 5 显示 Dr. GRPO 在 reward 与 test accuracy 上与 GRPO 持平或更优，但 response length 不再无限增长，错答长度被显著抑制，token efficiency 更高。(3) Appendix C 在 Qwen2.5-1.5B 上做 std / |o| / 二者同时移除的 ablation：三种去偏方案均优于 vanilla GRPO (training reward 和 eval accuracy)。",
+  "baselines": [
+    "Qwen2.5-Math-7B (base)",
+    "Qwen2.5-Math-7B-Instruct (45.1 Avg)",
+    "SimpleRL-Zero-7B (AIME24 26.7)",
+    "PRIME-Zero-7B (AIME24 16.7)",
+    "OpenReasoner-Zero-7B (AIME24 13.3)",
+    "vanilla GRPO (在 Qwen2.5-Math-1.5B 和 Qwen2.5-Math-7B 上对照)"
+  ],
+  "training_steps": "27 小时 on 8× A100 (minimalist R1-Zero recipe)；Qwen2.5-Math-7B + Dr. GRPO + R1 template + MATH level 3-5 数据",
+  "compute_cost": "27 GPU-hours × 8 A100 = 216 A100 GPU hours 总计；远低于同期 R1-Zero 类复现工作的开销",
+  "stability_issue_addressed": "length explosion (特别是错答越来越长)；overthinking (incorrect response 的 token 浪费)；question difficulty bias (低方差 group 被过权重)；open-source PPO 实现中隐含的 length bias (OpenRLHF/trl/verl 的 masked_mean)",
+  "effective_tricks": [
+    "移除 loss 中的 1/|o_i| 长度归一化 → 消除 response-level length bias (图 5：错答长度被显著抑制)",
+    "移除 advantage 中的 std({R_i}) 归一化 → 消除 question-level difficulty bias",
+    "Domain-specific pretraining 提升 RL ceiling (Llama-3.2-3B-FineMath ablation, §3.4)",
+    "正确的 prompt template 与 base model 匹配 (Qwen2.5-Math 用 no-template 最佳；Llama/DeepSeek 需 R1 template)",
+    "按常量 (MAX_TOKENS) 归一 masked_mean，取代 per-response 或 per-batch length normalization",
+    "使用 Math-Verify 的 rule-based reward 保持训练稳定"
+  ],
+  "ineffective_tricks": [
+    "1/|o_i| 长度归一化 (GRPO 原始设计) — 明确有害，制造 length bias 使错答无限变长",
+    "按 std({R_i}) 归一化 advantage (GRPO 原始设计) — 明确有害，制造 difficulty bias，低方差 group 被过权重",
+    "对 Qwen2.5 模型应用 R1 template — 反而 'destroy the capability before RL reconstructs it'；Qwen2.5 不套 template 起点更高 (§3.3)",
+    "开源 PPO 实现中 masked_mean 按 mask.sum() 归一 (OpenRLHF/trl/verl 普遍做法) — 隐式引入 length bias，与 PPO 论文公式不符 (Table 2)",
+    "将 length 增长直接解读为 long-CoT / self-reflection 能力涌现 — 论文指出这往往只是 length bias 的人为放大现象 (§3.1, §3.4 Llama 例子)"
+  ],
+  "ablation_dimensions": [
+    "normalization (移除 |o|、移除 std、同时移除、都保留的四种组合)",
+    "prompt template (R1 / Qwen-Math / no template)",
+    "base model (Qwen2.5 系列、Llama-3.2-3B、Llama-FineMath、NuminaQA、DeepSeek-V3-Base)",
+    "question set coverage (GSM8K / MATH / AIME pre-2023 等不同难度和规模)",
+    "statistical significance (3 个 random seed 重复)"
+  ],
+  "reproducibility": "yes — 代码、模型权重 (Oat-Zero-7B / 3B / 1.5B HF)、训练脚本、Oat framework 全部开源 (github.com/sail-sg/understand-r1-zero, github.com/sail-sg/oat)。27h 8×A100 的训练配方完全可复现。",
+  "follow_up_citation_count": "非常高 — Dr. GRPO 作为 '去偏减法' 路线代表，被后续 GRPO 变体普遍对比 (LitePPO、DCPO、GSPO、Part I Tricks or Traps、GTPO 等)。被 COLM 2025 接收进一步提升可信度 [uncertain: 具体数字]",
+  "uncertain": [
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2503.20783",
+    "https://arxiv.org/abs/2503.20783v2",
+    "https://arxiv.org/html/2503.20783",
+    "https://arxiv.org/html/2503.20783v2",
+    "https://arxiv.org/pdf/2503.20783v2",
+    "https://github.com/sail-sg/understand-r1-zero",
+    "https://github.com/sail-sg/oat",
+    "https://openreview.net/forum?id=5PAF7PAY2Y",
+    "https://huggingface.co/papers/2503.20783",
+    "https://www.marktechpost.com/2025/03/22/sea-ai-lab-researchers-introduce-dr-grpo-a-bias-free-reinforcement-learning-method-that-enhances-math-reasoning-accuracy-in-large-language-models-without-inflating-responses/"
+  ],
+  "_evidence": {
+    "headline_metric": "arXiv 2503.20783 v2 Table 4：Oat-Zero-7B (Dr. GRPO) AIME24=43.3, AMC=62.7, MATH500=80.0, Minerva=30.1, OlympiadBench=41.0, Avg=51.4",
+    "vs_grpo_delta": "arXiv 2503.20783 v2 Table 4：Qwen2.5-Math-7B base (16.7, 38.6, 50.6, 9.9, 16.6, 26.5) vs Oat-Zero-7B (43.3, 62.7, 80.0, 30.1, 41.0, 51.4)；Figure 5 展示 GRPO vs Dr. GRPO 训练动态对比 (Qwen2.5-1.5B on MATH)",
+    "training_steps": "arXiv 2503.20783 §1 Abstract/Introduction: '27 hours compute on 8× A100 GPUs'，与 GitHub README 一致",
+    "advantage_computation": "arXiv 2503.20783 v2 §3.2 Equation 4：Ã_i,t = R - mean(R)，std(R) 被红色 xcancel 删除",
+    "loss_aggregation": "arXiv 2503.20783 v2 §3.2 Listing 1：绿色行 'return (tensor*mask).sum(axis=-1)/MAX_TOKENS' 取代红色行的 mask.sum 归一",
+    "stability_issue_addressed": "arXiv 2503.20783 v2 §3.1 与 Figure 1 右图：Dr. GRPO 显示 'prevents the model from generating progressively longer incorrect responses'",
+    "ineffective_tricks": "arXiv 2503.20783 v2 §3.1 与 Table 2：length bias 存在于 OpenRLHF / trl / verl 的 PPO 实现；§3.3 Qwen2.5 + template 反而破坏 base 能力",
+    "effective_tricks": "arXiv 2503.20783 v2 §3.2 (Dr. GRPO)、§3.3 (template-model pairing)、§3.4 (domain-specific pretraining improves RL ceiling)",
+    "venue": "arXiv 2503.20783v2 第一页脚注 'Published as a conference paper at COLM 2025'",
+    "base_model": "arXiv 2503.20783 §1 Abstract：'achieves 43.3% accuracy on AIME 2024 with a 7B base model' + Table 4 第一列标注 Qwen2.5-Math-7B",
+    "reward_source": "arXiv 2503.20783 v2 §3.2：使用 Math-Verify 做 rule-based R=1/0"
+  }
+}

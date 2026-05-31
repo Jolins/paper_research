@@ -1,0 +1,70 @@
+# configs/field-profiles/ad-imitation-learning.yaml
+# 自动驾驶模仿学习特化字段
+
+extends: _common.yaml
+
+field_categories:
+  - category: IL 方法特化
+    fields:
+      - name: il_paradigm
+        description: "IL 范式: BC / DAgger / inverse RL / GAIL / diffusion policy / 其他"
+        required: true
+        detail_level: brief
+      - name: expert_data_source
+        description: "专家数据来源: human / privileged planner / mixed"
+        required: true
+        detail_level: moderate
+      - name: distribution_shift_handling
+        description: "分布偏移处理: DAgger / data augmentation / 对比学习 / none"
+        required: false
+        detail_level: moderate
+      - name: policy_architecture
+        description: "策略网络架构: MLP / Transformer / diffusion / GNN / hybrid"
+        required: true
+        detail_level: moderate
+      - name: temporal_modeling
+        description: 时序建模方式（如 history stacking / RNN / Transformer / temporal convolution）
+        required: false
+        detail_level: moderate
+
+  - category: 驾驶特化
+    fields:
+      - name: action_space
+        description: "动作空间: 连续 / 离散 / waypoint / trajectory / 分层"
+        required: true
+        detail_level: moderate
+      - name: observation_space
+        description: "观测空间: raw sensor / BEV / occupancy / vectorized / latent"
+        required: true
+        detail_level: moderate
+      - name: simulator_or_real_world
+        description: "训练/评测环境: CARLA / nuPlan / Waymax / MetaDrive / real-world / 混合"
+        required: true
+        detail_level: brief
+
+  - category: 驾驶评测指标
+    fields:
+      - name: closed_loop_eval
+        description: "是否有闭环评测: yes / no"
+        required: true
+        detail_level: brief
+      - name: driving_score
+        description: driving score 数值（如有）
+        required: false
+        detail_level: brief
+      - name: route_completion
+        description: route completion 数值（如有）
+        required: false
+        detail_level: brief
+      - name: collision_rate
+        description: collision rate 数值（如有）
+        required: false
+        detail_level: brief
+      - name: intervention_rate
+        description: intervention rate 数值（如有）
+        required: false
+        detail_level: brief
+      - name: long_horizon_planning
+        description: "是否涉及长视野规划: yes / no / 未提及"
+        required: false
+        detail_level: brief

@@ -1,0 +1,172 @@
+next_num: 7
+history:
+  - num: 1
+    date: "2026-04-06"
+    dir: "2026-04-06_01_ad_rl_data_train"
+    topic: "自动驾驶领域强化学习相关数据如何组织，如何提高训练效率"
+    topic_ids: [ad-reinforcement-learning]
+    mode: question
+    items_count: 20
+    status: deep_done
+
+  - num: 2
+    date: "2026-04-14"
+    dir: "2026-04-14_02_ad_rl_survey"
+    topic: "搜索最近2年的自动驾驶强化学习上的一些高质量论文，输出文档"
+    topic_ids: [ad-reinforcement-learning, planning-e2e]
+    mode: survey
+    items_count: 18
+    status: screen_done
+    screening_summary:
+      total_accepted: 14
+      total_override: 0
+      total_tier_cut: 4
+      total_citation_cut: 0
+      tier_1_2_ratio: 1.0
+      tier_ratio_passed: true
+
+  - num: 3
+    date: "2026-04-15"
+    dir: "2026-04-15_03_grpo_variants"
+    topic: "我想搜索 GRPO 论文的变体，想知道哪些改进对 GRPO 后续是有效的，整理出这些论文"
+    topic_ids: [llm-vla]
+    mode: question
+    items_count: 41
+    status: completed
+    analyze_summary_v2:
+      extracted_at: "2026-04-16"
+      extracted_count: 41
+      validator_pass_rate: "41/41 (100%)"
+      generated_artifacts_v2:
+        - reports/comparison-v2.md (41 篇对比矩阵)
+        - reports/landscape-v2.md (41 篇方向全景)
+        - reports/report-v2.md (5020 行 narrative)
+        - knowledge/Knowledge/Literature-Overview-v2.md
+        - knowledge/Knowledge/Method-Families-v2.md (12 族)
+        - knowledge/Knowledge/Research-Gaps-v2.md
+        - knowledge/Inventory/2026-04-15_03_grpo_variants-inventory-v2.md
+        - 26 new canonical notes in knowledge/Papers/
+      preservation_policy: "v2 产物使用 -v2 后缀另存；原 v1 产物 (15 篇版 comparison/landscape/report + v1 knowledge files + v1 inventory) 均被保留"
+      key_refine_findings:
+        - "Qwen 团队出 GSPO Part II (Stabilizing RL 2512.01374) 的完整理论框架"
+        - "LitePPO Part II 实际是系统级 ROLL Flash，算法版 Part II 截至 2026-04 未发布"
+        - "critic-free 趋势反转：AsyPPO / GRPO-λ / MA-RLHF / RTO 五篇同时重启 critic 辩论"
+        - "It Takes Two 证明 GRPO ≡ DPO，2-GRPO 与 16-GRPO 等效"
+        - "DeepSeek 从 R1 → DeepSeekMath-V2 → V3.2 三部曲，切向 generator-verifier 互训"
+        - "2024 PRM 前置被补齐 (Math-Shepherd / OmegaPRM / PAV / Implicit PRM / Qwen2.5-Math-PRM)"
+        - "DeepSeek-V3.2 提出 unbiased K3 KL estimator，反转 β=0 共识"
+        - "5 条 IS 粒度光谱 (token / sequence / subsentence / macro-action / soft-gate) 全部出现"
+        - "新方法族 I/J/K/L: 理论重构 / MoE 稳定性 / 采样 scale / 异步 infra"
+    analyze_summary:
+      extracted_count: 15
+      validator_pass_rate: "15/15 (100%)"
+      generated_artifacts: [per_paper, compare, landscape, report]
+      sync_done: true
+      reports:
+        - runs/2026-04-15_03_grpo_variants/reports/comparison.md
+        - runs/2026-04-15_03_grpo_variants/reports/landscape.md
+        - runs/2026-04-15_03_grpo_variants/reports/report.md
+      knowledge_updates:
+        - knowledge/Papers/ (15 canonical notes)
+        - knowledge/Knowledge/Literature-Overview.md
+        - knowledge/Knowledge/Method-Families.md
+        - knowledge/Knowledge/Research-Gaps.md
+        - knowledge/Inventory/2026-04-15_03_grpo_variants-inventory.md
+      validator_fix:
+        file: scripts/validate_json.py
+        issue: "reproducibility 字段名与 可复现性 category alias 冲突；_sources/_evidence 被 _SKIP_KEYS 过滤"
+        resolution: "从 CATEGORY_MAPPING['可复现性'] 移除 reproducibility 别名；从 _SKIP_KEYS 移除 _sources/_evidence"
+    refine_summary:
+      refined_at: "2026-04-15"
+      refine_mode: "--no-screen (arXiv-heavy 话题)"
+      added_count: 26
+      total_count: 41
+      analyzed_so_far: 41
+      pending_extraction: 0
+      rationale: "用户两项诉求：(1) 补充 2025-09 之后 (2025-10 至 2026-04) 的新论文；(2) 补充 reward / advantage / loss 维度上可能被遗漏的历史与新工作"
+      new_sections:
+        H: "GRPO 家族历史补充 — 8 篇 (RLOO / Math-Shepherd / Implicit PRM / PAV / OmegaPRM / Qwen2.5-Math-PRM / RTO / MA-RLHF)"
+        I: "大规模工业 reasoning 技术报告 — 4 篇 (Seed1.5-Thinking / DeepSeekMath-V2 / DeepSeek-V3.2 / Tongyi DeepResearch)"
+        J: "GRPO 理论重构 — 3 篇 (It Takes Two / OPO / RM-R1)"
+        K: "Qwen GSPO 续作 + MoE RL — 3 篇 (SAPO / Stabilizing RL / R3)"
+        L: "Critic / Credit Assignment — 2 篇 (AsyPPO / GRPO-λ)"
+        M: "新 clipping / IS 粒度 — 2 篇 (ASPO / SSPO)"
+        N: "Sampling / Exploration / Entropy — 3 篇 (Reinforce-Ada / BroRL / Revisiting Entropy)"
+        O: "LitePPO 团队系统续作 — 1 篇 (ROLL Flash Part II)"
+      key_findings_from_search:
+        - "Qwen 团队悄悄出了 GSPO Part II (Stabilizing RL 2512.01374)，包含完整 GSPO 理论框架"
+        - "LitePPO 团队 Part II 实际是系统层面的 ROLL Flash，算法版 Part II 截至 2026-04 未发布"
+        - "critic-free 趋势开始反转：AsyPPO / CAPO / GRPO-λ 证明 lightweight value / TD-lambda 仍有价值"
+        - "It Takes Two 证明 GRPO 本质等价 DPO，2-GRPO 足以匹配 16-GRPO"
+        - "DeepSeek 切向 generator-verifier 互训范式 (DeepSeekMath-V2)，标志 RLVR 从静态 rule → 动态 verifier"
+        - "entropy collapse 成为 2025 Q4 hotspot (Revisiting Entropy / Clip-Low Clip-High 等)"
+        - "PRM 路线在 2024 年就有完整前置 (Math-Shepherd / OmegaPRM / PAV / Implicit PRM)，原 15 篇缺失历史锚点"
+
+  - num: 4
+    date: "2026-04-16"
+    dir: "2026-04-16_04_ad_rl_reward"
+    topic: "近两年(2024.06-2026.04)自动驾驶强化学习reward相关研究，不限于规则和模型"
+    topic_ids: [ad-reinforcement-learning, planning-e2e, world-model, ad-imitation-learning]
+    mode: survey
+    items_count: 37
+    status: completed
+    analyze_summary:
+      extracted_at: "2026-04-16"
+      extracted_count: 37
+      validator_pass_rate: "37/37 (100%)"
+      generated_artifacts: [per_paper, compare, landscape, report]
+      sync_done: true
+      reports:
+        - runs/2026-04-16_04_ad_rl_reward/reports/comparison.md
+        - runs/2026-04-16_04_ad_rl_reward/reports/landscape.md
+        - runs/2026-04-16_04_ad_rl_reward/reports/report.md
+      knowledge_updates:
+        - knowledge/Papers/ (37 canonical notes)
+        - knowledge/Knowledge/Literature-Overview-ad-rl-reward.md
+        - knowledge/Knowledge/Method-Families-ad-rl-reward.md
+        - knowledge/Knowledge/Research-Gaps-ad-rl-reward.md
+        - knowledge/Inventory/2026-04-16_04_ad_rl_reward-inventory.md
+    screening_summary:
+      total_accepted: 6
+      total_override: 1
+      total_tier_cut: 26
+      total_citation_cut: 4
+      tier_1_2_ratio: 0.8571
+      tier_ratio_passed: true
+      user_override_all: true
+      user_override_reason: "AD RL reward 属于细分研究话题，大量高相关论文在 arXiv/小会议/交通期刊，质量闸门过严"
+      final_reading_list: 37
+
+  - num: 6
+    date: "2026-05-19"
+    dir: "2026-05-19_06_robot_embodied_pretrain_rl"
+    topic: "机器人具身领域 2023-2026 高质量论文，重点关注预训练和强化学习创新，排除机器人本体/硬件论文"
+    topic_ids: [robot-learning, embodied-intelligence, llm-vla]
+    mode: survey
+    items_count: 24
+    status: completed
+    screening_summary:
+      total_accepted: 24
+      total_override: 0
+      total_tier_cut: 0
+      total_citation_cut: 0
+      tier_1_2_ratio: 1.0
+      tier_ratio_passed: true
+    analyze_summary:
+      extracted_at: "2026-05-19"
+      extracted_count: 24
+      validator_pass_rate: "24/24 (100%)"
+      average_field_coverage: "98.2%"
+      generated_artifacts: [per_paper, compare, landscape, report]
+      sync_done: true
+      reports:
+        - runs/2026-05-19_06_robot_embodied_pretrain_rl/reports/comparison.md
+        - runs/2026-05-19_06_robot_embodied_pretrain_rl/reports/landscape.md
+        - runs/2026-05-19_06_robot_embodied_pretrain_rl/reports/report.md
+        - runs/2026-05-19_06_robot_embodied_pretrain_rl/reports/notes/
+      knowledge_updates:
+        - knowledge/Papers/ (24 canonical notes)
+        - knowledge/Knowledge/Literature-Overview-robot-embodied-pretrain-rl.md
+        - knowledge/Knowledge/Method-Families-robot-embodied-pretrain-rl.md
+        - knowledge/Knowledge/Research-Gaps-robot-embodied-pretrain-rl.md
+        - knowledge/Inventory/2026-05-19_06_robot_embodied_pretrain_rl-inventory.md

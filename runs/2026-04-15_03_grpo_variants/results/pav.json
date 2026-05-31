@@ -1,0 +1,116 @@
+{
+  "title": "Rewarding Progress: Scaling Automated Process Verifiers for LLM Reasoning",
+  "authors": [
+    "Amrith Setlur",
+    "Chirag Nagpal",
+    "Adam Fisch",
+    "Xinyang Geng",
+    "Jacob Eisenstein",
+    "Rishabh Agarwal",
+    "Alekh Agarwal",
+    "Jonathan Berant",
+    "Aviral Kumar"
+  ],
+  "year": 2024,
+  "venue": "ICLR 2025",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2410.08146",
+  "url": "https://arxiv.org/abs/2410.08146",
+  "code_repo": "[uncertain] 官方未在 arxiv abs 页披露官方仓库；社区第三方实现见 https://github.com/sanowl/Implementation-Rewarding-Progress-Scaling-Automated-Process-Verifiers-for-LLM-Reasoning",
+  "author_lab": "CMU (Amrith Setlur / Aviral Kumar) + Google Research / Google DeepMind (Chirag Nagpal / Adam Fisch / Xinyang Geng / Jacob Eisenstein / Rishabh Agarwal / Alekh Agarwal / Jonathan Berant)",
+
+  "problem_type": "PRM 理论基础 + 为 GRPO/PPO 提供 process reward 设计准则",
+  "key_contribution": "首次从 RL 理论给 process reward 一个形式化定义：'过程奖励 = 在一个 prover 策略下的 step-level advantage'，即 step 前后对未来成功率的改变量。据此训练 Process Advantage Verifier (PAV)，比 ORM 在 test-time search 上 >8% 更准 + 1.5–5× 更省算力，在 online RL 上 5–6× 样本效率 + >6% 准确率。关键洞察：测量 progress 应在与 learner 不同的 prover 策略下进行，且 weak prover 可以改进 strong base policy。",
+  "research_question": "什么样的 process reward 定义在理论上是正确的（会引导出更好的 base policy），以及如何 scale 其自动化训练？",
+  "improvement_axis": [
+    "reward_design"
+  ],
+
+  "learning_paradigm": "PRM 训练 + online RL（同一篇论文既讲 verifier 训练，又跑 base policy 的 RL）",
+  "method_summary": "理论上，把 process reward 定义为 step 在 prover policy μ 下的 advantage A^μ(s_t, a_t) = Q^μ(s_t, a_t) − V^μ(s_t)，即 '该 step 对最终成功概率的改变量'。Prover 可以与 learner base π 不同——论文证明 weak prover（甚至 SFT 基线）即可帮助 stronger learner，即 prover 与 learner '互补'而非 '等价'。PAV 训练为一个 verifier 网络，通过 MC rollout 在 prover policy 下估计 A^μ 并回归。使用时把 PAV 每步输出 + outcome reward 线性组合成密集 reward，喂给 base policy 的 online RL（REINFORCE / policy gradient 风格）或 test-time beam search。基座：Gemma 2B / 9B / 27B。",
+  "base_algorithm": "policy gradient / REINFORCE 风格 online RL（使用 PAV 提供 dense process reward），非 GRPO 原生；理论贡献适用于任何 critic-free RL 变体（包括 GRPO）",
+
+  "advantage_computation": "step-level advantage under a prover policy: A^μ(s_t, a_t) = Q^μ(s_t, a_t) − V^μ(s_t)，即 step 前后 prover policy 下未来成功率的变化；关键是 prover μ 不需等于 learner base π，甚至可以是 weak prover。PAV 通过 MC rollout 在 prover 上估计该 advantage 并拟合 verifier。下游 RL 时把 PAV + outcome 组合为 dense reward",
+  "importance_ratio_level": "N/A — 本文理论框架独立于 importance ratio 选择；可与 token-level / sequence-level 任一组合使用",
+  "clip_strategy": "[uncertain] 本文未聚焦 clipping 机制；RL 实验沿用所用 base 算法的默认 clip 策略（文献未明示）",
+  "loss_aggregation": "[uncertain] 原文未聚焦 loss aggregation 细节；主要理论贡献是 reward 定义而非 loss 聚合",
+  "kl_handling": "[uncertain] 原文主要讨论 reward 设计与 prover 选择；KL 项作为 RL 默认正则但非本文主要 ablation 维度",
+  "sampling_strategy": "训练 PAV: 在 prover policy 下做 step-wise MC rollout 估计未来成功率；RL 阶段: online rollout from learner base policy，每 step 获得 PAV 密集 reward",
+  "critic_used": "yes — PAV 本身扮演 learned advantage/critic 的角色（在 prover 分布下），替代经典 value network 或 outcome-only baseline",
+  "reward_source": "process reward model (PAV) — 以 prover 策略下的 step-level advantage 为训练目标；可与 outcome reward 混合",
+  "entropy_regularization": "[uncertain] 原文未把 entropy regularization 作为独立 ablation",
+
+  "base_model": "Gemma 2B / Gemma 9B / Gemma 27B（三种规模均做实验）",
+  "benchmark_suite": [
+    "MATH (主要数学推理 benchmark)",
+    "GSM8K [uncertain, 部分来源提及]"
+  ],
+  "headline_metric": "test-time search (beam search with PAV) 在 Gemma 2B/9B/27B 上相对 ORM：+8–10% 准确率 & 1.5–5× compute 节省。Online RL with PAV 相对 ORM：5–6× 样本效率 & >6% 绝对准确率提升。[精确绝对 accuracy 数值 uncertain，未在本次 scrape 的来源中找到完整 Table]",
+  "vs_grpo_delta": "本文不直接对比 GRPO（发表于 DeepSeek-R1 GRPO 浪潮之前），但其 dense PAV reward 可直接替换 GRPO 的 verifier-only reward；理论上 +5–6× 样本效率 / >6% accuracy over ORM-RL baseline 即是 'vs vanilla PPO/REINFORCE with sparse outcome reward' 的 delta。是 GRPO 后续变体（PRIME 为代表）将 dense process reward 接入 group-relative advantage 的重要理论锚点",
+  "baselines": [
+    "ORM (Outcome Reward Model)",
+    "sparse outcome-only RL",
+    "test-time best-of-N with ORM",
+    "test-time beam search with ORM"
+  ],
+  "training_steps": "[uncertain] 原文精确 rollout 数 / 训练 step 数未在本次来源中完整抽取",
+  "compute_cost": "相对 ORM：test-time search 1.5–5× 更省 compute；online RL 5–6× 更省 sample；绝对 GPU 时数未披露",
+
+  "stability_issue_addressed": "sparse-reward online RL 的低样本效率与 exploration 缺失；提供 dense 但理论自洽的 step reward，使 RL 能收敛更快且泛化更好。同时揭示 '强 verifier ≠ 对 learner 最有帮助' 的 prover-learner 不一致性问题",
+  "effective_tricks": [
+    "用 prover policy μ 下的 step-advantage 作为 process reward (RL 理论正确的定义)",
+    "prover 可以与 learner base 不同 — 甚至使用 weak prover 即可提升 strong base policy",
+    "PAV + outcome reward 线性组合 dense 化 RL reward",
+    "test-time beam search 使用 PAV 每步 rerank，相对 ORM BoN 效果显著",
+    "theoretical insight: step reward 应是 'advantage' 而非 'Q-value'，否则会偏置到模仿 prover"
+  ],
+  "ineffective_tricks": [
+    "用 learner 自身作为 prover 会使 process reward 退化（互补 prover 优于同 prover）",
+    "使用 step 级 Q-value 而非 advantage 作 reward 在理论和实验中都劣于 advantage 定义",
+    "仅用 ORM 做 online RL 在相同 sample budget 下大幅落后 PAV-RL"
+  ],
+  "ablation_dimensions": [
+    "prover policy 的强度 / 与 learner 的相似度（weak vs strong prover, same vs different）",
+    "test-time search (BoN vs beam search) 下 PAV vs ORM",
+    "online RL 下 PAV vs ORM 的样本效率曲线",
+    "base model scale (Gemma 2B/9B/27B) 下的一致性",
+    "process reward 定义: advantage vs Q-value"
+  ],
+  "reproducibility": "partial (理论完整发表于 ICLR 2025; 官方代码仓库未在本次检索中确认开源；Gemma 权重官方开源但 PAV 权重未见发布；社区第三方实现存在)",
+  "follow_up_citation_count": "[uncertain] 作为 PRM 理论基础被 PRIME (2502.01456) / Implicit PRM 后续讨论 / 多篇 GRPO 变体综述引用；精确 Google Scholar 数字本次未核实",
+
+  "_sources": [
+    "https://arxiv.org/abs/2410.08146",
+    "https://proceedings.iclr.cc/paper_files/paper/2025/hash/98711dea460bdefe0e651ca23ec98ba2-Abstract-Conference.html",
+    "https://proceedings.iclr.cc/paper_files/paper/2025/file/98711dea460bdefe0e651ca23ec98ba2-Paper-Conference.pdf",
+    "https://iclr.cc/virtual/2025/poster/30649",
+    "https://openreview.net/forum?id=A6Y7AqlzLW",
+    "https://www.semanticscholar.org/paper/Rewarding-Progress:-Scaling-Automated-Process-for-Setlur-Nagpal/66d9550a51cb493aaeeae72d396b0bdb1ca47fe9",
+    "https://www.sciencestack.ai/paper/2410.08146",
+    "https://www.bohrium.com/en/paper-details/rewarding-progress-scaling-automated-process-verifiers-for-llm-reasoning/1051743025903960150-108614",
+    "https://ars22.github.io/ (Amrith Setlur 主页)",
+    "https://research.google/conferences-and-events/google-at-iclr-2025/"
+  ],
+  "_evidence": {
+    "title": "arxiv 2410.08146 + ICLR 2025 proceedings 标题一致",
+    "authors": "arxiv abs + semantic scholar + dblp (Amrith Setlur) + Google at ICLR 2025 交叉确认",
+    "venue": "proceedings.iclr.cc + iclr.cc/virtual/2025/poster/30649 确认 ICLR 2025",
+    "author_lab": "Amrith Setlur 主页 (CMU PhD student, Aviral Kumar 合作) + Google Research at ICLR 2025 页面",
+    "base_model": "多来源确认 Gemma 2B/9B/27B (sciencestack / semantic scholar / bohrium summaries)",
+    "headline_metric": "多来源一致报告: beam search +8–10% / 1.5–5× compute; online RL 5–6× sample efficiency + >6% accuracy (sciencestack / bohrium / ICLR poster)",
+    "key_contribution": "arxiv abs: 'process reward = change in likelihood of producing correct response, corresponding to step-level advantages in RL, measured under prover policy distinct from base policy'",
+    "ineffective_tricks": "arxiv abs + sciencestack 总结: weak prover 可改进 strong base 说明 prover-learner 互补；advantage 优于 Q-value 在正文理论部分"
+  },
+
+  "uncertain": [
+    "code_repo (官方仓库本次未确认)",
+    "clip_strategy (原文非 clipping 论文，未披露)",
+    "loss_aggregation (原文非 loss aggregation 论文)",
+    "kl_handling (原文未以 KL 为主要 ablation 维度)",
+    "entropy_regularization (同上)",
+    "benchmark_suite 中 GSM8K 的存在",
+    "training_steps (精确 rollout 数 / step 数未抽取)",
+    "headline_metric 中 test-time MATH 的绝对 accuracy 数值 (来源只给出相对 ORM 的 delta)",
+    "follow_up_citation_count (精确 Scholar 数字)"
+  ]
+}

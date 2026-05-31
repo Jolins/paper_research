@@ -1,0 +1,91 @@
+{
+  "title": "ASPO: Asymmetric Importance Sampling Policy Optimization",
+  "authors": [
+    "Jiakang Wang",
+    "[其余作者 uncertain]"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint (2510.06062)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2510.06062",
+  "url": "https://arxiv.org/abs/2510.06062",
+  "code_repo": "https://github.com/[Archer Team]/Archer2.0 [uncertain: 具体 URL 需查 PDF，但论文 abstract 提及 Archer2.0]",
+  "author_lab": "Archer Team [uncertain: 机构归属未在 abstract 披露]",
+  "problem_type": "GRPO 变体 / importance sampling 重设计",
+  "key_contribution": "指出 DAPO / GRPO 中存在的 **正优势 token 的 IS ratio mismatch** 问题：在标准 PPO clipping 下，高概率 token 的 ratio ≈ 1 从而正 advantage 更新被抑制，而低概率 token 的 ratio 可以很小导致过放大。提出 ASPO (Asymmetric Importance Sampling Policy Optimization)：对**正优势 token 的 IS ratio 做翻转**（用 π_old/π_θ 替代 π_θ/π_old）以对齐负优势 token 的更新动力学；辅以 **soft dual-clipping** 稳定极端更新同时保留梯度流。AIME24 与 LiveCodeBench 显著超越 GRPO；开源 Archer2.0。从 IS 粒度角度给 GRPO 打补丁，与 DAPO Clip-Higher、GSPO sequence-level 形成正交视角。",
+  "research_question": "为什么 GRPO / DAPO 中正 advantage token 的更新常常被抑制？IS ratio 在正负 advantage token 上是否应该不对称处理？",
+  "improvement_axis": [
+    "importance_ratio",
+    "clipping"
+  ],
+  "learning_paradigm": "RLVR (rule-based verifiable reward, critic-free, on-policy)",
+  "method_summary": "ASPO 核心结构：(1) **Asymmetric IS flip** — 诊断问题：在标准 PPO 目标中，正 advantage token 若已是高概率 (π_θ/π_old ≥ 1)，clipping 会抑制其进一步更新；相反负 advantage 的 token (π_θ/π_old < 1) 被常规处理。ASPO 对正优势 token 翻转 IS ratio，使用 π_old/π_θ 替代 π_θ/π_old 作为其梯度权重，让正负样本的学习动力学对齐；(2) **Soft dual-clipping** — 在两侧都引入软 clipping 保留梯度流，而非硬截断；(3) 保留 GRPO 的 group-relative baseline 和 token-level advantage，只改 IS / clipping 层。效果上：在 AIME24 和 LiveCodeBench 上显著超越 vanilla GRPO。",
+  "base_algorithm": "GRPO (+ asymmetric IS flip + soft dual-clipping)",
+  "advantage_computation": "group-relative (mean-std)，继承 GRPO",
+  "importance_ratio_level": "token-level (但对正 advantage token 做 IS ratio 翻转)",
+  "clip_strategy": "soft dual-clipping (两侧软 clipping 替代硬截断)，配合 asymmetric IS flip [uncertain: 具体软 clipping 公式需查 PDF]",
+  "loss_aggregation": "token-level mean [uncertain: 具体聚合公式需查 PDF]",
+  "kl_handling": "[uncertain: 论文摘要未明确]",
+  "sampling_strategy": "vanilla group rollouts [uncertain]",
+  "critic_used": "no (critic-free, 继承 GRPO)",
+  "reward_source": "rule-based verifiable (RLVR 标准)",
+  "entropy_regularization": "[uncertain]",
+  "base_model": "[uncertain: 具体 base model 未在 abstract 中披露，推测 Qwen2.5 系列]",
+  "benchmark_suite": [
+    "AIME 2024",
+    "LiveCodeBench",
+    "[uncertain: 完整 benchmark 列表需查 PDF]"
+  ],
+  "headline_metric": "在 AIME24 与 LiveCodeBench 上显著超越 vanilla GRPO [uncertain: 具体数值需查 PDF Table]",
+  "vs_grpo_delta": "AIME24 与 LiveCodeBench 显著超越 vanilla GRPO [uncertain: 具体 delta 数值]",
+  "baselines": [
+    "vanilla GRPO",
+    "DAPO (隐含，因 ASPO 诊断 DAPO 的 IS ratio 问题)",
+    "[uncertain]"
+  ],
+  "training_steps": "[uncertain]",
+  "compute_cost": "[uncertain]",
+  "stability_issue_addressed": "正 advantage token 的更新抑制问题：在 GRPO / DAPO 中，高概率正确 token 的 π_θ/π_old ≈ 1 使 clipping 抑制其进一步学习，负 advantage 的学习动力学相对更强，导致正负梯度不对称。ASPO 通过翻转正 token IS ratio 对齐两侧。",
+  "effective_tricks": [
+    "Asymmetric IS flip for positive advantage tokens (翻转 IS ratio)",
+    "Soft dual-clipping 保留梯度流",
+    "从 IS 粒度正面攻击 GRPO/DAPO 的正样本更新问题"
+  ],
+  "ineffective_tricks": [
+    "标准对称 PPO clipping 对正负样本的处理 — 正 advantage token 的更新被有效抑制",
+    "硬 clipping (ε=0.2) — 导致梯度截断过猛"
+  ],
+  "ablation_dimensions": [
+    "symmetric vs asymmetric IS ratio",
+    "hard vs soft dual-clipping",
+    "不同 ε 阈值",
+    "[uncertain: 具体 ablation 需查 PDF]"
+  ],
+  "reproducibility": "partial — 论文提及开源 Archer2.0，具体仓库地址需查 PDF",
+  "follow_up_citation_count": "[uncertain]",
+  "uncertain": [
+    "code_repo",
+    "author_lab",
+    "clip_strategy",
+    "loss_aggregation",
+    "kl_handling",
+    "sampling_strategy",
+    "entropy_regularization",
+    "base_model",
+    "headline_metric",
+    "vs_grpo_delta",
+    "training_steps",
+    "compute_cost",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2510.06062",
+    "https://arxiv.org/pdf/2510.06062",
+    "https://huggingface.co/papers/2510.06062"
+  ],
+  "_evidence": {
+    "key_contribution": "arXiv 2510.06062 Abstract：'IS ratios of positive-advantage tokens are mismatched' + 'flips the IS ratios of positive-advantage tokens'",
+    "clip_strategy": "arXiv 2510.06062 Abstract：'soft dual-clipping mechanism to stabilize extreme updates while maintaining gradient flow'",
+    "reproducibility": "arXiv 2510.06062 Abstract：开源 Archer2.0"
+  }
+}

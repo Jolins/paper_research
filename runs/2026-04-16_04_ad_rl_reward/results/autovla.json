@@ -1,0 +1,125 @@
+{
+  "paper_info": {
+    "title": "AutoVLA: A Vision-Language-Action Model for End-to-End Autonomous Driving with Adaptive Reasoning and Reinforcement Fine-Tuning",
+    "authors": [
+      "Zewei Zhou",
+      "Tianhui Cai",
+      "Seth Z. Zhao",
+      "Yun Zhang",
+      "Zhiyu Huang",
+      "Bolei Zhou",
+      "Jiaqi Ma"
+    ],
+    "year": 2025,
+    "venue": "NeurIPS 2025",
+    "venue_tier": "tier_1",
+    "arxiv_id": "2506.13757",
+    "doi": "https://doi.org/10.48550/arXiv.2506.13757",
+    "url": "https://arxiv.org/abs/2506.13757",
+    "code_repo": "https://github.com/ucla-mobility/AutoVLA",
+    "project_page": "https://autovla.github.io/"
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "城市自动驾驶 (urban driving)，端到端轨迹规划与语义推理",
+    "key_contribution": "提出 AutoVLA，一个统一推理与动作生成的 VLA 模型。(1) 将连续轨迹离散化为 2048 个物理可行动作 token，直接集成到语言模型中；(2) 通过监督微调实现双模态思维（快思考/慢思考）；(3) 使用 GRPO 强化微调在保持规划性能的同时减少不必要推理，实现 PDMS 提升 10.6% 及推理时间缩减 66.8%。",
+    "research_question": "如何在单一自回归模型中统一语义推理与轨迹规划，并通过强化学习自适应地选择推理深度以平衡性能与效率？"
+  },
+  "method_overview": {
+    "learning_paradigm": "hybrid (IL + RL)",
+    "modality": "multi-modal (camera + language)",
+    "method_summary": "AutoVLA 基于 Qwen2.5-VL-3B 构建，将多视角 RGB 图像（前/前左/前右三个相机，每个 4 帧 @2Hz）和语言指令作为输入。方法核心是动作 token 化：使用 K-Disk 聚类从 Waymo 运动数据集中提取 2048 个离散动作 token，每个 token 编码 (Δx, Δy, Δθ) 表示 0.5 秒车辆运动，规划 5 秒时域需 10 个顺序 token。训练分两阶段：(1) SFT 阶段在 nuPlan+Waymo 数据上训练双思考模式（快思考仅输出轨迹，慢思考附带 CoT 推理），CoT 样本损失加权 λ_cot=40；(2) RFT 阶段使用 GRPO 优化，采样组大小 G=6，reward 函数 r = r_Driving - λ_r·r_CoT，其中 r_Driving 为 PDMS/ADE，r_CoT 为推理长度惩罚，通过 LoRA 微调 6000 步。"
+  },
+  "evaluation": {
+    "dataset": "nuPlan NAVSIM, nuScenes, Waymo End-to-End, CARLA Bench2Drive",
+    "metrics": "nuPlan NAVSIM: PDMS 89.11 (post-RFT one-shot), 92.12 (Best-of-N); Collision 98.41, Area 95.64, Direction 95.40, Progress 81.87, TTC 98.04, Comfort 99.94 (Table 1)。CARLA Bench2Drive: Driving Score 78.84, Success Rate 57.73%, Efficiency 146.93, Comfortness 39.33 (Table 2)。Waymo E2E: RFS Overall 和 ADE 指标高排名，RFS Spotlight 最高分。物理动作 token vs 文本路点: PDM Score 80.54 vs 59.24, Avg L2 0.86m vs 1.29m (Table 3)。",
+    "baselines": "TransFuser (PDMS 83.88), DRAMA (86.87), Hydra-MDP (91.26), Centaur (92.10), TrajHF (93.95), TCP-traj, DriveAdapter (DS 64.22), UniAD-Base, VAD, Orion (DS 77.74), Ego Status MLP"
+  },
+  "可复现性": {
+    "code_available": "partial",
+    "limitations": "虽然模型接近实时推理 (1 Hz)，但高度依赖 GPU，需要大量显存和计算资源。未来工作将聚焦于实时应用，通过模型量化等方法优化推理效率以实现实时部署。模型权重和数据集尚未完全公开发布。"
+  },
+  "rl_method": {
+    "rl_paradigm": "online RL (GRPO 强化微调，基于采样的策略优化)",
+    "policy_type": "基于 VLM 的自回归策略 (Qwen2.5-VL-3B + LoRA)，输出离散动作 token",
+    "reward_design": "混合: 手工设计的驾驶性能 reward + 推理长度惩罚。r = r_Driving - λ_r·r_CoT。r_Driving 在 nuPlan 上为 PDMS (Predictive Driver Model Score)，在 Waymo 上为 ADE (Average Displacement Error)。r_CoT 为 CoT 推理长度惩罚，鼓励在简单场景中使用快思考模式。",
+    "reward_components": "两个分量：(1) r_Driving — 驾驶性能评估，包含碰撞、区域合规、方向、进度、TTC、舒适性等子指标的综合分数 (PDMS) 或轨迹精度 (ADE)；(2) r_CoT — 推理效率惩罚，惩罚不必要的长推理链。",
+    "reward_conflict_handling": "加权求和: r = r_Driving - λ_r·r_CoT，通过 λ_r 平衡驾驶性能与推理效率",
+    "curriculum_design": "未明确提及课程学习设计",
+    "exploration_strategy": "GRPO 组采样: 每个查询采样 G=6 个候选输出，通过组内相对优势归一化 (group-relative advantage normalization) 进行策略更新，KL 散度正则化 (β=0.04) 约束与参考策略的偏离"
+  },
+  "driving_specific": {
+    "action_space": "离散动作 token (2048 个 K-Disk 聚类中心)，每个 token 编码 (Δx, Δy, Δθ) 表示 0.5 秒运动增量，10 个顺序 token 构成 5 秒规划轨迹",
+    "observation_space": "raw sensor: 多视角 RGB 相机 (前/前左/前右，3 个视角)，每视角 4 帧 @2Hz；自车状态 (速度、加速度、历史动作)；高层级导航指令 (语言)",
+    "expert_data_source": "human driving (nuPlan 45.6k 样本 + Waymo E2E 7.2k 样本)，CoT 推理标注由 Qwen2.5-VL-72B 生成",
+    "simulator_or_real_world": "混合: nuPlan (real-world 数据 open-loop), nuScenes (real-world 数据), Waymo (real-world 数据), CARLA Bench2Drive (模拟器 closed-loop)"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "yes",
+    "driving_score": "78.84 (CARLA Bench2Drive, Table 2)",
+    "route_completion": "未单独报告 (CARLA 报告 Success Rate 57.73%)",
+    "collision_rate": "nuPlan NAVSIM post-RFT Collision Score 98.41 (越高越好, Table 1); CARLA 未单独报告碰撞率",
+    "intervention_rate": "未提及",
+    "long_horizon_planning": "yes (5 秒规划时域, 10 个动作 token)"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end",
+    "input_representation": "language + sensor (多视角 RGB + 语言导航指令 + 自车状态)",
+    "output_representation": "trajectory (离散动作 token 序列解码为连续轨迹)",
+    "action_space": "离散动作 token (2048 类)，每个代表 0.5 秒运动增量 (Δx, Δy, Δθ)",
+    "safety_mechanism": "none (论文未提及显式安全机制)",
+    "interpretability": "language explanation (CoT 慢思考模式输出包含环境分析、目标识别、意图预测、决策过程的文本推理链；人工评估 88.8% 准确率)",
+    "simulator_or_real_world": "混合: nuPlan/nuScenes/Waymo (real-world open-loop) + CARLA (模拟器 closed-loop)",
+    "closed_loop_eval": "yes",
+    "driving_score": "78.84 (CARLA Bench2Drive, Table 2)",
+    "route_completion": "未单独报告",
+    "collision_rate": "Collision Score 98.41 (nuPlan NAVSIM post-RFT, Table 1)"
+  },
+  "world_model_specific": {
+    "model_type": "不适用 — AutoVLA 不包含世界模型组件",
+    "generation_modality": "不适用",
+    "conditioning": "不适用",
+    "rollout_horizon": "不适用",
+    "controllability": "不适用",
+    "downstream_use": "不适用",
+    "fidelity_metrics": "不适用",
+    "architecture": "不适用",
+    "temporal_consistency": "不适用"
+  },
+  "il_method": {
+    "il_paradigm": "BC (行为克隆, SFT 阶段)",
+    "expert_data_source": "human (nuPlan 真实驾驶日志) + mixed (Waymo 数据 + Qwen2.5-VL-72B 生成 CoT 标注)",
+    "distribution_shift_handling": "GRPO 强化微调在 SFT 基础上进行在线策略优化，部分缓解分布偏移",
+    "policy_architecture": "Transformer (Qwen2.5-VL-3B, 自回归语言模型扩展动作 token)",
+    "temporal_modeling": "history stacking (每视角 4 帧 @2Hz, 即 2 秒历史)"
+  },
+  "uncertain": [
+    "intervention_rate",
+    "route_completion"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2506.13757",
+    "https://arxiv.org/html/2506.13757v1",
+    "https://autovla.github.io/",
+    "https://github.com/ucla-mobility/AutoVLA"
+  ],
+  "_evidence": {
+    "metrics": "Table 1 (nuPlan NAVSIM), Table 2 (CARLA Bench2Drive), Table 3 (动作 token 消融), Figure 5 (RFT 性能改进 10.6% PDMS + 66.8% 推理时间缩减)",
+    "reward_design": "Section 3.3 Reinforcement Fine-Tuning, Eq. for J_GRPO(θ) and r = r_Driving - λ_r·r_CoT",
+    "architecture": "Section 3.1 Action Tokenization (K=2048, K-Disk clustering), Section 3.2 SFT 训练细节",
+    "baselines": "Table 1 and Table 2",
+    "limitations": "Section 5 Conclusion 段末",
+    "closed_loop_eval": "Table 2 (CARLA Bench2Drive 44 个交互场景)",
+    "human_eval": "Section 4.2 (3000 样本人工评估 88.8% 准确率)"
+  },
+  "reward_type": "hybrid",
+  "reward_granularity": "dense",
+  "reward_source": "hand-crafted",
+  "reward_aggregation": "weighted-sum",
+  "reward_space": "observation-space",
+  "reward_automation_level": "fully-manual",
+  "reward_robustness": "不适用",
+  "foundation_model_role": "none",
+  "foundation_model_used": "Qwen2.5-VL-3B (VLA 骨干)",
+  "vlm_inference_mode": "runtime"
+}

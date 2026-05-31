@@ -1,0 +1,63 @@
+# configs/venue-prior.yaml
+# venue 优先级配置：参与 item ranking、shortlist 生成、代表论文筛选
+
+tiers:
+  tier_1:
+    label: 顶级会议
+    weight: 1.0
+    venues:
+      # AI/ML
+      - NeurIPS
+      - ICML
+      - ICLR
+      # 计算机视觉
+      - CVPR
+      - ICCV
+      - ECCV
+      # 机器人
+      - CoRL
+      - RSS
+      - ICRA
+
+  tier_2:
+    label: 顶级期刊
+    weight: 0.95
+    venues:
+      - JMLR
+      - Nature Machine Intelligence
+      - T-RO
+      - IJRR
+      - RA-L
+
+  tier_3:
+    label: 重要会议与期刊
+    weight: 0.85
+    venues:
+      # NLP
+      - ACL
+      - EMNLP
+      # 自动驾驶专项期刊
+      - T-IV
+      - T-ITS
+      # 其他
+      - AAAI
+      - IJCAI
+
+  tier_4:
+    label: arXiv 与其他
+    weight: 0.6
+    venues:
+      - arXiv
+      - OpenReview
+
+# 方向-venue 亲和度：同一主题下，不同 venue 的额外权重加成
+affinity:
+  ad-imitation-learning: [CVPR, ICCV, ECCV, CoRL, NeurIPS, ICML, ICLR]
+  ad-reinforcement-learning: [NeurIPS, ICML, ICLR, CoRL, RSS, ICRA]
+  robot-learning: [CoRL, RSS, ICRA, T-RO, IJRR, RA-L]
+  embodied-intelligence: [CoRL, RSS, ICRA, NeurIPS, ICML, ICLR]
+  llm-vla: [NeurIPS, ICML, ICLR, CVPR, CoRL]
+  world-model: [NeurIPS, ICML, ICLR, CVPR, ICCV, ECCV]
+  perception-bev: [CVPR, ICCV, ECCV, T-IV]
+  prediction: [CVPR, ICCV, ECCV, CoRL, ICRA]
+  planning-e2e: [CVPR, ICCV, CoRL, NeurIPS, T-IV]

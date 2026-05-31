@@ -1,0 +1,109 @@
+{
+  "title": "Gen-Drive: Enhancing Diffusion Generative Driving Policies with Reward Modeling and Reinforcement Learning Fine-tuning",
+  "authors": [
+    "Zhiyu Huang",
+    "Xinshuo Weng",
+    "Maximilian Igl",
+    "Yuxiao Chen",
+    "Yulong Cao",
+    "Boris Ivanovic",
+    "Marco Pavone",
+    "Chen Lv"
+  ],
+  "year": 2025,
+  "venue": "ICRA 2025",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2410.05582",
+  "doi": "10.1109/ICRA2025.11127286",
+  "url": "https://arxiv.org/abs/2410.05582",
+  "code_repo": "https://github.com/mczhi/gen-drive",
+  "project_page": "https://mczhi.github.io/GenDrive/",
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶规划（urban driving planning）",
+  "key_contribution": "提出 generation-then-evaluation 规划范式，用 diffusion 模型生成多样化未来场景，通过 VLM 辅助收集偏好数据训练场景评估器（reward model），再用 DDPO 对 diffusion 策略进行 RL 微调，在 nuPlan 闭环测试中超越其他学习型方法。",
+  "research_question": "如何将生成式 diffusion 模型应用于自动驾驶规划，并通过 reward modeling 和 RL 微调提升生成质量，从而替代传统的预测+确定性规划框架？",
+  "learning_paradigm": "hybrid（IL 预训练 + RL 微调）",
+  "modality": "vectorized（向量化地图与轨迹表示，无原始传感器输入）",
+  "method_summary": "Gen-Drive 将自动驾驶规划从传统 prediction-then-planning 范式转向 generation-then-evaluation 范式。核心包含三个模块：(1) query-centric Transformer 场景编码器，将物体轨迹和地图折线编码为向量表示；(2) diffusion-based 场景生成器，通过多个 attention block 迭代去噪生成多样化的未来场景（包含所有交通参与者的联合未来轨迹）；(3) Transformer encoder-decoder 场景评估器，融合未来场景与地图信息输出场景质量评分。训练分三阶段：先用 OpenScene 数据集 IL 预训练 diffusion 生成器，再用 VLM（GPT-4o）辅助的偏好数据训练 pairwise reward model，最后用 DDPO 算法对 diffusion 模型进行 RL 微调。",
+  "dataset": "OpenScene（nuPlan 的紧凑子集），训练集 450k 段，每段包含 2 秒历史 + 5 秒未来",
+  "metrics": {
+    "nuPlan_Val14_闭环规划": {
+      "Gen-Drive（微调后，多样本+学习评估器）": {
+        "Overall_Score": 0.8753,
+        "Collision_Score": 0.9572,
+        "Progress_Score": 0.8994
+      },
+      "Gen-Drive（微调后，单样本）": {
+        "Overall_Score": 0.8633,
+        "Collision_Score": 0.9414,
+        "Progress_Score": 0.9012
+      },
+      "Gen-Drive（多样本+学习评估器）": {
+        "Overall_Score": 0.8512,
+        "Collision_Score": 0.9365,
+        "Progress_Score": 0.8664
+      },
+      "Gen-Drive（单样本基线）": {
+        "Overall_Score": 0.8260,
+        "Collision_Score": 0.9160,
+        "Progress_Score": 0.8435
+      },
+      "来源": "Table I"
+    }
+  },
+  "baselines": [
+    "PDM-Closed（规则型，Score 0.9121）",
+    "GameFormer（Score 0.8376）",
+    "DTPP（Score 0.8243）",
+    "PlanTF（Score 0.8366）"
+  ],
+  "code_available": "no",
+  "limitations": "当前方法仍未超越规则型 PDM-Closed 规划器的整体分数；缺乏从原始传感器输入到规划的端到端感知模块；作者表示未来研究将加入感知模块以构建完全端到端可学习的驾驶系统。",
+  "rl_paradigm": "online RL（基于 DDPO 的在线策略优化）",
+  "policy_type": "diffusion policy（denoising diffusion 生成策略）",
+  "reward_design": "learned reward（VLM 辅助偏好学习）",
+  "reward_components": "场景评估器综合考虑安全性（碰撞检测）、交互性（轨迹差异性）和进展性（完成路线进度）。偏好数据收集流程：先通过轨迹差异度过滤，再用碰撞和驶出道路检测自动判断，对于模糊情况使用 GPT-4o 提供最终评估。reward model 训练为 pairwise Bradley-Terry 模型：-log σ(R(S_a) - R(S_r))。",
+  "reward_conflict_handling": "使用 pairwise preference 学习统一评估，由 VLM 综合权衡安全性与进展性的冲突，避免手工设计多目标权重。",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "DDPO 中基于当前 diffusion 模型采样 m 个样本，收集 reward 后用 clipped policy gradient 更新（ε=0.01），结合回归正则项（α=10）防止策略偏离过大。",
+  "action_space": "连续动作空间（acceleration + yaw rate），联合预测所有物体（最多 50 个），5 秒规划视野（Tf=10，0.5 秒间隔）",
+  "observation_space": "vectorized（向量化表示：100 个物体的 2 秒历史轨迹，350 条地图折线各含 20 个路点，query-centric 局部坐标系编码）",
+  "expert_data_source": "human driving（OpenScene 数据集，来自 nuPlan 真实人类驾驶日志的紧凑版本）",
+  "simulator_or_real_world": "nuPlan（闭环仿真评测）",
+  "closed_loop_eval": "yes",
+  "driving_score": "0.8753（微调后多样本 + 学习评估器，Table I）",
+  "route_completion": "[uncertain]",
+  "collision_rate": "碰撞评分 0.9572（微调后多样本，Table I；越高越安全）",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "yes（5 秒未来规划视野，联合预测所有交通参与者）",
+  "data_source_type": "real-world logs（nuPlan 真实驾驶日志通过 OpenScene 处理）",
+  "data_scale": "450k 训练段（OpenScene），5k 场景用于偏好数据收集",
+  "training_efficiency_metric": "RL 微调仅需 1000 步即达最佳效果（Table III），基础模型训练 20 epochs、reward 模型训练 50 epochs，8 块 NVIDIA A100 GPU",
+  "reward_design_method": "VLM-assisted / preference-based（GPT-4o 辅助偏好标注 + Bradley-Terry reward model）",
+  "world_model_type": "none（无显式世界模型，仅用前向运动学将动作转换为状态）",
+  "sim_platform": "nuPlan",
+  "curriculum_strategy": "none",
+  "open_source_status": "none（代码标注 Coming Soon，截至调研日期尚未公开发布）",
+  "uncertain": [
+    "doi",
+    "route_completion",
+    "code_repo"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2410.05582",
+    "https://arxiv.org/html/2410.05582v1",
+    "https://mczhi.github.io/GenDrive/",
+    "https://research.nvidia.com/labs/avg/publication/huang.weng.etal.icra2025/",
+    "https://ieeexplore.ieee.org/document/11127286/"
+  ],
+  "_evidence": {
+    "metrics": "Table I (nuPlan Closed-Loop Planning Results), 论文原文",
+    "ablation_object_count": "Table II, 论文原文",
+    "ablation_finetuning_steps": "Table III, 论文原文",
+    "driving_score": "Table I, 论文原文 (Gen-Drive Fine-tuned Multiple: Overall Score 0.8753)",
+    "collision_rate": "Table I, 论文原文 (Collision Score 0.9572)",
+    "data_scale": "论文原文 Section IV-A: '450k segments'",
+    "reward_design": "论文原文 Section III-C: VLM-assisted pairwise preference pipeline",
+    "rl_algorithm": "论文原文 Section III-D: DDPO with clipped policy gradient"
+  }
+}

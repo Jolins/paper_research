@@ -1,0 +1,117 @@
+{
+  "paper_info": {
+    "title": "Latent-WAM: Latent World Action Modeling for End-to-End Autonomous Driving",
+    "authors": "Linbo Wang, Yupeng Zheng, Qiang Chen, Shiwei Li, Yichen Zhang, Zebin Xing, Qichao Zhang, Xiang Li, Deheng Qian, Pengxuan Yang, Yihang Dong, Ce Hao, Xiaoqing Ye, Junyu Han, Yifeng Pan, Dongbin Zhao",
+    "year": 2026,
+    "venue": "arXiv 2026",
+    "venue_tier": "tier_4",
+    "arxiv_id": "2603.24581",
+    "doi": "10.48550/arXiv.2603.24581",
+    "url": "https://arxiv.org/abs/2603.24581",
+    "code_repo": null,
+    "project_page": null
+  },
+  "research_positioning": {
+    "problem_type": "方法论文",
+    "task": "城市自动驾驶（urban driving）——端到端轨迹规划",
+    "key_contribution": "提出空间感知压缩世界编码器 (SCWE) 和动态潜世界模型 (DLWM) 两个核心模块：SCWE 从几何基础模型蒸馏知识并压缩多视角图像为紧凑场景 token，DLWM 使用因果 Transformer 自回归预测未来世界状态。仅 104M 参数在 NAVSIM v2 达到 89.3 EPDMS SOTA，超过最佳无感知方法 3.2 EPDMS。",
+    "research_question": "如何通过空间感知的场景压缩和动态感知的潜世界模型，在有限数据和计算预算下实现高效的端到端自动驾驶轨迹规划？"
+  },
+  "method_overview": {
+    "learning_paradigm": "supervised（模仿学习 + 自监督世界模型预训练，无 RL）",
+    "modality": "camera（多视角相机，3 个视角：左/前/右）",
+    "method_summary": "Latent-WAM 包含两个核心模块：(1) SCWE（空间感知压缩世界编码器）使用可学习场景查询 Q_scene 通过 DINOv2-Base 编码器压缩多视角图像为紧凑场景 token，并从冻结的几何基础模型 WorldMirror 蒸馏空间几何知识（余弦相似度对齐损失）；(2) DLWM（动态潜世界模型）使用因果 Transformer 配合 3D-RoPE 位置编码，以 teacher forcing 方式自回归预测未来世界状态（由 EMA 更新的目标编码器提供监督）。轨迹规划 decoder 基于当前世界状态和驾驶命令生成 K 条候选轨迹。推理时仅需编码器和轨迹 decoder，107ms 延迟。"
+  },
+  "evaluation": {
+    "dataset": "NAVSIM v2（103k 训练 + 12k 评测场景，基于 OpenScene/nuPlan）；HUGSIM（436 个场景，4 个难度级别，基于 KITTI-360/nuScenes/PandaSet/Waymo 的 3D 重建环境）",
+    "metrics": "NAVSIM v2 EPDMS=89.3（NC=98.1, DAC=97.3, DDC=99.6, TLC=99.8, EP=87.7, TTC=97.3, LK=97.6, HC=98.1, EC=87.3，Table 1）；HUGSIM RC=45.9, HD-Score=28.9（Table 2）",
+    "baselines": "NAVSIM v2: TransFuser (76.7), DriveSuprim (83.1), ReCogDrive (83.6), DiffusionDrive (84.5), WorldRFT (86.7), Drive-JEPA (87.8), World4Drive (84.8), Epona (85.1), DriveVLA-W0 (86.1)（Table 1）；HUGSIM: UniAD, VAD, LTF, GTRS-Dense（Table 2）"
+  },
+  "code_available": "no",
+  "limitations": "论文未设专门的 limitations 小节。可推断的局限性：(1) 舒适性指标 EC=87.3 略逊于部分方法；(2) 自车进展 EP=87.7 低于 Epona (88.6)，安全优先策略牺牲了部分积极性；(3) HUGSIM 困难/极端场景性能大幅下降（Hard RC=30.6, Extreme RC=35.5）；(4) 依赖 DINOv2-Base 骨干，更小模型（DINO-Small）性能显著下降；(5) 推理延迟 107ms 对某些实时应用可能偏高",
+  "rl_method": {
+    "rl_paradigm": "不适用（非 RL 方法，为监督学习 + 自监督世界模型）",
+    "policy_type": "模仿学习轨迹预测（Transformer decoder，非 RL 策略）",
+    "reward_design": "不适用（使用 L1 轨迹模仿损失 + MSE 世界模型损失 + 自车状态监督损失，非 reward 信号）",
+    "reward_components": "不适用",
+    "reward_conflict_handling": "不适用",
+    "curriculum_design": "未明确提及",
+    "exploration_strategy": "不适用（监督学习无探索机制）"
+  },
+  "driving_specific": {
+    "action_space": "trajectory（K 条候选轨迹，每条含 n_p 个 pose，4 秒预测视野，每个 pose 为 (x, y, θ)）",
+    "observation_space": "raw sensor（多视角相机图像 T=4 帧，M=3 视角，448x224 分辨率）+ 自车状态（驾驶命令、速度、加速度）",
+    "expert_data_source": "human driving（NAVSIM v2 / OpenScene / nuPlan 中的人类驾驶轨迹）",
+    "simulator_or_real_world": "NAVSIM v2（真实数据非反应式评测）/ HUGSIM（3D 重建闭环仿真）"
+  },
+  "driving_metrics": {
+    "closed_loop_eval": "yes（HUGSIM 闭环评测: RC=45.9, HD-Score=28.9）",
+    "driving_score": "EPDMS=89.3（NAVSIM v2, Table 1）；HD-Score=28.9（HUGSIM, Table 2）",
+    "route_completion": "RC=45.9（HUGSIM 平均, Easy=84.2, Medium=42.5, Hard=30.6, Extreme=35.5, Table 2）",
+    "collision_rate": "NC=98.1（NAVSIM v2 无碰撞率指标, Table 1）；HUGSIM 未单独报告碰撞率",
+    "intervention_rate": "未报告",
+    "long_horizon_planning": "yes（4 秒预测视野 + 世界模型多步预测）"
+  },
+  "planning_specific": {
+    "planning_paradigm": "end-to-end",
+    "input_representation": "raw sensor（多视角相机图像经 DINOv2-Base 编码 + 几何蒸馏 → 压缩场景 token）+ 自车状态嵌入",
+    "output_representation": "trajectory（K 条候选轨迹，每条含 n_p 个 pose (x, y, θ)，基于驾驶命令条件选择）",
+    "action_space": "trajectory（多候选轨迹生成 + 命令条件选择）",
+    "safety_mechanism": "none（无显式安全机制，安全性隐含在轨迹模仿学习和世界模型预测中）",
+    "interpretability": "intermediate representation（场景 token、世界模型预测的未来状态、自车状态预测可作为中间表示）",
+    "simulator_or_real_world": "NAVSIM v2 / HUGSIM",
+    "closed_loop_eval": "yes（HUGSIM）",
+    "driving_score": "EPDMS=89.3（NAVSIM v2）",
+    "route_completion": "RC=45.9（HUGSIM）",
+    "collision_rate": "NC=98.1（NAVSIM v2）"
+  },
+  "world_model_specific": {
+    "model_type": "latent dynamics（潜空间动态预测模型）",
+    "generation_modality": "latent（在 DINOv2 编码的潜空间中预测未来世界状态）",
+    "conditioning": "action-conditioned + multi-conditional（条件化于历史视觉表示 + 自车运动表示 + 驾驶命令）",
+    "rollout_horizon": "T-1=3 步未来预测（从 T=4 帧历史输入预测 3 帧未来），时间步距 stride=4",
+    "controllability": "trajectory（自车轨迹条件化的未来状态预测）",
+    "downstream_use": "planning（世界模型预测作为辅助训练信号增强规划性能，推理时不使用世界模型预测模块）",
+    "fidelity_metrics": "MSE 潜空间损失（自监督，由 EMA 目标编码器提供真值）",
+    "architecture": "autoregressive（因果 Transformer decoder + 3D-RoPE 位置编码，4 层 Transformer，8 头注意力，256 隐藏维度，1024 FFN 维度）",
+    "temporal_consistency": "yes（帧内双向注意力 + 跨帧因果注意力的 teacher forcing 机制，3D-RoPE 编码时间/相机/token 三维位置）"
+  },
+  "il_method": {
+    "il_paradigm": "BC（行为克隆，L1 轨迹模仿损失）",
+    "expert_data_source": "human（NAVSIM v2 / OpenScene / nuPlan 数据集中的人类驾驶轨迹）",
+    "distribution_shift_handling": "none（纯 BC 训练，无显式分布偏移处理；世界模型预测可能隐含缓解作用）",
+    "policy_architecture": "Transformer（轨迹 decoder: 4 层 Transformer，8 头注意力，256 隐藏维度，8.4M 参数）",
+    "temporal_modeling": "history stacking（T=4 帧历史输入）+ Transformer 注意力（因果 Transformer 建模时序依赖）"
+  },
+  "reward_type": "不适用（非 RL 方法，使用监督损失：L_traj + αL_align + βL_wm + γL_ego，α=0.1, β=0.2, γ=0.1）",
+  "reward_granularity": "不适用",
+  "reward_aggregation": "不适用（损失函数加权和：L = L_traj + 0.1*L_align + 0.2*L_wm + 0.1*L_ego）",
+  "reward_source": "不适用",
+  "reward_space": "不适用",
+  "reward_automation_level": "不适用",
+  "reward_robustness": "不适用",
+  "foundation_model_role": "none（但使用 DINOv2-Base 作为视觉骨干，WorldMirror 作为几何知识蒸馏源）",
+  "foundation_model_used": "DINOv2-Base（视觉编码器，86.6M 参数）+ WorldMirror/VGGT（冻结几何基础模型，用于蒸馏空间几何知识）",
+  "vlm_inference_mode": "none",
+  "uncertain": [
+    "NAVSIM v2 上是否存在其他未在 Table 1 中列出的对比方法",
+    "K（候选轨迹数量）和 n_p（每条轨迹的 pose 数量）的具体数值",
+    "HUGSIM 各难度级别的详细碰撞率数据",
+    "代码是否计划开源"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2603.24581",
+    "https://arxiv.org/html/2603.24581"
+  ],
+  "_evidence": {
+    "epdms": "Table 1: NAVSIM v2 EPDMS=89.3, NC=98.1, DAC=97.3, DDC=99.6, TLC=99.8, EP=87.7, TTC=97.3, LK=97.6, HC=98.1, EC=87.3",
+    "hugsim": "Table 2: HUGSIM RC=45.9 (E=84.2/M=42.5/H=30.6/X=35.5), HD-Score=28.9 (E=72.5/M=24.0/H=12.2/X=18.1)",
+    "ablation": "Table 3: 完整模型 EPDMS=89.3 vs 基线 87.9, 几何蒸馏贡献 +0.7, 世界模型 +0.1~0.4, 全部组件协同 +1.4",
+    "geometry_ablation": "Table 4: 蒸馏法 89.3 vs 拼接法 88.0 vs 无几何特征 88.3",
+    "backbone_ablation": "Table 5: DINO-Base 全微调 89.3 vs DINO-Small 86.3 vs DINO-Base-LoRA 68.5",
+    "temporal_stride": "Table 6: stride 4 (proposed) 89.3 vs stride 2 89.1 vs 仅预测最终帧 88.4",
+    "inference": "Table 7: 世界编码器 86.6M/100ms + 轨迹 decoder 8.4M/6ms = 总 104M/1.1GB/107ms",
+    "training": "论文正文: 32×A100 GPU, 100 epochs, batch=512, AdamW lr=2e-4, BF16, 约 2 天",
+    "loss_weights": "论文正文: L = L_traj + 0.1*L_align + 0.2*L_wm + 0.1*L_ego"
+  }
+}

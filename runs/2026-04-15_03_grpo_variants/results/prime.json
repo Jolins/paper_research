@@ -1,0 +1,138 @@
+{
+  "title": "Process Reinforcement through Implicit Rewards (PRIME)",
+  "authors": [
+    "Ganqu Cui",
+    "Lifan Yuan",
+    "Zefan Wang",
+    "Hanbin Wang",
+    "Yuchen Zhang",
+    "Jiacheng Chen",
+    "Wendi Li",
+    "Bingxiang He",
+    "Yuchen Fan",
+    "Tianyu Yu",
+    "Qixin Xu",
+    "Weize Chen",
+    "Jiarui Yuan",
+    "Huayu Chen",
+    "Kaiyan Zhang",
+    "Xingtai Lv",
+    "Shuo Wang",
+    "Yuan Yao",
+    "Xu Han",
+    "Hao Peng",
+    "Yu Cheng",
+    "Zhiyuan Liu",
+    "Maosong Sun",
+    "Bowen Zhou",
+    "Ning Ding"
+  ],
+  "year": 2025,
+  "venue": "arXiv 预印本 2025-02（Shanghai AI Lab / Tsinghua C3I / UIUC）",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2502.01456",
+  "url": "https://arxiv.org/abs/2502.01456",
+  "code_repo": "https://github.com/PRIME-RL/PRIME",
+  "author_lab": "Tsinghua C3I / Shanghai AI Lab / UIUC（Ganqu Cui 与 Ning Ding 通讯；Eurus 系列延续），HuggingFace PRIME-RL 组织",
+
+  "problem_type": "GRPO 变体 / PPO 变体（在 advantage 估计侧引入 implicit PRM 生成稠密 token-level process reward，并在线更新 PRM；可叠加到 RLOO/GRPO/REINFORCE/PPO 任意 advantage function）",
+  "key_contribution": "提出 PRIME：利用 implicit PRM——基于 DPO 理论，r_φ(y_t) := β log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)] 可在仅有 outcome label 情况下训练得到，无需显式 process label。并把 PRM 作为 RL 训练中的 online 组件，与 policy 同步更新；避免 reward hacking（Figure 5 显示 offline PRM 准确率随训练下降，online PRM 反向上升）。PRIME 与 RLOO/REINFORCE/GRPO/PPO 任意 advantage function 组合，并能省掉独立 reward model 训练阶段。在 Qwen2.5-Math-7B-Base 上训练得到 Eurus-2-7B-PRIME，AIME 2024 达到 26.7% pass@1、MATH-500 达到 79.2%，平均 7 项 reasoning benchmark 超越 Qwen2.5-Math-7B-Instruct，且仅用 10% 的训练数据。",
+  "research_question": "RL for LLM reasoning 中稠密 process reward 的潜力因训练 PRM 成本高、易 reward hacking 而未被释放；能否在仅有 outcome label 的条件下即时训练 PRM、并与 policy 同步 online 更新，从而把 dense reward 带入主流 RL pipeline 而无需额外 reward model 训练阶段？",
+  "improvement_axis": [
+    "reward_design",
+    "advantage_normalization",
+    "sampling"
+  ],
+
+  "learning_paradigm": "SFT+RL（RLVR）——先在 230K 开源样本上做 SFT 得到 Eurus-2-7B-SFT，再进入 PRIME RL 阶段；另有 RL-zero setting 从 Qwen2.5-Math-7B-Base 直接起步",
+  "method_summary": "PRIME 的核心创新在 reward 与 advantage 两端：(1) Implicit PRM：把 token-level process reward 定义为 r_φ(y_t) = β log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)]，其中 π_φ 是从 SFT 模型初始化的 reward LM、π_ref 是 frozen reference。根据 Rafailov et al. (2024) 的结论，用 cross-entropy 只在 outcome label (正确 / 错误) 上训练 π_φ 即可使 r_φ 自然成为有效的 process reward（DPO 学的是 Q 函数）。(2) Online PRM 更新：在 RL 每一步，先对 batch rollout 做 forward 计算 token-level r_φ(y_t) 作为 process reward 送入 advantage 计算；再以同一 batch 的 outcome label 做 cross-entropy 更新 π_φ——使 PRM 永远跟随 policy 分布，避免 overoptimization。(3) Advantage 计算：最终 advantage 同时包含 process 项和 outcome 项。论文默认用 RLOO 作为 baseline：A_t^i = Σ_{s=t}^{|y^i|} γ^{s-t}[r_φ(y_s^i) − (1/(K-1))Σ_{j≠i} r̄_φ(y^j)] + [r_o(y^i) − (1/(K-1))Σ_{j≠i} r_o(y^j)]，process 项带 discounted return + leave-one-out baseline，outcome 项直接 LOO baseline。(4) 保留 PPO clip surrogate loss（ε 较紧，约 0.01）以保证更新稳定。(5) Online prompt filtering：仅保留当前 policy 正确率在 [0.2, 0.8] 的 prompt，平衡 PRM online 训练数据分布，降低 RL 方差。(6) KL coefficient 设为 0（完全不做显式 KL 正则）。(7) 用 veRL 框架，rollout 256 prompt × 4 samples/prompt；policy lr 5e-7，PRM lr 1e-6，β=0.05。",
+  "base_algorithm": "GRPO/RLOO/REINFORCE/PPO 四者皆可（论文默认 RLOO 作 advantage baseline；Figure 7 表明 PRIME 在四种 RL 算法上均一致提升）",
+
+  "advantage_computation": "group-relative (leave-one-out, K-1 baseline)——默认 RLOO：process 项 A_t^i_process = Σ_{s=t}^{|y^i|} γ^{s-t}[r_φ(y_s^i) − (1/(K-1))Σ_{j≠i} r̄_φ(y^j)]（discounted return + LOO baseline）；outcome 项 A^i_outcome = r_o(y^i) − (1/(K-1))Σ_{j≠i} r_o(y^j)；总 advantage A_t^i = A_t^i_process + A^i_outcome。K=4 samples/prompt 为默认，scaling 到 16 samples/prompt 再带来 ~4.4% 提升。注：PRIME 与 GRPO 的 mean-std 不同，采用 RLOO 的 leave-one-out 均值 baseline，不做 std 归一化",
+  "importance_ratio_level": "token-level（沿用 PPO clip surrogate loss 的 per-token importance ratio）",
+  "clip_strategy": "symmetric (紧 ε)——PPO clip ε ≈ 0.01 防止分布过度偏移（veRL 默认较紧）[uncertain:具体 ε 数值需查 repo 配置]",
+  "loss_aggregation": "per-token mean——沿用 veRL/PPO 的标准 per-token 平均 [uncertain]",
+  "kl_handling": "no KL——论文明确声明 'We set KL coefficient to 0 in all experiments'（Section 4.1），完全移除显式 KL 正则项",
+  "sampling_strategy": "difficulty-filtered（online prompt filtering，保留策略正确率 ∈ [0.2, 0.8] 的 prompt，压低 trivial/unreachable prompt 的噪声）+ vanilla group sampling（256 prompt × 4 samples/prompt，scaling 实验中 × 16 samples/prompt）",
+  "critic_used": "no——完全不训练 value network；Section 5.4 显式对比显示 'an additional value model does not benefit policy performance'，并进一步证明 PRM 作为 reward 优于 PRM 作为 value",
+  "reward_source": "implicit PRM + rule-based verifiable outcome——主体为 implicit PRM 的 token-level process reward r_φ(y_t) = β log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)]，β=0.05；outcome reward r_o 为 rule-based ground truth 匹配（数学答案 exact match、代码 pass rate）。PRM 从 SFT 模型初始化（无需 offline RM 训练阶段），并在 RL 过程中 online 更新",
+  "entropy_regularization": "none——未引入显式 entropy term，KL 系数也为 0 [uncertain]",
+
+  "base_model": "Qwen2.5-Math-7B-Base（主实验）；也做过从 Eurus-2-7B-SFT (230K SFT 过的 Qwen2.5-Math-7B) 出发的 SFT+RL 配置。两种 setting 下 PRIME 均优于 outcome-only RLOO",
+  "benchmark_suite": "7 项数学 + 代码推理：AIME 2024、AMC、MATH-500、Minerva Math、OlympiadBench（数学竞赛）+ LeetCode、LiveCodeBench v2（代码）",
+  "headline_metric": "Eurus-2-7B-PRIME pass@1: AIME 2024 26.7%、MATH-500 79.2%、AMC 57.8%、Minerva 38.6%、OlympiadBench 42.1%，数学 5 项平均 48.9%；整 7 项平均相对 Eurus-2-7B-SFT 提升 16.7%（SFT 平均 32.2% → PRIME 平均 48.9%），AMC 和 AIME 竞赛上提升 > 20 个百分点",
+  "vs_grpo_delta": "相对 outcome-only RLOO baseline（同一 veRL 实现、同 240 步）：训练 reward 提升 6.9%，下游 test accuracy 全面更高；sample efficiency ~2.5× (Figure 3)；训练时间 ~2× 更省（PRIME 单步成本高 24% 但所需 steps 减少到 40%）；相对 GRPO/REINFORCE/PPO baseline（Figure 7），PRIME 在四种 RL 算法上均一致提升。相对 Qwen2.5-Math-7B-Instruct：Eurus-2-7B-PRIME 在 7 benchmark 平均 48.9% vs Instruct 34.6%，超出 +14.3 点，且只用 10% 训练数据（PRIME 230K SFT + 150K RL ≈ 380K vs Instruct 的 2.5M SFT + 618K RM ≈ 3.1M）",
+  "baselines": [
+    "RLOO with outcome verifier only（sparse reward）",
+    "REINFORCE / REINFORCE + PRIME",
+    "GRPO / GRPO + PRIME",
+    "PPO with value model / PPO + PRIME",
+    "EurusPRM（离线训练 PRM，500K 数据）对比 online implicit PRM",
+    "PPO with Implicit PRM as value model（vs PRIME 用 Implicit PRM 作 reward）",
+    "Qwen2.5-Math-7B-Instruct、GPT-4o、Llama-3.1-70B-Instruct（作为外部 SOTA 对比）"
+  ],
+  "training_steps": "默认 240 steps RLOO vs 592 steps PRIME 对齐同等训练 reward；scaling 扩展到 800 rollout steps (3200 gradient steps) 时 PRIME 保持稳定增长，终点比 baseline 高 3.7%。每步 rollout 256 prompt × 4 samples；scaling 到 16 samples 再 +4.4%",
+  "compute_cost": "8×A800 GPU（训练 Eurus-2-7B-PRIME）。veRL 的 single controller 设计在 PRM update 阶段把 policy/rollout engine offload 到 CPU，因此 PRM 在线更新不占额外 GPU 显存；每步时间比 RLOO 多 24%。SFT 数据 230K；RL 数据 150K queries × 4 samples = 600K RL trajectories",
+
+  "stability_issue_addressed": "reward hacking——核心目标是阻止 offline PRM 在 RL 训练中被 over-optimized。Figure 5 ablation 显示 offline PRM 的 classification accuracy 随 RL 训练 distribution shift 而单调下降，而 online PRM 因持续在最新 policy rollout 上微调，反而保持或提升准确率。此外 online prompt filtering ([0.2,0.8] 正确率窗) 压制 RL 方差",
+  "effective_tricks": [
+    "Implicit PRM: r_φ(y_t) = β log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)]，仅用 outcome label 的 cross-entropy 即可训练，避开 process label 标注",
+    "Online PRM 更新：每一步 RL 用当前 batch rollout 的 outcome label 重训 π_φ，彻底解决 offline PRM 在 RL 中的分布漂移与 reward hacking",
+    "用 SFT 模型（或 base 模型）直接初始化 PRM，无需额外 offline RM 训练数据（Figure 4 证明从 SFT 初始化比花 500K 数据预训的 EurusPRM 还好）",
+    "把 process reward r_φ 作为 reward 注入 return（A_t_process = Σ γ^{s-t}[r_φ(y_s) − baseline]）优于把它作为 value baseline（Section 5.4 的 4-variant 对比）",
+    "RLOO 的 leave-one-out baseline 与 process/outcome 两项 advantage 分开计算后再相加（而非加权），稳定性更好",
+    "Online prompt filtering: 只保留当前策略正确率在 [0.2, 0.8] 的 prompt，平衡 RL + PRM 训练数据分布",
+    "β = 0.05 用于 implicit reward 缩放；PRM lr 1e-6 显著小于 policy lr 5e-7 的 2 倍（实际 PRM 与 policy lr 相近），保持 PRM 小步更新",
+    "KL coefficient = 0（取消显式 KL 正则），因为 online PRM 本身已对分布漂移敏感、足够约束"
+  ],
+  "ineffective_tricks": [
+    "Double-forward 处理 PRM（一次 raw、一次 reference-corrected）：能提升 PRM 单点准确率但 'produces similar rewards during training'，引入额外计算成本而无实际收益",
+    "用 Implicit PRM 作为 value baseline（PPO-style）：Figure 8 显示把 r_φ 积分得到 v_φ 用作 baseline 的变体（A_t = r_o − v_φ(y_<t)）不如把 r_φ 直接当 reward 注入 return",
+    "额外的 value model（标准 PPO 做法）：Section 5.4 明确结论 'an additional value model does not benefit policy performance'，value-free + 直接 reward 注入更好",
+    "离线训练后 frozen 的 EurusPRM（500K 额外数据）：不如从 SFT 模型直接初始化的 in-situ PRM（Figure 4），因为额外数据带来的分布漂移反而有害"
+  ],
+  "ablation_dimensions": [
+    "PRM 初始化方式：SFT 模型初始化 vs 专门训练的 EurusPRM（Figure 4）",
+    "PRM 更新机制：online vs offline（Figure 5，reward hacking 分析）",
+    "RL 算法：RLOO / REINFORCE / GRPO / PPO 四者 × ± PRIME（Figure 7）",
+    "PRM 使用方式：REINFORCE / + value model / + implicit value / + implicit reward (PRIME) 四种变体（Figure 8）",
+    "Scaling：240 steps → 592 → 800 rollout steps；4 samples/prompt → 16 samples/prompt（Figure 6）",
+    "训练数据规模：230K SFT + 150K RL vs Qwen2.5-Math-Instruct 的 2.5M SFT + 618K RM（Table 3）"
+  ],
+  "reproducibility": "yes（代码仓库 PRIME-RL/PRIME 完整开源 veRL-based 训练栈；Eurus-2-7B-PRIME 模型权重在 HuggingFace PRIME-RL 组织下；SFT 数据为开源数据集组合；Algorithm 1 pseudocode 在正文）",
+  "follow_up_citation_count": "作为 2025 年 RL-for-LLM-reasoning 领域代表论文被后续 DCPO、VAPO、open-reasoner-zero 等广泛引用 [uncertain:具体 citation 计数]",
+
+  "_sources": [
+    "https://arxiv.org/abs/2502.01456",
+    "https://arxiv.org/html/2502.01456v1",
+    "https://arxiv.org/html/2502.01456v2",
+    "https://github.com/PRIME-RL/PRIME",
+    "https://huggingface.co/papers/2502.01456",
+    "https://huggingface.co/PRIME-RL/Eurus-2-7B-PRIME",
+    "https://www.semanticscholar.org/paper/e23379a9752f57732d311f7a97af2c69af6fae7b"
+  ],
+  "_evidence": {
+    "reward_source": "arXiv 2502.01456 Section 3.1 + Eq. (3)：r_φ(y_t) = β log[π_φ(y_t|y_<t)/π_ref(y_t|y_<t)]，β=0.05 见 Section 4.1",
+    "advantage_computation": "arXiv 2502.01456 Section 3.2：process 项 discounted LOO + outcome 项 LOO；RLOO 为默认 advantage 估计",
+    "critic_used": "arXiv 2502.01456 Section 5.4 / Figure 8：'an additional value model does not benefit policy performance'；用 Implicit PRM 作 reward 优于作 value",
+    "kl_handling": "arXiv 2502.01456 Section 4.1 原文：'We set KL coefficient to 0 in all experiments'",
+    "headline_metric": "arXiv 2502.01456 Section 4.2 + Figure 12 + Table 1：AIME 2024 26.7%, MATH-500 79.2%, AMC 57.8%, Minerva 38.6%, OlympiadBench 42.1%；Eurus-2-7B-SFT → PRIME 平均 +16.7%",
+    "vs_grpo_delta": "arXiv 2502.01456 Section 4.3 Figure 3：PRIME vs RLOO-OV 相同 240 步，training reward +6.9%，sample efficiency 2.5×；Section 5.3 Figure 7：PRIME 对 RLOO/REINFORCE/GRPO/PPO 均一致增强",
+    "stability_issue_addressed": "arXiv 2502.01456 Section 5.1 Figure 5：offline PRM classification accuracy 随训练下降，online PRM 反而上升",
+    "sampling_strategy": "arXiv 2502.01456 Algorithm 1 + Appendix：online prompt filter 保留正确率 ∈ [0.2, 0.8] 的 prompt",
+    "training_steps": "arXiv 2502.01456 Section 4.3 + 5.2：240 steps RLOO vs 592 steps PRIME 同等 reward；Scaling 到 800 steps / 16 samples",
+    "compute_cost": "arXiv 2502.01456 Section 4 + Section 4.3：8×A800 GPU；PRIME 单步比 RLOO 慢 24% 但总 steps 降至 40%；230K SFT + 150K queries × 4 samples RL",
+    "base_model": "arXiv 2502.01456 Abstract + Section 4：Qwen2.5-Math-7B-Base 作主实验 base",
+    "reproducibility": "github.com/PRIME-RL/PRIME：完整 veRL 训练代码；huggingface.co/PRIME-RL/Eurus-2-7B-PRIME：模型权重",
+    "ineffective_tricks": "arXiv 2502.01456 Section 5.4 Figure 8 (value model variants) + Section 5.1 Figure 4 (EurusPRM vs 直接 SFT 初始化)"
+  },
+  "uncertain": [
+    "clip_strategy 的具体 ε 数值（依据 veRL 默认推断约 0.01，需 repo 配置验证）",
+    "loss_aggregation 是否精确为 per-token mean（veRL 默认但未在正文显式声明）",
+    "entropy_regularization 是否存在任何 implicit 项（paper 未明说）",
+    "follow_up_citation_count 的具体数值",
+    "PRM learning rate 1e-6 是否大于 policy lr 5e-7 的准确倍数（Section 4.1 两者相对位置）",
+    "GSM8K 未作为主评测（因 SFT stage 已 saturate）",
+    "跨任务推广到 coding 的 LeetCode / LiveCodeBench 具体数值（未从正文完整抽取）"
+  ]
+}

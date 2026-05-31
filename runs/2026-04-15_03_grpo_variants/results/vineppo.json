@@ -1,0 +1,111 @@
+{
+  "title": "VinePPO: Unlocking RL Potential For LLM Reasoning Through Refined Credit Assignment",
+  "authors": [
+    "Amirhossein Kazemnejad",
+    "Milad Aghajohari",
+    "Eva Portelance",
+    "Alessandro Sordoni",
+    "Siva Reddy",
+    "Aaron Courville",
+    "Nicolas Le Roux"
+  ],
+  "year": 2024,
+  "venue": "ICML 2025 (arXiv 预印本 2024-10)",
+  "venue_tier": "tier_1",
+  "arxiv_id": "2410.01679",
+  "url": "https://arxiv.org/abs/2410.01679",
+  "code_repo": "https://github.com/McGill-NLP/VinePPO",
+  "author_lab": "McGill University / Mila / Microsoft Research（McGill-NLP，Amirhossein Kazemnejad 主导，Nicolas Le Roux 通讯）",
+
+  "problem_type": "PPO 变体 / critic-free（用 MC 估计替代 value network，非 group-relative 路线）",
+  "key_contribution": "系统实证 PPO 中 value network 在多步推理任务上的信用分配能力显著弱，甚至与随机 baseline 接近（在识别正确 vs 错误 reasoning step 上表现近 chance level）。提出 VinePPO——利用语言环境可重置 (resettable) 的独特性质，对每个 reasoning step 做 K 条 MC rollout 并平均 return 作为无偏 value 估计，完全替代 critic 网络。在 RhoMath-1.1B 和 DeepSeekMath-7B 上，VinePPO 在 MATH/GSM8K 上 peak test accuracy 一致高于 PPO、RestEM、DPO-Positive、RLOO 等 baseline，且达到 PPO peak 所需梯度步数至多 9× 更少、wall-clock 时间至多 3.0× 更短。",
+  "research_question": "PPO 的 value network 真的能为 LLM 多步推理提供有效的 step 级信用分配吗？若 value network 其实做不到更好于随机，那么只要把 value 替换成更准的估计，PPO 能否解锁被低估的 RL 潜力？",
+  "improvement_axis": [
+    "critic",
+    "advantage_normalization",
+    "infra"
+  ],
+
+  "learning_paradigm": "SFT+RL（先在 GSM8K/MATH 训练集做 SFT，再进入 RL 阶段；任务为 RLVR 的数学推理）",
+  "method_summary": "VinePPO 保留 PPO 的 clip surrogate loss 与 per-token 重要性比框架，但把 GAE+value network 的 advantage 估计换为 Monte-Carlo Vine 估计：对生成轨迹按 reasoning step 切分（按换行或解题步骤边界分组），在每个 step 起始状态 s_t 利用语言环境可重置特性直接 re-feed partial context，并从当前 policy π_θ 采 K 条独立 rollout（默认 K=9），用平均终端 reward 作为 V̂_MC(s_t) = (1/K) Σ R(η_k)。Advantage 写为 Â(s_t, a_t) = V̂_MC(s_{t+1}) − V̂_MC(s_t)，并共享到该 reasoning step 内所有 token。训练完全不使用 value/critic 网络，因此省掉 ~N 参数的 critic 及其优化开销；KL 以 per-token KL penalty 形式出现在目标函数中（β·KL[π_θ‖π_ref]）；reward 为终端二值正确性奖励（1/0）。PPO 的其他组件（per-token ratio clipping ε=0.2、per-token loss 平均、on-policy sampling）均不变。",
+  "base_algorithm": "PPO（Vine 版 — 用 MC rollout 替代 value network，保留 clip surrogate loss）",
+
+  "advantage_computation": "MC with vine——对 reasoning step 起点 s_t 从当前策略 π_θ 独立采样 K=9 条 auxiliary rollout，V̂_MC(s_t) = (1/K) Σ_{k=1..K} R(η_k)；Â = V̂_MC(s_{t+1}) − V̂_MC(s_t)，同一 reasoning step 内 token 共享同一 advantage。不使用 group mean-std 归一化，也不使用 GAE+value",
+  "importance_ratio_level": "token-level（沿用 PPO 的 per-token importance ratio，同 step 内 token 共享 advantage 但 ratio 独立计算）",
+  "clip_strategy": "symmetric——沿用 PPO 标准对称 clipping ε=0.2（paper 默认，VinePPO 未修改 clipping 项） [uncertain]",
+  "loss_aggregation": "per-token mean——沿用 PPO 的 token-level loss 平均；advantage 在 reasoning step 内共享后仍按 token 聚合",
+  "kl_handling": "per-token KL penalty（在目标中作为 β·KL[π_θ‖π_ref] 的 penalty 项出现，β 为 PPO 标准 KL 系数） [uncertain:β 具体数值需查 configs]",
+  "sampling_strategy": "vanilla group on-policy + MC re-simulation——主 rollout 为 vanilla on-policy group 采样；为估计每个 reasoning step 的 value，额外从中间状态做 K=9 条独立 MC rollout（利用 language env 可重置特性 reset 到任意 partial context）",
+  "critic_used": "no (replaced by MC vine estimates)——完全不使用 value/critic 网络，节省相当于 policy 大小的额外参数以及 critic 训练开销",
+  "reward_source": "rule-based verifiable——二值终端奖励 R ∈ {0,1}，仅评估最终答案与 ground truth 是否匹配（binary task reward）",
+  "entropy_regularization": "none——论文未引入显式 entropy term，也不通过 clip-higher 间接正则 [uncertain]",
+
+  "base_model": "RhoMath-1.1B（SFT 于 GSM8K/MATH 子集）与 DeepSeekMath-7B（SFT 于 GSM8K/MATH 子集）两条模型家族；每个家族的 GSM8K 和 MATH 有独立 SFT checkpoint",
+  "benchmark_suite": "数学推理：MATH、GSM8K。评测指标为 test pass@1（peak accuracy across training）。Ablation 还包括 action identification（value network 区分正确 vs 错误 step 的准确率）、value prediction MSE、K ∈ {1,3,9} 的 scaling 曲线",
+  "headline_metric": "RhoMath-1.1B: PPO MATH ~23% vs VinePPO ~28%；PPO GSM8K ~73% vs VinePPO ~76%。DeepSeekMath-7B: PPO MATH ~40% vs VinePPO ~46%；PPO GSM8K ~88% vs VinePPO ~90%（数值来自 Figure 4 / README 摘要，论文无单一总表 Table 1，具体百分数以 paper Figure 4 为准） [uncertain:精确到小数点后两位数值需以 paper Figure 4 标注为准]",
+  "vs_grpo_delta": "相对 PPO：MATH +3~6 点 pass@1、GSM8K +2~3 点 pass@1；达 PPO peak 所需梯度步 RhoMath-1.1B 上 9× 更少、DeepSeekMath-7B 上 2.8× 更少；wall-clock 达 PPO peak RhoMath-1.1B 上 3.0× 更快、DeepSeekMath-7B 上 1.51× 更快。相对 GRPO/RLOO 等 critic-free baseline 也一致更高（Figure 4）。paper 主打对比 PPO 而非 DeepSeekMath-GRPO [uncertain:VinePPO 发表早于 DeepSeek-R1，未与 DeepSeek-R1 GRPO 直接比]",
+  "baselines": [
+    "PPO（带 value network）",
+    "DPO-Positive",
+    "RestEM",
+    "RLOO（作为 critic-free baseline）",
+    "GRPO（Figure 4 中列出）"
+  ],
+  "training_steps": "训练到 PPO peak 的步数 RhoMath-1.1B 比 PPO 少 ~9×、DeepSeekMath-7B 比 PPO 少 ~2.8×（具体绝对步数以 paper Figure 4 / configs Jsonnet 为准）[uncertain:绝对数值]",
+  "compute_cost": "RhoMath-1.1B 在 4×A100-80G 上训练；DeepSeekMath-7B 在 8×H100-80G 上训练。推理吞吐 ~40K tok/sec（7B 模型，8×H100）。总 GPU-hour 未列具体数字 [uncertain:具体 GPU-hour]",
+
+  "stability_issue_addressed": "off-policy divergence / value bias——核心问题是 PPO value network 对 long-horizon reasoning 的 step-level value 学不好（action identification 近随机），导致 advantage estimate 有偏，梯度方向噪声大、收敛慢。VinePPO 用 on-policy 的 MC rollout 提供无偏 value estimate，从而把梯度更新变得更有效 (higher test accuracy per step)。不针对 entropy collapse / length explosion / reward hacking",
+  "effective_tricks": [
+    "用 K=9 条 on-policy Monte-Carlo rollout 估计每个 reasoning step 的 value V̂_MC(s_t)（默认设置，K↑ 一致提升效果）",
+    "按 reasoning step（换行/解题步骤边界）对 token 分组，同组共享单一 advantage，压缩 MC 估计成本 9×",
+    "利用 language environment 可重置特性直接 re-feed partial context 到 intermediate state，使 MC rollout 成本近似于额外生成一段序列，而非 generic RL 意义下的 environment simulation",
+    "完全丢掉 value/critic 网络，节省相当于 policy 大小的参数与优化开销，同时消除 value bias",
+    "保留 PPO 的 clip surrogate loss 与 per-token KL penalty 以保持与 PPO 的同构，便于直接替换 value network 分量而不需重写整个训练栈"
+  ],
+  "ineffective_tricks": [
+    "PPO 默认的 value network 在多步推理的 step-level credit assignment 上被论文明确判定为无效——action identification 实验显示 PPO value network 在训练期间仅略高于随机 chance level，远不足以支撑精确 advantage 估计"
+  ],
+  "ablation_dimensions": [
+    "MC 样本数 K ∈ {1, 3, 9}（Figure 7）",
+    "Value network 估计质量 vs 随机 baseline（action identification task）",
+    "Test accuracy vs 训练 step / wall-clock 曲线对比 PPO / DPO / RestEM / RLOO / GRPO（Figure 4）",
+    "跨模型规模 scaling (RhoMath-1.1B vs DeepSeekMath-7B)"
+  ],
+  "reproducibility": "yes（全栈开源：代码 McGill-NLP/VinePPO、SFT checkpoint 于 HuggingFace、configs 为 Jsonnet，已被 VAPO/PRIME 等后续工作引用为对比对象）",
+  "follow_up_citation_count": "被 VAPO (2504.05118)、PRIME (2502.01456)、DAPO 等后续 GRPO/PPO 变体论文直接引用为 critic-free / MC-based 路线的代表 [uncertain:具体 citation 计数]",
+
+  "_sources": [
+    "https://arxiv.org/abs/2410.01679",
+    "https://arxiv.org/html/2410.01679v2",
+    "https://github.com/McGill-NLP/VinePPO",
+    "https://github.com/McGill-NLP/VinePPO/blob/main/README.md",
+    "https://icml.cc/virtual/2025/poster/45526",
+    "https://proceedings.mlr.press/v267/kazemnejad25a.html",
+    "https://openreview.net/forum?id=Myx2kJFzAn",
+    "https://www.semanticscholar.org/paper/5652ec62eb6aee72e09f6c38704b3187972a0589",
+    "https://www.themoonlight.io/en/review/vineppo-unlocking-rl-potential-for-llm-reasoning-through-refined-credit-assignment"
+  ],
+  "_evidence": {
+    "advantage_computation": "arXiv 2410.01679 Section 4 + Figure 4，V̂_MC 公式见 Section 4；K=9 默认值见 Section 5",
+    "critic_used": "arXiv 2410.01679 Abstract + Section 3：'without relying on a separate critic'，用 MC-based unbiased estimates 替代",
+    "headline_metric": "arXiv 2410.01679 Figure 4 (RhoMath-1.1B / DeepSeekMath-7B 在 MATH 与 GSM8K 上对 PPO/VinePPO 的 peak test accuracy 对比)；数值为从 Figure 读取的近似值",
+    "vs_grpo_delta": "arXiv 2410.01679 Abstract + README：'RhoMath 1.1B and DeepSeekMath 7B require about 3.0x and 1.51x less time and 9x and 2.8x fewer steps compared to PPO'",
+    "reward_source": "arXiv 2410.01679 Section 5：'We adopt a binary task reward ℛ that evaluates final answer correctness against ground truth'",
+    "stability_issue_addressed": "arXiv 2410.01679 Section 7 + 摘要：'value network performs near chance levels for most of the training'",
+    "effective_tricks": "arXiv 2410.01679 Section 4 (reasoning step 分组) + Section 5 (K=9 ablation) + McGill-NLP/VinePPO src/treetune/episode_generators/math_episode_generator_with_mc_advantages.py",
+    "base_model": "McGill-NLP/VinePPO README：'DeepSeekMath 7B (with SFT variants for GSM8K and MATH), RhoMath 1.1B (with SFT variants for GSM8K and MATH)'",
+    "compute_cost": "McGill-NLP/VinePPO README：'Rho models: 4x A100 80GB GPUs, DeepSeek models: 8x H100 80GB GPUs'",
+    "reproducibility": "McGill-NLP/VinePPO 完整 repo 含代码、configs (Jsonnet)、SFT checkpoint 于 HuggingFace"
+  },
+  "uncertain": [
+    "clip_strategy 的具体 ε 数值（沿用 PPO 默认 0.2 为推测，需查 configs/*.jsonnet 确认）",
+    "kl_handling 的 β 系数具体数值与是否在 reward 还是 loss 中添加",
+    "entropy_regularization 是否完全不存在（paper 正文未明确强调）",
+    "headline_metric 的精确小数点后数值（论文以 Figure 4 形式呈现，无单独 Table）",
+    "training_steps 的绝对值（只给出相对 PPO 的 ×x 倍率）",
+    "compute_cost 的绝对 GPU-hour 数",
+    "follow_up_citation_count 的具体引用次数",
+    "是否与 DeepSeek-R1 时代 GRPO（2025）做过直接对比（论文发表早于 DeepSeek-R1）",
+    "进入 ICML 2025 后 v2 题目改为 'Refining Credit Assignment in RL Training of LLMs'，v1 题目为 'Unlocking RL Potential For LLM Reasoning Through Refined Credit Assignment'"
+  ]
+}

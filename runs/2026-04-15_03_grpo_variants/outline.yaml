@@ -1,0 +1,298 @@
+topic: "GRPO 变体与改进：哪些后续工作被证明有效"
+topic_ids: [llm-vla]
+research_mode: question
+research_question: "我想搜索 GRPO 论文的变体，想知道哪些改进对 GRPO 后续是有效的，整理出这些论文"
+run_id: "2026-04-15_03_grpo_variants"
+run_num: 3
+time_range: "2024-02 至 2026-04"
+venue_priority: [NeurIPS, ICML, ICLR, ACL, EMNLP, arXiv]
+
+items:
+  # ============ A. 原始基线：GRPO 的起点与大规模验证 ============
+  - name: "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+    type: paper
+    category: GRPO 原始
+    venue: "arXiv 2024"
+    description: "GRPO 原始论文。提出 Group Relative Policy Optimization：去 critic、用组内均值-方差归一化作为 baseline。作者 Shao 等，DeepSeek AI。arXiv 2402.03300"
+
+  - name: "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+    type: paper
+    category: 大规模 GRPO 首次验证
+    venue: "Nature 2025 / arXiv 2501.12948"
+    description: "首次大规模用 pure RL（GRPO + rule-based verifiable rewards）从 base model 诱导出长 CoT 推理能力；AIME24 pass@1 从 15.6% → 71.0%。R1-Zero 变体为无 SFT 启动。arXiv 2501.12948"
+
+  # ============ B. 采样策略改进 (Dynamic Sampling) ============
+  - name: "DAPO: An Open-Source LLM Reinforcement Learning System at Scale"
+    type: paper
+    category: 采样 + clipping + loss 集大成
+    venue: "arXiv 2025"
+    description: "ByteDance Seed 推出的 4-trick 集成：Dynamic Sampling（跳过 all-correct/all-wrong group）、Clip-Higher（非对称 clipping 防 entropy collapse）、Token-Level Policy Gradient Loss、Overlong Reward Shaping。Qwen2.5-32B AIME24 达 50，训练步数比 R1-Zero-Qwen-32B 少 50%。arXiv 2503.14476"
+
+  # ============ C. Advantage Normalization 改进 ============
+  - name: "Understanding R1-Zero-Like Training: A Critical Perspective (Dr. GRPO)"
+    type: paper
+    category: advantage normalization 去偏
+    venue: "COLM 2025 / arXiv 2503.20783"
+    description: "系统指出 GRPO 的两个优化偏置：(1) response length bias — 长度归一化导致错答更长；(2) question difficulty bias — std 归一化对低方差问题过权重。提出 Dr. GRPO 移除两项归一化，7B 在 AIME24 达 43.3%（当时 SOTA）。Liu 等，Sea AI Lab / SG。arXiv 2503.20783"
+
+  - name: "REINFORCE++: An Efficient RLHF Algorithm with Robustness to Both Prompt and Reward Models"
+    type: paper
+    category: critic-free baseline + global advantage normalization
+    venue: "arXiv 2025"
+    description: "Jian Hu (OpenRLHF 作者) 提出 critic-free 全局优势归一化基线。两个变体：REINFORCE++（通用 RLHF k≥1）与 REINFORCE++ w/ baseline（group-sampling k>1）。训练稳定性优于 GRPO、计算效率优于 PPO。arXiv 2501.03262"
+
+  # ============ D. Loss / Clipping / Importance Ratio 改进 ============
+  - name: "Group Sequence Policy Optimization (GSPO)"
+    type: paper
+    category: sequence-level importance ratio
+    venue: "arXiv 2025"
+    description: "Qwen Team 指出 GRPO 不稳定根源在 token-level importance ratio 的 misapplication，提出 sequence-level importance ratio + sequence-level clipping。特别解决 MoE 模型 RL 训练的不稳定性，成功用于 Qwen3。arXiv 2507.18071"
+
+  - name: "DCPO: Dynamic Clipping Policy Optimization"
+    type: paper
+    category: 动态 clipping + 非零优势
+    venue: "arXiv 2025"
+    description: "发现 GRPO/DAPO 的 zero-gradient 问题：固定 clipping + 相同 reward 的标准化导致许多样本无梯度。提出基于 token-prior 的动态 clipping：低概率 token 给更宽 clipping 窗以促进探索。AIME24 pass@1 达 46.7 超 DAPO(36.7)/GRPO(36.7)/GSPO(40.0)，non-zero advantage 提升 28%，训练效率比 DAPO 2x。arXiv 2509.02333"
+
+  # ============ E. Critic 回归（反向路线：value 对长 CoT 有效）============
+  - name: "VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks"
+    type: paper
+    category: value-augmented PPO
+    venue: "arXiv 2025"
+    description: "ByteDance 论证 value network 对长 CoT 仍然有效。PPO 基础上 7 种技巧（含 Length-adaptive GAE、Value Pretraining 等）。Qwen 32B 上 AIME24 达 60.4，比 DeepSeek-R1-Zero-Qwen-32B 和 DAPO 均 +10 点；5000 step 内达到 SOTA 且无训练崩溃。arXiv 2504.05118"
+
+  - name: "VinePPO: Unlocking RL Potential For LLM Reasoning Through Refined Credit Assignment"
+    type: paper
+    category: MC 信用分配 + 去 value network
+    venue: "ICML 2025 / arXiv 2410.01679"
+    description: "反方向：系统评估 value network 在 reasoning 任务上表现差，往往不如随机 baseline。提出 VinePPO：利用 language env 可重置特性做 Monte Carlo re-simulation 估计，直接测每个 step 的 usefulness。MATH/GSM8K 上比 PPO 快 3x wall-clock、更高 test acc。Kazemnejad 等，McGill NLP。arXiv 2410.01679"
+
+  # ============ F. Reward 设计 - Process reward ============
+  - name: "PRIME: Process Reinforcement through Implicit Rewards"
+    type: paper
+    category: 隐式过程奖励 + 在线 PRM 更新
+    venue: "arXiv 2025"
+    description: "PRIME 通过 implicit PRM（只需 outcome label 训练）实现在线 PRM 更新，避免 reward hacking，省掉专门 RM 训练阶段。可与各种 advantage function 组合，包括 GRPO。Qwen2.5-Math-7B-Base 上 +15.1% 平均提升，Eurus-2-7B-PRIME 7 个 reasoning benchmark 超 Qwen2.5-Math-7B-Instruct（仅用 10% 训练数据）。Cui 等，Tsinghua C3I。arXiv 2502.01456"
+
+  # ============ G. 大规模验证与复现 ============
+  - name: "Kimi k1.5: Scaling Reinforcement Learning with LLMs"
+    type: paper
+    category: online mirror descent + partial rollouts
+    venue: "arXiv 2025"
+    description: "Moonshot AI 的大规模 RL 训练技术报告。核心：long context scaling、improved policy optimization（online mirror descent）、不依赖 MCTS/value/PRM 的简洁 RL 框架、partial rollouts 复用长推理轨迹提升训练效率。128k context、multi-modal、对比 Classic RM(84.4) vs CoT RM(98.5)。arXiv 2501.12599"
+
+  - name: "Open-Reasoner-Zero: An Open Source Approach to Scaling Up Reinforcement Learning on the Base Model"
+    type: paper
+    category: vanilla PPO + 无 KL 验证
+    venue: "arXiv 2025"
+    description: "BAAI 首个开源大规模 reasoning RL 实现。关键发现：vanilla PPO + GAE(λ=1,γ=1) + rule-based reward + 无任何 KL regularization 即可复现 R1-Zero 的 scaling 现象；GRPO 反而常常训练不稳定。Qwen2.5-32B base 上超 DeepSeek-R1-Zero-Qwen-32B，训练步数仅 1/10。arXiv 2503.24290"
+
+  - name: "SimpleRL-Zoo: Investigating and Taming Zero Reinforcement Learning for Open Base Models in the Wild"
+    type: paper
+    category: 10 base model 复现研究
+    venue: "arXiv 2025"
+    description: "HKUST-NLP 在 10 个不同 base model（LLaMA3-8B、Mistral、Qwen2.5 0.5B-32B、DeepSeek-Math）上系统复现 zero RL。发现：format reward 调整 + query difficulty 控制可提升大多数设置；但 length 增长与 'aha moment' 涌现并不总相关；非 Qwen 家族的小模型首次观察到 cognitive verification。arXiv 2503.18892"
+
+  - name: "Part I: Tricks or Traps? A Deep Dive into RL for LLM Reasoning (LitePPO)"
+    type: paper
+    category: 系统 ablation + 最简组合
+    venue: "arXiv 2025"
+    description: "Liu 等 15+ 作者系统 ablation 四大维度：Normalization、Clipping、Masking、Loss Aggregation。在统一开源框架下做独立可重复评估。核心发现：LitePPO（两项最简 trick 组合）+ vanilla PPO loss 即可解锁 critic-free policy 的学习能力，优于堆叠多 trick。arXiv 2508.08221"
+
+  - name: "GTPO and GRPO-S: Token and Sequence-Level Reward Shaping with Policy Entropy"
+    type: paper
+    category: entropy-aware reward shaping
+    venue: "arXiv 2025"
+    description: "沿 DAPO/GSPO 方向继续改进 loss 和 reward shaping：token-level (GTPO) 与 sequence-level (GRPO-S) 两种 entropy-aware reward shaping 机制，缓解训练中熵的非对称性。arXiv 2508.04349"
+
+  # ============ H. GRPO 家族历史补充（2024 重要前置）============
+  - name: "Back to Basics: Revisiting REINFORCE-Style Optimization for Learning from Human Feedback in LLMs"
+    type: paper
+    category: critic-free baseline 起源 (RLOO)
+    venue: "ACL 2024"
+    description: "Ahmadian 等 (Cohere / Cohere For AI) 证明 PPO 的许多组件对 RLHF 不必要，极简 REINFORCE-style (含 RLOO leave-one-out baseline) 优于 PPO 和 DPO。是整个 critic-free 路线的起源文献——GRPO / REINFORCE++ / Dr. GRPO 'critic 不必要' 的论据都可追溯到此。arXiv 2402.14740"
+
+  - name: "Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations"
+    type: paper
+    category: process reward model (PRM) 开山
+    venue: "ACL 2024"
+    description: "Peiyi Wang 等 (PKU + DeepSeek) 通过蒙特卡罗 rollout 自动生成步骤正确性标签训练 PRM，用于 rerank 和步骤级 PPO。是所有 2024 年 PRM 工作的开山 baseline，DeepSeek 作者参与，与 DeepSeek-R1 纯粹 rule-based 路线形成必需的对照语境（解释 'R1 为何选 rule-based 而非 PRM'）。arXiv 2312.08935"
+
+  - name: "Free Process Rewards without Process Labels (Implicit PRM)"
+    type: paper
+    category: implicit PRM 理论基础
+    venue: "ICML 2025"
+    description: "Lifan Yuan 等 (UIUC / Tsinghua C3I) 证明只用 outcome labels 训练的 ORM 在 cross-entropy loss 下可直接解释为 token-level PRM，无需额外标注。将 ORM 与 PRM 统一起来，是 PRIME (2502.01456) 的直接理论基础，也是 2024 年 reward 参数化最重要的 insight。arXiv 2412.01981"
+
+  - name: "Rewarding Progress: Scaling Automated Process Verifiers for LLM Reasoning (PAV)"
+    type: paper
+    category: process advantage verifier / reward shaping 理论
+    venue: "ICLR 2025"
+    description: "Amrith Setlur 等 (CMU / Google Research) 理论上定义 '过程奖励 = 进步 (change in future success probability)'，用 prover 策略训练 PAV；相比 ORM 在线 RL 带来 5-6× 样本效率。是 reward shaping 从 heuristic 走向 '进步' 定义的关键理论锚点。arXiv 2410.08146"
+
+  - name: "Improve Mathematical Reasoning in Language Models by Automated Process Supervision (OmegaPRM)"
+    type: paper
+    category: MCTS-based 自动 PRM 标注
+    venue: "arXiv 2024"
+    description: "Liangchen Luo 等 (Google DeepMind) 用 divide-and-conquer MCTS + 二分搜索定位 CoT 首个错误步骤，自动采集 1.5M 步骤标注训练 PRM，将 Gemini Pro MATH 准确率从 51% 提到 69.4%。Math-Shepherd 的升级版，是 Qwen2.5-Math-PRM / VersaPRM 的技术前置。arXiv 2406.06592"
+
+  - name: "The Lessons of Developing Process Reward Models in Mathematical Reasoning (Qwen2.5-Math-PRM)"
+    type: paper
+    category: PRM 训练实践负面总结
+    venue: "arXiv 2025"
+    description: "Zhenru Zhang 等 (Qwen Team) 揭示 Math-Shepherd 式 MC 估计在训练 PRM 时的系统性问题，提出共识过滤 + LLM-judge 两阶段方法，发布 Qwen2.5-Math-PRM-7B/72B。Qwen 官方 PRM 发布与 'PRM 在 RL 中为何难用' 的最详细失败分析。arXiv 2501.07301"
+
+  - name: "DPO Meets PPO: Reinforced Token Optimization for RLHF (RTO)"
+    type: paper
+    category: DPO+PPO 混合 loss
+    venue: "arXiv 2024"
+    description: "Han Zhong 等 (PKU / Microsoft) 把 RLHF 建模为 token-level MDP，证明 DPO 隐式学到 token-wise reward，然后用这个 reward 在 PPO 里做 token-level optimization，超过纯 PPO 和纯 DPO。是 'DPO 与 PPO/GRPO 如何交叉' 这个缺失 loss 维度的最早工程化工作。arXiv 2404.18922"
+
+  - name: "MA-RLHF: Reinforcement Learning from Human Feedback with Macro Actions"
+    type: paper
+    category: temporal abstraction / macro action 粒度
+    venue: "ICLR 2025"
+    description: "Yekun Chai 等 (Baidu Research) 用 macro action (token 块) 做时间抽象，减少 token-level credit assignment 的难度，在 summarization/dialogue/QA/code 上一致提升。token-level (DAPO) 与 sequence-level (GSPO) 之外的第三种粒度 (segment/macro-action)，是 granularity 维度最重要的中间方案。arXiv 2410.02743"
+
+  # ============ I. 大规模工业 reasoning 技术报告 (2025 Q2-Q4) ============
+  - name: "Seed1.5-Thinking: Advancing Superb Reasoning Models with Reinforcement Learning"
+    type: paper
+    category: 工业 tech report / VAPO + DAPO 实战
+    venue: "arXiv 2025"
+    description: "ByteDance Seed 团队的 200B MoE 推理模型技术报告，同时使用 VAPO (value-based) 和 DAPO (value-free) 两种框架，给出两者的 head-to-head 对照。是 VAPO (2504.05118) 和 DAPO (2503.14476) 的 '实战说明书'，揭示工业级联合应用的选择逻辑。arXiv 2504.13914"
+
+  - name: "DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning"
+    type: paper
+    category: GRPO 起源团队续作 / self-verifiable reward
+    venue: "arXiv 2025"
+    description: "DeepSeek-AI 在 DeepSeek-V3.2 基础上 (685B) 提出 generator-verifier 双模型架构：verifier 作为 reward model，迭代 GRPO 优化。Putnam 2024 118/120 (接近满分)、IMO 2025 金牌、CMO 2024 金牌。是 DeepSeekMath (2402.03300) 原作团队的正式续集，标志 RLVR 从 '静态 rule reward' 向 '动态可验证 reward' 升级。arXiv 2511.22570"
+
+  - name: "DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models"
+    type: paper
+    category: 大规模工业报告 / scalable RL 框架
+    venue: "arXiv 2025"
+    description: "DeepSeek 在 V3.2 上引入 Sparse Attention (DSA) 与 scalable RL 框架，post-training 算力预算 > pre-training 10%。V3.2-Speciale 在 IMO 2025 与 IOI 金牌，IMO 与 Gemini 3.0 Pro 持平；agentic 任务 1800+ 环境 / 85K+ prompts 合成。是 DeepSeek-R1 之后的官方续作，揭示工业级 RL scaling 实践。arXiv 2512.02556"
+
+  - name: "Tongyi DeepResearch Technical Report"
+    type: paper
+    category: agentic GRPO / 长时域 RL
+    venue: "arXiv 2025"
+    description: "Alibaba Tongyi 发布 30.5B 总参 / 3.3B 激活的深度研究 agent。严格 on-policy，自定义 GRPO + token-level PG + leave-one-out advantage + 负样本选择性过滤。在 agentic 深度检索基准 HLE 32.9 / BrowseComp 43.4 / GAIA 70.9 SOTA。展示 GRPO 在 agentic long-horizon 场景的工业化改造。arXiv 2510.24701"
+
+  # ============ J. GRPO 理论重构 / 机理解释 (2025 Q3-Q4) ============
+  - name: "It Takes Two: Your GRPO Is Secretly DPO"
+    type: paper
+    category: GRPO 理论等价于 DPO
+    venue: "arXiv 2025"
+    description: "Yihong Wu 等 (Mila / McGill) 从 contrastive learning 视角重构 GRPO，证明 GRPO 的效用源自其隐式对比目标 (类似 DPO 的控制变量方差缩减)。2-GRPO (group size=2) 与 16-GRPO 性能持平，rollouts 减少 87.5%，训练时间降 70%+。根本性挑战 'GRPO 需要大 group size' 的假设。arXiv 2510.00977"
+
+  - name: "On-Policy RL with Optimal Reward Baseline (OPO)"
+    type: paper
+    category: 最小化梯度方差的理论最优 baseline
+    venue: "arXiv 2025"
+    description: "Yaru Hao 等 (Microsoft Research / ByteDance) 推导出实际可用的最优 reward baseline 的近似形式（最小化 policy gradient variance），配合严格 on-policy 训练，不需要 value model、reference model 或正则项。是 REINFORCE++ (batch global) 和 Dr. GRPO (de-std) 的理论对照，把 'baseline 怎么设' 从 heuristic 推到理论最优。arXiv 2505.23585"
+
+  - name: "RM-R1: Reward Modeling as Reasoning"
+    type: paper
+    category: generative reward model / chain-of-rubrics
+    venue: "arXiv 2025"
+    description: "Xiusi Chen 等 (UIUC) 把 reward modeling 本身建模为 reasoning 任务 (ReasRM)，通过 Chain-of-Rubrics 自生成 rubric，再用 RLVR 训练 RM，超过 GPT-4o 等 ~5 pp。与 DeepSeek-R1 (rule-based) 形成对照：一个是 '不要 RM'，一个是 '让 RM 更会 reasoning'。补齐 generative RM 维度。arXiv 2505.02387"
+
+  # ============ K. Qwen 团队 GSPO 续作 / MoE RL (2025 Q4) ============
+  - name: "Soft Adaptive Policy Optimization (SAPO)"
+    type: paper
+    category: Qwen 团队 GSPO 软化升级
+    venue: "arXiv 2025"
+    description: "Chang Gao 等 (Qwen Team, Alibaba) 用温度控制的平滑门控替换 GRPO/GSPO 的硬剪裁，形成连续 trust region。针对 GSPO '一个 off-policy token 污染整个 sequence' 的问题，是 GSPO 的自然升级；已用于训练 Qwen3-VL 系列；AIME25 与 LiveCodeBench Pass@1 超越 GSPO。arXiv 2511.20347"
+
+  - name: "Stabilizing Reinforcement Learning with LLMs: Formulation and Practices (GSPO Part II)"
+    type: paper
+    category: GSPO 理论框架 / 方法学续作
+    venue: "arXiv 2025"
+    description: "Chujie Zheng 等 (Qwen Team, GSPO 原作者) 从一阶近似角度给 token-level surrogate → sequence-level reward 的合理性划定条件，解释为何 IS 校正 / clipping / Routing Replay 必要。用 30B MoE 做数十万 GPU 小时验证：on-policy 下 REINFORCE+IS 校正最稳；off-policy 下 clip + Routing Replay 不可省。事实上的 'GSPO Part II'，GRPO/GSPO 家族的统一理论框架。arXiv 2512.01374"
+
+  - name: "Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers (R3)"
+    type: paper
+    category: MoE RL / training-inference consistency
+    venue: "arXiv 2025"
+    description: "Wenhan Ma 等 (Xiaomi) 提出 Rollout Routing Replay (R3)：从推理引擎记录路由分布并在训练时重放，消除 MoE 路由不一致。R3 稳定 MoE RL，防止崩溃，性能超过 GSPO 和 TIS；可与 GRPO/GSPO/DAPO 正交组合。GSPO 之后 MoE RL 的关键新方法，被 Qwen 的 Stabilizing RL 实证为必需技术。arXiv 2510.11370"
+
+  # ============ L. Critic / Advantage / Credit Assignment (2025 Q4) ============
+  - name: "Asymmetric Proximal Policy Optimization (AsyPPO): Mini-critics Boost LLM Reasoning"
+    type: paper
+    category: critic 反转路线 / lightweight value
+    venue: "arXiv 2025"
+    description: "Jiacai Liu 等 (Johan Obando-Ceron 参与) 重新引入轻量 mini-critics (各自训练在 disjoint prompt shards)，借助 inter-critic uncertainty 改进 advantage mask。仅 5000 样本训练后：Qwen3-4b-Base +6%, Qwen3-8b/14b ~+3% vs 经典 PPO；也超过 GRPO。与 '所有 GRPO 变体都抛弃 critic' 的主流完全相反，直接回应 Dr. GRPO / VAPO 的 critic 争论。arXiv 2510.01656"
+
+  - name: "GRPO-λ: Credit Assignment improves LLM Reasoning"
+    type: paper
+    category: TD-lambda / eligibility trace credit assignment
+    venue: "arXiv 2025"
+    description: "Prasanna Parthasarathi 等 (Huawei Noah / Mila) 通过 λ-return eligibility traces 改进 GRPO 的 token-level credit assignment。LLaMA-3.1 与 Qwen-2.5 上训练动态提升 30-40%；AIME24/MATH500/OlympiadMath 平均比 GRPO 高 3+ 点，7B 高 4.5 点。VinePPO 同一问题的新解法（MC vs eligibility traces），把 LLM RL 和经典 RL (TD(λ)) 桥接起来。arXiv 2510.00194"
+
+  # ============ M. 新 clipping / IS 粒度 (2025 Q4) ============
+  - name: "ASPO: Asymmetric Importance Sampling Policy Optimization"
+    type: paper
+    category: asymmetric IS / 正优势 token 翻转
+    venue: "arXiv 2025"
+    description: "Jiakang Wang 等 (Archer Team) 翻转正优势 token 的 IS 比率来对齐正负样本更新方向，辅以 soft dual-clipping。针对 DAPO/GRPO 的 '正优势 token 更新被抑制' 问题，AIME24 与 LiveCodeBench 上显著超越 GRPO；开源 Archer2.0。从 IS 粒度角度给 GRPO 打补丁，与 DAPO 的 Clip-Higher、GSPO 的 sequence-level 形成正交视角。arXiv 2510.06062"
+
+  - name: "SSPO: Subsentence-level Policy Optimization"
+    type: paper
+    category: subsentence-level importance ratio
+    venue: "arXiv 2025"
+    description: "提出 importance ratio 在 subsentence 级别计算，每个子句内 tokens 共享一个 IS weight。Qwen2.5-1.5B/7B-Math 上超过 GRPO、Dr. GRPO、GSPO、GRPO+clip-high、GRPO+CLIP-Cov。填补 token-level (GRPO) 与 sequence-level (GSPO) 之间的空缺粒度，是 GSPO 之后直接对话其问题的工作。arXiv 2511.04256"
+
+  # ============ N. Sampling / Exploration / Entropy (2025 Q4) ============
+  - name: "Reinforce-Ada: An Adaptive Sampling Framework under Non-linear RL Objectives"
+    type: paper
+    category: adaptive sampling / successive elimination
+    venue: "arXiv 2025"
+    description: "Wei Xiong 等 (RLHFlow) 提出在线 successive elimination 采样机制，自动为困难 prompt 分配更多 rollouts。相比 GRPO 平均 +1–3 Avg@32；是 DAPO 的 Dynamic Sampling 之后最重要的新采样方法。与 DAPO Dynamic Sampling 正面比较，是 sampling 这一维度 2025 Q4 的代表作。arXiv 2510.04996"
+
+  - name: "BroRL: Scaling Reinforcement Learning via Broadened Exploration"
+    type: paper
+    category: exploration scaling / rollout 数扩展
+    venue: "arXiv 2025"
+    description: "Jian Hu 等 (NVIDIA) 将 rollouts 从 16 扩到 512，通过 broadened exploration 打破 ProRL 3k 步 plateau。挽救 ProRL 饱和的 1.5B 模型，持续改进且节省整体算力（shift from memory-bound to compute-bound）。实证 '更多 rollouts 而非更多 step' 更有效。arXiv 2510.01180"
+
+  - name: "Revisiting Entropy in Reinforcement Learning for Large Reasoning Models"
+    type: paper
+    category: entropy collapse 系统研究
+    venue: "arXiv 2025"
+    description: "Renren Jin 等 (Xiaomi AI / TJU) 系统分析 RLVR 中 entropy collapse：发现 clip thresholds / off-policy 更新数 / data diversity 三大因素。提出训练 600 问题可匹配 17000 问题的效果，entropy collapse 与 miscalibration 强相关。DAPO Clip-Higher 后 entropy 机制的系统性研究。arXiv 2511.05993"
+
+  # ============ O. LitePPO 团队续作（系统层面）============
+  - name: "Part II: ROLL Flash — Accelerating RLVR and Agentic Training with Asynchrony"
+    type: paper
+    category: 系统加速 / 异步 RLVR
+    venue: "arXiv 2025"
+    description: "Han Lu 等 (Alibaba ROLL, LitePPO/Tricks-Traps 同团队) 的 'Part II'：原生支持 fine-grained parallelism + rollout-train 解耦，异步 RL。RLVR 任务 2.24× 速度，agentic 任务 2.72× 提速，off-policy 算法与同步持平。注意：算法版 Part II 截至 2026-04 未发布，这是系统层面的续作。arXiv 2510.11345"
+
+execution:
+  batch_size: 3
+  items_per_agent: 2
+  output_dir: ./results
+
+notes:
+  - "【2026-04-15 refine 后】共 41 篇论文（原 15 + 新增 26）"
+  - "原 15 篇 (sections A-G) 覆盖 GRPO 核心 9 个改进维度"
+  - "新增 26 篇分 8 个新 section (H-O)："
+  - "  H. GRPO 家族历史补充 (8): RLOO / Math-Shepherd / Implicit PRM / PAV / OmegaPRM / Qwen2.5-Math-PRM / RTO / MA-RLHF"
+  - "  I. 大规模工业技术报告 (4): Seed1.5-Thinking / DeepSeekMath-V2 / DeepSeek-V3.2 / Tongyi DeepResearch"
+  - "  J. GRPO 理论重构 (3): It Takes Two (GRPO=DPO) / OPO Optimal Baseline / RM-R1 Generative RM"
+  - "  K. Qwen GSPO 续作 + MoE RL (3): SAPO / Stabilizing RL (GSPO Part II) / R3 Routing Replay"
+  - "  L. Critic / Credit Assignment (2): AsyPPO mini-critics / GRPO-λ TD-lambda"
+  - "  M. 新 clipping / IS 粒度 (2): ASPO asymmetric / SSPO subsentence"
+  - "  N. Sampling / Exploration / Entropy (3): Reinforce-Ada / BroRL / Revisiting Entropy"
+  - "  O. LitePPO 团队系统续作 (1): ROLL Flash Part II"
+  - "按用户要求精简：不含跨模态 (VLM/VLA/driving) 变体；不含纯 training framework 论文 (但 ROLL Flash 作为 LitePPO 续作破例纳入)"
+  - "DAPO 为最重要的综合改进论文，单篇覆盖 Clip-Higher + Dynamic Sampling + Token-Level Loss + Overlong Shaping 四项 trick"
+  - "Dr. GRPO 与 LitePPO 是两个'减法'路线的代表；It Takes Two / OPO / AsyPPO 补充了理论与 critic 反转路线"
+  - "VAPO vs VinePPO vs AsyPPO 为 'critic 是否必要' 的三方辩论代表"
+  - "Kimi k1.5 / Open-Reasoner-Zero / SimpleRL-Zoo + DeepSeek-V3.2 / Seed1.5-Thinking 为大规模工业验证"
+  - "GSPO + SAPO + Stabilizing RL + R3 构成 Qwen 团队 'GSPO 家族' 完整演进"
+  - "DeepSeek-R1 + DeepSeekMath-V2 + DeepSeek-V3.2 构成 DeepSeek 官方 GRPO 演进线"
+  - "RLOO / Math-Shepherd / Implicit PRM / PAV / OmegaPRM 作为历史前置补齐 GRPO 家族 2024 年的根源"
+  - "后续深度抽取应重点对比 vs_grpo_delta 与 effective_tricks 字段，形成横向 Pareto matrix"
+  - "refine 模式下，原 15 篇已 deep_done + analyzed；新增 26 篇需后续 /paper-analyze 补齐"

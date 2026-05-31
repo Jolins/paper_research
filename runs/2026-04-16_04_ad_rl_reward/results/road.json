@@ -1,0 +1,97 @@
+{
+  "title": "ROAD: Responsibility-Oriented Reward Design for Reinforcement Learning in Autonomous Driving",
+  "authors": "Yongming Chen, Miner Chen, Liewen Liao, Mingyang Jiang, Xiang Zuo, Hengrui Zhang, Yuchen Xi, Songan Zhang",
+  "year": 2025,
+  "venue": "arXiv 2025 (预印本)",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2505.24317",
+  "doi": "未找到",
+  "url": "https://arxiv.org/abs/2505.24317",
+  "code_repo": "未找到",
+  "project_page": "未找到",
+
+  "problem_type": "方法论文",
+  "task": "自动驾驶决策与责任归属 (autonomous driving decision-making with responsibility attribution)",
+  "key_contribution": "提出面向责任归属的奖励设计方法 ROAD：构建交通法规知识图谱 (TRKG)，利用 VLM (GPT-4o) + RAG 自动化责任推断，将事故责任比例动态编码为碰撞惩罚，使 RL 智能体在遵守交通法规的同时降低事故责任比例。",
+  "research_question": "如何将交通法规知识和责任归属机制集成到 RL 奖励函数中，使自动驾驶智能体在发生事故时承担更低的法律责任？",
+
+  "learning_paradigm": "RL",
+  "modality": "multi-modal（MetaDrive 默认观测 + VLM 碰撞图像分析用于离线标注）",
+  "method_summary": "ROAD 提出四阶段责任导向奖励设计流程：(1) 基于中国《道路交通安全法实施条例》构建交通法规知识图谱 (TRKG)，含 93 个驾驶场景节点、92 个法规标准节点、93 个事故信息节点，存储于 Neo4j 数据库；(2) 使用 GPT-4o 分析碰撞图像进行场景识别和信息提取；(3) 通过 RAG 从 TRKG 检索相关法规和场景信息，结合 LLM 链式推理进行责任推断（主要责任=1.0，同等=0.5，次要=0）；(4) 训练 ViT 分类器替代 VLM 进行运行时推理以降低成本。最终碰撞惩罚公式为 r_crash = λ × P_baseline × 事故责任比例。步进奖励包括距离、居中和速度三个分量。",
+
+  "dataset": "MetaDrive 生成的仿真场景（2000 个场景，交通密度 0.5）；碰撞图像数据集（交叉路口: 7696 张，环形路口: 5930 张）",
+  "metrics": "交叉路口 (Table 5): 成功率 73.2% (基线 65.0%), 碰撞率 26.8% (基线 33.2%), 主要责任比例 43.5% (基线 57.0%); 环形路口 (Table 5): 成功率 54.0% (基线 42.8%), 碰撞率 45.6% (基线 55.0%), 主要责任比例 50.8% (基线 56.5%); 责任分配准确率 (Table 6 RAG方法): 交叉路口 79.21%, 环形路口 78.03% (GPT-4o 直接推断: 63.37%, 68.61%)",
+  "baselines": "MetaDrive 标准奖励函数（固定碰撞惩罚 -20）; GPT-4o 直接责任推断 (无 RAG, 消融基线)",
+
+  "code_available": "no",
+  "limitations": "验证集不平衡（交叉路口仅 9 个同等责任、32 个次要责任样本），导致验证指标不稳定；模型泛化能力受预测分布偏移影响；仅在中国交通法框架下验证，对其他司法管辖区的适用性未知；ViT 分类器在交叉路口场景存在过拟合（Figure 6）；整体数据集规模有限",
+
+  "rl_paradigm": "online RL",
+  "policy_type": "PPO (via Stable-Baselines3)",
+  "reward_design": "hybrid（手工设计步进奖励 + VLM/RAG 自动化责任推断生成动态碰撞惩罚）",
+  "reward_components": "步进奖励: (1) 距离奖励 r_distance = 0.1 × distance_forward, (2) 居中奖励 r_centering = 0.01 × (1 - deviation_dist/road_width), (3) 速度奖励 r_speed = 0.1 × speed/speed_max; 终止奖励: (1) 到达奖励 R_arrival = 40, (2) 动态碰撞惩罚 r_crash = λ × (-20) × 事故责任比例, (3) 提前终止惩罚 P_early_termination = -20",
+  "reward_conflict_handling": "weighted-sum（步进奖励各分量加权求和；碰撞惩罚通过责任比例动态调整权重）",
+  "curriculum_design": "未提及",
+  "exploration_strategy": "PPO 默认 on-policy 探索",
+
+  "action_space": "连续 (MetaDrive 默认动作空间: 加速/制动 + 转向) [uncertain]",
+  "observation_space": "MetaDrive 默认观测空间 [uncertain]",
+  "expert_data_source": "none（纯 RL，不使用专家演示数据）",
+  "simulator_or_real_world": "MetaDrive",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "未使用标准 driving score 指标",
+  "route_completion": "成功率: 交叉路口 73.2%, 环形路口 54.0% (Table 5)",
+  "collision_rate": "交叉路口 26.8%, 环形路口 45.6% (Table 5)",
+  "intervention_rate": "未提及",
+  "long_horizon_planning": "未提及",
+
+  "planning_paradigm": "end-to-end (RL 直接输出控制指令)",
+  "input_representation": "raw sensor（MetaDrive 默认观测）+ 碰撞图像 (用于离线责任标注)",
+  "output_representation": "control commands (加速/制动 + 转向)",
+  "safety_mechanism": "learned constraint（通过责任导向碰撞惩罚间接编码安全约束；惩罚力度与法律责任成正比）",
+  "interpretability": "language explanation（VLM + RAG 链式推理提供责任归属的可解释推断过程）",
+
+  "reward_type": "hybrid（rule-based 步进奖励 + VLM-evaluated 责任推断 + LLM-generated 碰撞惩罚）",
+  "reward_granularity": "semi-sparse（步进奖励 dense + 碰撞/到达奖励 sparse）",
+  "reward_aggregation": "weighted-sum（步进分量加权求和 + 终止条件奖励）",
+  "reward_source": "hand-crafted + VLM-feedback（步进奖励手工设计；碰撞惩罚通过 VLM+RAG 自动推断责任比例后动态生成）",
+  "reward_space": "observation-space + language-space（步进奖励基于观测空间；责任推断通过语言空间的知识图谱检索和 LLM 推理）",
+  "reward_automation_level": "semi-auto（步进奖励手工设计；碰撞惩罚通过 TRKG+VLM+RAG 自动推断责任后生成；ViT 分类器替代 VLM 实现运行时自动化）",
+  "reward_robustness": "reward-hacking-mitigation（通过交通法规知识图谱约束责任推断，减少 VLM 幻觉；RAG 方法准确率 79.21% 显著优于 GPT-4o 直接推断 63.37%）",
+
+  "foundation_model_role": "reward-evaluator（GPT-4o 用于分析碰撞场景并推断责任归属，生成动态碰撞惩罚）",
+  "foundation_model_used": "GPT-4o",
+  "vlm_inference_mode": "offline-annotation（GPT-4o 在数据标注阶段使用；运行时由 ViT 分类器替代以降低 API 成本）",
+
+  "il_paradigm": "不适用（纯 RL 方法）",
+  "expert_data_source_il": "不适用",
+  "distribution_shift_handling": "不适用",
+  "policy_architecture": "MLP（PPO via Stable-Baselines3 默认网络）[uncertain]",
+  "temporal_modeling": "未提及",
+
+  "model_type": "不适用（非世界模型论文）",
+  "generation_modality": "不适用",
+  "conditioning": "不适用",
+  "rollout_horizon": "不适用",
+  "controllability": "不适用",
+  "downstream_use": "不适用",
+  "fidelity_metrics": "不适用",
+  "architecture": "不适用",
+  "temporal_consistency": "不适用",
+
+  "uncertain": ["doi", "action_space", "observation_space", "policy_architecture"],
+  "_sources": [
+    "https://arxiv.org/abs/2505.24317",
+    "https://arxiv.org/html/2505.24317v1"
+  ],
+  "_evidence": {
+    "metrics": "Table 5 (最终状态与责任分布) + Table 6 (责任分配准确率)",
+    "route_completion": "Table 5: 成功率 交叉路口 73.2%, 环形路口 54.0%",
+    "collision_rate": "Table 5: 交叉路口 26.8%, 环形路口 45.6%",
+    "reward_components": "Section 3.2 + 公式 r_crash = λ × P_baseline × Accident_liability_ratio",
+    "responsibility_accuracy": "Table 6: RAG 方法 交叉路口 79.21%, 环形路口 78.03%",
+    "baselines": "Table 5 + Table 6",
+    "trkg_structure": "Section 3.1: 93 驾驶场景 + 92 法规标准 + 93 事故信息节点"
+  }
+}

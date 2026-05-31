@@ -1,0 +1,129 @@
+{
+  "title": "MindDrive: A Vision-Language-Action Model for Autonomous Driving via Online Reinforcement Learning",
+  "authors": [
+    "Haoyu Fu",
+    "Diankun Zhang",
+    "Zongchuang Zhao",
+    "Jianfeng Cui",
+    "Hongwei Xie",
+    "Bing Wang",
+    "Guang Chen",
+    "Dingkang Liang",
+    "Xiang Bai"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2025",
+  "venue_tier": "tier_4",
+  "arxiv_id": "2512.13636",
+  "doi": null,
+  "url": "https://arxiv.org/abs/2512.13636",
+  "code_repo": "https://github.com/xiaomi-mlab/MindDrive",
+  "project_page": "https://xiaomi-mlab.github.io/MindDrive/",
+
+  "problem_type": "方法论文",
+  "task": "城市自动驾驶（urban driving）",
+  "key_contribution": "首个证明 online RL 对 VLA 模型有效的工作。提出双 LoRA 架构（Decision Expert + Action Expert），将动作空间从连续轨迹转化为有限离散语言决策空间，通过将轨迹级 reward 反馈到推理空间实现高效探索，在 Bench2Drive 上取得 DS 78.04、SR 55.09% 的闭环性能。",
+  "research_question": "如何将 online RL 有效应用于 VLA 模型以克服模仿学习中的分布偏移和因果混淆问题？",
+
+  "learning_paradigm": "hybrid（IL 预训练 + online RL 微调）",
+  "modality": "multi-modal（多视角摄像头 + 语言导航指令）",
+  "method_summary": "MindDrive 采用共享 Qwen2-0.5B 基座的双 LoRA 架构：Decision Expert（LoRA rank=16, alpha=16）负责场景推理并生成离散语言元动作（7 种速度 + 6 种路径），Action Expert 将语言决策动态映射为连续轨迹。训练分两阶段：第一阶段在 Bench2Drive 数据集上进行模仿学习（含交叉熵、行为克隆、VAE、检测辅助损失），第二阶段在 CARLA 模拟器中通过 PPO 算法进行 online RL 微调，使用 KL 散度正则化防止灾难性遗忘。核心创新在于将探索空间从高维连续轨迹压缩到有限离散语言决策，大幅提升探索效率。",
+
+  "dataset": "Bench2Drive（1000 clips，950 训练 / 50 验证；234,769 条规划 QA 对由 Qwen2VL-72B 生成 + 人工过滤）",
+  "metrics": {
+    "Bench2Drive（闭环）": {
+      "Driving Score (DS)": "78.04（Table 1）",
+      "Success Rate (SR)": "55.09%（Table 1）",
+      "Mean Ability": "56.94（Table 1）"
+    },
+    "MindDrive-3B（代码仓库报告）": {
+      "Driving Score (DS)": "80.59",
+      "Success Rate (SR)": "58.26%"
+    },
+    "多能力分解": {
+      "Merging": "32.89%",
+      "Overtaking": "75.56%",
+      "Emergency Brake": "68.33%",
+      "Give Way": "50.00%",
+      "Traffic Sign": "57.89%"
+    }
+  },
+  "baselines": [
+    "TCP-traj",
+    "ThinkTwice",
+    "DriveAdapter",
+    "UniAD-Base",
+    "VAD",
+    "GenAD",
+    "MomAD",
+    "WoTE",
+    "DriveTransformer-Large",
+    "DiffAD",
+    "DriveDPO",
+    "Raw2Drive",
+    "ORION (Qwen2-0.5B / Vicuna-7B)",
+    "Driveπ0",
+    "DriveMoE",
+    "RecogDrive"
+  ],
+
+  "code_available": "yes",
+  "limitations": "评估仅限于 CARLA 模拟器，缺乏真实世界交互环境验证；多 CARLA 实例同步困难，无法从同一初始状态评估替代动作，限制了 GRPO 等算法的应用；0.5B 模型推理能力有限，3B 模型可进一步提升。",
+
+  "rl_paradigm": "online RL（IL 预训练 + PPO 在线微调）",
+  "policy_type": "PPO（基于语言元动作的策略优化）",
+  "reward_design": "手工设计（稀疏 reward + 多类违规惩罚）",
+  "reward_components": [
+    "到达目的地奖励 (+1)",
+    "碰撞惩罚 (-1，含行人/车辆碰撞)",
+    "闯红灯惩罚 (-1)",
+    "路线偏离惩罚 (-1，偏离 > 30 米)",
+    "违反停车标志惩罚 (-1)",
+    "其他情况 reward = 0"
+  ],
+  "reward_conflict_handling": "渐进式惩罚叠加：从单一碰撞惩罚（SR 50.70%）逐步叠加四种惩罚至最佳效果（SR 55.09%），Table 2 展示消融结果",
+  "curriculum_design": "从 IL 阶段筛选 44 条成功路线作为 RL 训练起点，每条路线执行 5 次 rollout",
+  "exploration_strategy": "将探索空间从高维连续轨迹压缩为 13 种离散语言元动作（7 速度 + 6 路径），Action Expert 确定性地将语言决策映射为轨迹，配合 KL 散度正则化（β=0.5）约束策略更新幅度",
+
+  "action_space": "分层（离散语言元动作 → 连续轨迹）：7 种速度元动作 + 6 种路径元动作；速度轨迹 Ns=6 点（3 秒 @2Hz），路径轨迹 Np=20 点（20 米 @1 米间隔）",
+  "observation_space": "multi-modal（EVA-02-L 视觉编码器处理多视角图像 + 文本 tokenizer 处理导航指令）",
+  "expert_data_source": "rule-based planner（Bench2Drive 专家数据 + Qwen2VL-72B 生成规划 QA 对）",
+  "simulator_or_real_world": "CARLA（v0.9.15，24 并行实例，约 24 小时数据采集）",
+
+  "closed_loop_eval": "yes",
+  "driving_score": "78.04（0.5B）/ 80.59（3B）",
+  "route_completion": null,
+  "collision_rate": null,
+  "intervention_rate": null,
+  "long_horizon_planning": "yes（220 条短路线跨 44 种交互场景）",
+
+  "data_source_type": "simulator（CARLA Bench2Drive 专家演示 + online RL 自我探索数据）",
+  "data_scale": "IL 阶段：1000 clips + 234,769 条 QA 对；RL 阶段：44 路线 × 5 rollouts × 24 并行实例",
+  "training_efficiency_metric": "RL 微调仅需 2 轮 rollout（10 epochs, batch=32）即达最优，3 轮以上出现灾难性遗忘；DS 提升 +2.19（75.85→78.04），SR 提升 +5.79%（49.30%→55.09%）",
+  "reward_design_method": "hand-crafted（稀疏 +1/-1 奖惩 + 多类违规事件惩罚）",
+  "world_model_type": "none",
+  "sim_platform": "CARLA（v0.9.15）+ Bench2Drive 闭环评测框架",
+  "curriculum_strategy": "manual（从 IL 成功路线中筛选 44 条作为 RL 训练起点）",
+  "open_source_status": "code + model（推理框架 + 闭环评测 + 训练框架 + 检查点均已开源）",
+
+  "uncertain": [
+    "route_completion",
+    "collision_rate",
+    "intervention_rate"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2512.13636",
+    "https://arxiv.org/html/2512.13636v3",
+    "https://xiaomi-mlab.github.io/MindDrive/",
+    "https://github.com/xiaomi-mlab/MindDrive"
+  ],
+  "_evidence": {
+    "driving_score": "Table 1, arxiv.org/html/2512.13636v3",
+    "metrics.Bench2Drive": "Table 1, arxiv.org/html/2512.13636v3",
+    "metrics.MindDrive-3B": "GitHub README, github.com/xiaomi-mlab/MindDrive",
+    "reward_conflict_handling": "Table 2, arxiv.org/html/2512.13636v3",
+    "training_efficiency_metric": "Table 2 + Figure 4, arxiv.org/html/2512.13636v3",
+    "exploration_strategy": "Table 3（正则化消融）+ Table 4（控制方法消融）, arxiv.org/html/2512.13636v3",
+    "reward_components": "Section 3.3 + Table 2, arxiv.org/html/2512.13636v3"
+  }
+}

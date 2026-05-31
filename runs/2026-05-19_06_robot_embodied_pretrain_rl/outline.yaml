@@ -1,0 +1,424 @@
+topic: 2023-2026 机器人具身智能高质量论文：策略预训练、VLA/通用策略与强化学习创新
+topic_ids:
+- robot-learning
+- embodied-intelligence
+- llm-vla
+research_mode: survey
+research_question: 帮我搜索机器人具身领域从2023年到2026年最新的高质量论文，我想重点关注在预训练和强化学习有创新点的，不需要哪些搜索那些机器人本体的论文，搜索并输出文档
+run_id: 2026-05-19_06_robot_embodied_pretrain_rl
+run_num: 6
+time_range: 2023-01-01 至 2026-05-19
+venue_priority:
+- NeurIPS
+- ICML
+- ICLR
+- CVPR
+- ICCV
+- ECCV
+- CoRL
+- RSS
+- ICRA
+- T-RO
+- IJRR
+- RA-L
+selection_policy:
+  include:
+  - 机器人/具身策略预训练、通用策略、VLA/VLM-to-action、视频/潜动作预训练
+  - 离线/在线强化学习、奖励设计、自动课程、RL 后训练、RL 数据生成
+  - 以 manipulation、mobile manipulation、navigation 或通用控制为评测载体的方法论文
+  exclude:
+  - 机器人机械结构、执行器、本体设计、硬件平台介绍
+  - 纯感知、纯数据标注、纯机器人 benchmark 且无预训练/RL 方法贡献的论文
+  - 只展示特定机器人平台工程能力、没有可迁移算法贡献的论文
+items:
+- name: 'PaLM-E: An Embodied Multimodal Language Model'
+  type: paper
+  category: A-多模态/具身预训练
+  venue: ICML 2023
+  description: 把 PaLM 与视觉编码器联合到具身任务中，展示 web-scale VLM 知识向机器人规划和感知迁移，是 VLA/具身 foundation
+    model 的早期关键锚点。
+  _candidate_id: palm_e
+  _screening_status: accepted
+  _tier: tier_1
+  _role: seminal
+  _read_priority: P0
+  _quality_score: 0.964
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=2000 ≥ 50
+  _sources:
+  - https://proceedings.mlr.press/v202/driess23a.html
+- name: 'RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control'
+  type: paper
+  category: A-多模态/具身预训练
+  venue: CoRL 2023
+  description: 将机器人动作离散化为语言 token，与 web-scale VLM 共同训练，证明互联网语义知识可直接迁移到机器人控制，是 VLA
+    路线的代表性起点。
+  _candidate_id: rt_2
+  _screening_status: accepted
+  _tier: tier_1
+  _role: seminal
+  _read_priority: P0
+  _quality_score: 0.991
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=1600 ≥ 50
+  _sources:
+  - https://arxiv.org/abs/2307.15818
+- name: 'Diffusion Policy: Visuomotor Policy Learning via Action Diffusion'
+  type: paper
+  category: B-策略表示/动作生成
+  venue: RSS 2023
+  description: 用扩散模型表示连续动作序列，成为后续机器人策略预训练和 VLA action decoding 的重要动作生成基线。
+  _candidate_id: diffusion_policy
+  _screening_status: accepted
+  _tier: tier_1
+  _role: seminal
+  _read_priority: P0
+  _quality_score: 0.952
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=1400 ≥ 50
+  _sources:
+  - https://www.roboticsproceedings.org/rss19/p026.html
+- name: 'Eureka: Human-Level Reward Design via Coding Large Language Models'
+  type: paper
+  category: C-RL奖励/自动课程
+  venue: ICLR 2024
+  description: 用代码型 LLM 自动生成并迭代奖励函数，把 RL reward engineering 从人工设计推进到语言模型搜索，是 LLM+RL
+    机器人控制的核心锚点。
+  _candidate_id: eureka
+  _screening_status: accepted
+  _tier: tier_1
+  _role: seminal
+  _read_priority: P0
+  _quality_score: 0.985
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=1000 ≥ 50
+  _sources:
+  - https://openreview.net/forum?id=IEduRUO55F
+- name: 'Open X-Embodiment: Robotic Learning Datasets and RT-X Models'
+  type: paper
+  category: D-跨机器人数据/通用策略
+  venue: ICRA 2024
+  description: 整合多机构跨机器人数据并训练 RT-X 模型，证明跨 embodiment 数据合训能提升多任务机器人策略泛化。
+  _candidate_id: open_x_embodiment
+  _screening_status: accepted
+  _tier: tier_1
+  _role: benchmark
+  _read_priority: P0
+  _quality_score: 0.988
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=900 ≥ 50
+  _sources:
+  - https://arxiv.org/abs/2310.08864
+- name: 'Octo: An Open-Source Generalist Robot Policy'
+  type: paper
+  category: D-跨机器人数据/通用策略
+  venue: RSS 2024
+  description: 开放式通用机器人策略，支持多任务、多数据源和语言/目标条件，是 2024 后续 OpenVLA、pi0 等工作的关键开源基线。
+  _candidate_id: octo
+  _screening_status: accepted
+  _tier: tier_1
+  _role: benchmark
+  _read_priority: P0
+  _quality_score: 0.985
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=350 ≥ 50
+  _sources:
+  - https://www.roboticsproceedings.org/rss20/p037.html
+- name: 'Q-Transformer: Scalable Offline Reinforcement Learning for Vision-Language
+    Robotic Manipulation'
+  type: paper
+  category: C-RL奖励/自动课程
+  venue: CoRL 2023
+  description: 把 Q-learning 离散化到 Transformer action bins 上，面向视觉-语言机器人操作做可扩展离线 RL，是
+    VLA 之前重要的 RL control 方案。
+  _candidate_id: q_transformer
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.976
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=320 ≥ 50
+  _sources:
+  - https://arxiv.org/abs/2309.10150
+- name: Language to Rewards for Robotic Skill Synthesis
+  type: paper
+  category: C-RL奖励/自动课程
+  venue: CoRL 2023
+  description: 把自然语言任务转为可执行 reward functions，再通过 RL 学技能，连接 LLM reasoning 与底层控制优化。
+  _candidate_id: language_to_rewards
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.973
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=250 ≥ 50
+  _sources:
+  - https://arxiv.org/abs/2306.08647
+- name: 'GR-1: Unleashing Large-Scale Video Generative Pre-training for Visual Robot
+    Manipulation'
+  type: paper
+  category: A-多模态/具身预训练
+  venue: ICLR 2024
+  description: 利用大规模视频生成式预训练提升视觉机器人操作，代表从视频预测/生成表征迁移到控制策略的路线。
+  _candidate_id: gr_1
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.97
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=220 ≥ 50
+  _sources:
+  - https://openreview.net/forum?id=NxoFmGgWC9
+- name: 'LLaRP: Large Language Models as Generalizable Policies for Embodied Tasks'
+  type: paper
+  category: C-RL奖励/自动课程
+  venue: ICLR 2024
+  description: 通过 RL 把 LLM 适配为具身任务策略，强调语言模型作为可泛化策略骨干而不只是高层 planner。
+  _candidate_id: llarp
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.952
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=180 ≥ 50
+  _sources:
+  - https://arxiv.org/abs/2310.17722
+- name: Any-Point Trajectory Modeling for Policy Learning
+  type: paper
+  category: A-多模态/具身预训练
+  venue: RSS 2024
+  description: 从演示轨迹中学习任意点到任意点的 trajectory model，用更灵活的轨迹条件化方式提升策略学习。
+  _candidate_id: any_point_trajectory_modeling
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.958
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=260 ≥ 50
+  _sources:
+  - https://www.roboticsproceedings.org/rss20/p023.html
+- name: Scaling Proprioceptive-Visual Learning with Heterogeneous Pre-trained Transformers
+  type: paper
+  category: A-多模态/具身预训练
+  venue: NeurIPS 2024
+  description: 探索异构预训练 Transformer 在机器人 proprioception+vision 控制中的扩展规律，突出预训练表示对低层控制的价值。
+  _candidate_id: hpt
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.8778
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=85 ≥ 50
+  _sources:
+  - https://proceedings.neurips.cc/paper_files/paper/2024/hash/e0f393e7980a24fd12fa6f15adfa25fb-Abstract-Conference.html
+- name: 'Any2Policy: Learning Visuomotor Policies with Any-Modality Prompts'
+  type: paper
+  category: A-多模态/具身预训练
+  venue: NeurIPS 2024
+  description: 把多种 prompt 模态统一到 visuomotor policy conditioning 中，面向通用策略学习提供更灵活的任务接口。
+  _candidate_id: any2policy
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.8575
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=70 ≥ 50
+  _sources:
+  - https://openreview.net/forum?id=8lcW9ltJx9
+- name: Latent Action Pretraining from Videos
+  type: paper
+  category: A-多模态/具身预训练
+  venue: ICLR 2025
+  description: 从无动作标注视频中学习 latent action，用 action-free 视频预训练降低机器人数据依赖，是 2025 预训练路线重点。
+  _candidate_id: lapa
+  _screening_status: accepted
+  _tier: tier_1
+  _role: representative
+  _read_priority: P0
+  _quality_score: 0.8778
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=65 ≥ 50
+  _sources:
+  - https://openreview.net/forum?id=VYOe2eBQeh
+- name: 'OpenVLA: An Open-Source Vision-Language-Action Model'
+  type: paper
+  category: D-跨机器人数据/通用策略
+  venue: CoRL 2024
+  description: 基于开放 VLM 与大规模机器人数据训练开源 VLA，在多任务机器人操作上成为重要开放基线。
+  _candidate_id: openvla
+  _screening_status: accepted
+  _tier: tier_1
+  _role: recent_sota
+  _read_priority: P0
+  _quality_score: 0.994
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 > 1 年, citation=600 ≥ 50
+  _sources:
+  - https://arxiv.org/abs/2406.09246
+- name: 'pi0: A Vision-Language-Action Flow Model for General Robot Control'
+  type: paper
+  category: D-跨机器人数据/通用策略
+  venue: RSS 2025
+  description: 把 VLA 与 flow matching/action chunking 结合，面向通用机器人控制构建新一代大规模策略模型。
+  _candidate_id: pi0
+  _screening_status: accepted
+  _tier: tier_1
+  _role: recent_sota
+  _read_priority: P0
+  _quality_score: 0.994
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 6-12 个月, citation=450 ≥ 10
+  _sources:
+  - https://www.roboticsproceedings.org/rss21/p010.html
+- name: 'FAST: Efficient Action Tokenization for Vision-Language-Action Models'
+  type: paper
+  category: B-策略表示/动作生成
+  venue: RSS 2025
+  description: 针对 VLA 的连续动作 tokenization 效率问题提出 FAST，为高频控制和更长动作序列建模提供基础组件。
+  _candidate_id: fast
+  _screening_status: accepted
+  _tier: tier_1
+  _role: recent_sota
+  _read_priority: P0
+  _quality_score: 0.883
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 6-12 个月, citation=80 ≥ 10
+  _sources:
+  - https://www.roboticsproceedings.org/rss21/p012.html
+- name: 'UniVLA: Learning to Act Anywhere with Task-centric Latent Actions'
+  type: paper
+  category: D-跨机器人数据/通用策略
+  venue: RSS 2025
+  description: 用 task-centric latent actions 提升 VLA 在跨任务、跨场景行动中的泛化，强调 latent action
+    是通用策略的核心接口。
+  _candidate_id: univla
+  _screening_status: accepted
+  _tier: tier_1
+  _role: recent_sota
+  _read_priority: P0
+  _quality_score: 0.8598
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 6-12 个月, citation=45 ≥ 10
+  _sources:
+  - https://www.roboticsproceedings.org/rss21/p014.html
+- name: 'Unified World Models: Coupling Video and Action Diffusion for Pretraining
+    on Large Robotic Datasets'
+  type: paper
+  category: A-多模态/具身预训练
+  venue: RSS 2025
+  description: 将视频扩散和动作扩散统一到同一世界模型中，用大规模机器人数据做预训练，是机器人预训练与世界模型交叉代表。
+  _candidate_id: unified_world_model
+  _screening_status: accepted
+  _tier: tier_1
+  _role: recent_sota
+  _read_priority: P1
+  _quality_score: 0.8462
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 6-12 个月, citation=35 ≥ 10
+  _sources:
+  - https://www.roboticsproceedings.org/rss21/p015.html
+- name: 'Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success'
+  type: paper
+  category: C-RL奖励/自动课程
+  venue: RSS 2025
+  description: 系统研究 OpenVLA 等 VLA 的后训练/微调，关注成功率与执行速度共同优化，是 VLA 落地时绕不开的 fine-tuning
+    论文。
+  _candidate_id: openvla_oft
+  _screening_status: accepted
+  _tier: tier_1
+  _role: recent_sota
+  _read_priority: P0
+  _quality_score: 0.877
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 6-12 个月, citation=60 ≥ 10
+  _sources:
+  - https://www.roboticsproceedings.org/rss21/p017.html
+- name: 'ConRFT: A Reinforced Fine-tuning Method for VLA Models via Consistency Policy'
+  type: paper
+  category: C-RL奖励/自动课程
+  venue: RSS 2025
+  description: 将 reinforced fine-tuning 用于 VLA，并通过 consistency policy 稳定后训练，代表 2025
+    VLA-RL fine-tuning 方向。
+  _candidate_id: conrft
+  _screening_status: accepted
+  _tier: tier_1
+  _role: frontier_watch
+  _read_priority: P1
+  _quality_score: 0.844
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 6-12 个月, citation=20 ≥ 10
+  _sources:
+  - https://www.roboticsproceedings.org/rss21/p019.html
+- name: 'RLDG: Robotic Generalist Policy Distillation via Reinforcement Learning'
+  type: paper
+  category: C-RL奖励/自动课程
+  venue: RSS 2025
+  description: 用任务级 RL 生成高质量数据，再蒸馏到通用机器人策略中，是 RL-generated data + generalist policy
+    的代表。
+  _candidate_id: rldg
+  _screening_status: accepted
+  _tier: tier_1
+  _role: frontier_watch
+  _read_priority: P1
+  _quality_score: 0.838
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 6-12 个月, citation=20 ≥ 10
+  _sources:
+  - https://www.roboticsproceedings.org/rss21/p028.html
+- name: Translating Flow to Policy via Hindsight Online Imitation
+  type: paper
+  category: A-多模态/具身预训练
+  venue: ICLR 2026
+  description: 把 flow model 转换为可执行策略，并通过 hindsight online imitation 适配控制，代表 2026 年视频/flow
+    预训练到策略迁移的新进展。
+  _candidate_id: hinflow
+  _screening_status: accepted
+  _tier: tier_1
+  _role: frontier_watch
+  _read_priority: P1
+  _quality_score: 0.8237
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 < 6 个月 (116 天), 无 citation 阈值
+  _sources:
+  - https://openreview.net/forum?id=vnJjr3QIrp
+- name: Disentangled Robot Learning via Separate Forward and Inverse Dynamics Pretraining
+  type: paper
+  category: A-多模态/具身预训练
+  venue: ICLR 2026
+  description: 将 forward dynamics 与 inverse dynamics 预训练解耦，提升机器人表征和策略学习的可迁移性，是 2026
+    年预训练方法代表。
+  _candidate_id: defi
+  _screening_status: accepted
+  _tier: tier_1
+  _role: frontier_watch
+  _read_priority: P1
+  _quality_score: 0.8177
+  _screening_reason: tier_1 (顶级会议) — 顶会顶刊白名单默认放行
+  _citation_gate_reason: 发表 < 6 个月 (116 天), 无 citation 阈值
+  _sources:
+  - https://openreview.net/forum?id=EgDQoNTkgr
+execution:
+  batch_size: 3
+  items_per_agent: 2
+  output_dir: ./results
+notes:
+- 本 run 按用户要求排除了机器人本体/机械结构/硬件平台论文。
+- 2025-2026 论文的 citation_count 仅作为质量闸门近似信号，引用数会随时间变化；后续深度分析建议以论文原文、OpenReview/RSS/ICLR
+  页面和 Semantic Scholar 再核验。
+- 筛选优先考虑 tier_1 会议论文；arXiv-only 论文未放入主 reading list。
+screening_summary:
+  total_candidates_input: 24
+  total_candidates_after_merge: 24
+  total_accepted: 24
+  total_override: 0
+  total_tier_cut: 0
+  total_citation_cut: 0
+  tier_1_2_ratio: 1.0
+  tier_ratio_passed: true

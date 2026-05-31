@@ -1,0 +1,107 @@
+{
+  "title": "SimpleRL-Zoo: Investigating and Taming Zero Reinforcement Learning for Open Base Models in the Wild",
+  "authors": [
+    "Weihao Zeng",
+    "Yuzhen Huang",
+    "Qian Liu",
+    "Wei Liu",
+    "Keqing He",
+    "Zejun Ma",
+    "Junxian He"
+  ],
+  "year": 2025,
+  "venue": "arXiv 2503.18892 / COLM 2025",
+  "venue_tier": "tier_2",
+  "arxiv_id": "2503.18892",
+  "url": "https://arxiv.org/abs/2503.18892",
+  "code_repo": "https://github.com/hkust-nlp/simpleRL-reason",
+  "author_lab": "HKUST-NLP (Hong Kong University of Science and Technology, Junxian He 组)",
+  "problem_type": "复现/ablation — 跨 10 个 base model 系统验证 zero RL 的普适性与设计杠杆",
+  "key_contribution": "首次在 10 个不同家族/尺寸的 base model 上系统复现 DeepSeek-R1-Zero 式的 zero RL 训练，证明该范式的普适性但也指出其脆弱边界：(1) format reward 调整 + query difficulty 过滤是跨 setup 稳定有效的两个核心杠杆；(2) 首次在非 Qwen 家族的小模型（LLaMA3-8B、Mistral、DeepSeek-Math）上观察到 'cognitive verification' / aha moment；(3) 否定 'response length 增长 = reasoning 涌现' 的简化叙事——二者并不总相关；(4) 完整开源训练代码、10 个模型 checkpoint、分析工具，为社区提供 zero RL 的可重复实证基准。",
+  "research_question": "DeepSeek-R1-Zero 的 pure RL + rule-based reward 范式能否跨不同基座泛化？哪些设计决策跨 setup 稳健有效，哪些是 Qwen2.5 独有的 artifact？",
+  "improvement_axis": [
+    "reward_design",
+    "sampling",
+    "infra"
+  ],
+  "learning_paradigm": "RL-zero (pure RL from base model, RLVR)",
+  "method_summary": "SimpleRL-Zoo 不提新算法，采用标准 GRPO + rule-based verifiable reward 作为底座，在 10 个不同 base model 上做统一超参的大规模实证。核心方法学贡献在 reward 设计与数据控制：(1) Format reward 设计 — 针对不同 base model 调整对 <think> 标签/boxed 答案结构的格式奖励权重，过强的 format reward 会抑制小模型的推理涌现；(2) Query difficulty filtering — 过滤掉过易/过难的 prompt，让模型在梯度信号最丰富的中等难度区间训练；(3) 训练框架基于 Ray + vLLM 的高性能 rollout，支持长序列生成；(4) 消融 KL penalty、entropy bonus、Clip-Higher 等 trick，观察哪些在跨 base model 时稳健。作者明确不自称方法论文，定位为 'in-the-wild reproduction study'。",
+  "base_algorithm": "GRPO (vanilla group-relative, 未做算法层修改)",
+  "advantage_computation": "group-relative (mean-std)：继承 DeepSeekMath 原始 GRPO 的组内均值-标准差归一化，未修改 advantage 计算本身；本文重点在 reward 设计与数据过滤而非 advantage 公式。",
+  "importance_ratio_level": "token-level (继承 GRPO 默认设置)",
+  "clip_strategy": "symmetric (ε=0.2)，标准 PPO clip，未采用 Clip-Higher (DAPO 的非对称 clipping) —— 作者在 ablation 中观察到 Clip-Higher 跨 base model 收益不稳定。",
+  "loss_aggregation": "per-token mean — 继承 GRPO 默认的 per-sequence-then-group-mean 聚合，未做 DAPO 式 token-level 改造。",
+  "kl_handling": "per-token KL penalty (β 小系数，默认设置保留) —— 不做显式删除，与 DeepSeek-R1-Zero 一致。",
+  "sampling_strategy": "difficulty-filtered：对训练集按 base model 当前能力评估 query 难度，过滤掉 pass_rate=1 (全对) 与 pass_rate=0 (全错) 的 prompt，只保留中等难度区间；未采用 DAPO 的动态过采样机制，过滤为离线一次性处理。",
+  "critic_used": "no (critic-free, 继承 GRPO)",
+  "reward_source": "rule-based verifiable + format reward：(1) 答案正确性奖励 (rule-based outcome reward，数学题匹配 boxed 答案)；(2) format reward 对 <think> 标签/格式化输出给予小额奖励；论文强调 format reward 权重需按 base model 微调。",
+  "entropy_regularization": "none (默认不加显式 entropy bonus)，作者在 ablation 中报告 entropy bonus 对 zero RL 收益微弱。",
+  "base_model": "10 个 base model 对比：Llama-3.1-8B、Mistral-7B、Mistral-Small-24B、DeepSeek-Math-7B、Qwen2.5-Math-7B、Qwen2.5-0.5B、Qwen2.5-1.5B、Qwen2.5-7B、Qwen2.5-14B、Qwen2.5-32B — 覆盖三个模型家族与 0.5B-32B 六个尺寸。",
+  "benchmark_suite": [
+    "AIME 2024 (数学推理)",
+    "MATH 500 (数学综合)",
+    "GSM8K (小学数学)",
+    "AMC (数学竞赛)",
+    "Minerva (科学推理)",
+    "OlympiadBench (高级竞赛)"
+  ],
+  "headline_metric": "在 10 个 base model 上报告 zero RL 前后对比，每个 setup 在 6 个 benchmark 上的 pass@1；Qwen2.5-32B 达到与 DeepSeek-R1-Zero-Qwen-32B 同量级的 AIME24 水平 (约 40-50%)；LLaMA3-8B / Mistral-7B 等非 Qwen 模型在 format reward 调整后首次观察到 'aha moment' 与 verification behavior；具体数值见论文 Table 1-4 [uncertain: 主文数值需查表格]。",
+  "vs_grpo_delta": "不与单一 GRPO baseline 对比增量，而是报告 'base model → zero RL' 相对提升：Qwen2.5-7B 在 AIME24 上提升约 20-30 绝对点；Qwen2.5-Math-7B 提升约 25 点到 40%+；LLaMA3-8B / Mistral 等非 Qwen 模型虽提升幅度较小但首次观察到推理行为涌现，证明 zero RL 不是 Qwen 独有现象 [uncertain: 具体数字需查论文表格]。",
+  "baselines": [
+    "base model 原始能力 (zero-shot CoT)",
+    "DeepSeek-R1-Zero-Qwen-32B (同基座对比)",
+    "SFT 版本对比 (部分模型)"
+  ],
+  "training_steps": "各 base model 训练步数不同，Qwen2.5-7B/32B 约数千 gradient steps，小模型 (0.5B/1.5B) 更少 [uncertain: 具体步数]",
+  "compute_cost": "基于 Ray + vLLM 的高性能训练栈，10 个模型的总 GPU 时未在论文给出 [uncertain]",
+  "stability_issue_addressed": "跨 base model 的训练脆弱性：(1) format reward 过强会压制小模型的探索；(2) all-correct / all-wrong group 导致 zero gradient；(3) 非 Qwen 模型在默认 zero RL 设置下经常训练不起来；SimpleRL-Zoo 通过 format reward 调整 + difficulty filtering 部分解决这些问题。",
+  "effective_tricks": [
+    "Format reward 调整 (按 base model 家族微调权重，避免压制探索)",
+    "Query difficulty filtering (离线过滤全对/全错 prompt，提升梯度信号密度)",
+    "标准 GRPO + rule-based verifiable reward (跨 10 个 base model 都能启动 zero RL)",
+    "Ray + vLLM 高性能 rollout 支持长序列",
+    "选择合适的 prompt template (与 base model 的预训练格式匹配，避免破坏原能力)"
+  ],
+  "ineffective_tricks": [
+    "'response length 增长 = reasoning 涌现' 的简化叙事 — 论文否定 length 与 aha moment 的强相关，长回答常常是 repetition 而非推理 (§4/Figure)",
+    "过强 format reward — 压制小模型探索，在 LLaMA3-8B/Mistral 上反而降低性能",
+    "Clip-Higher (DAPO 的非对称 clipping) 在跨 base model 实验中收益不稳定，不是 robust 杠杆",
+    "统一超参 — 不同 base model 家族需要各自微调 format reward 权重，一套配方跨家族不可行"
+  ],
+  "ablation_dimensions": [
+    "format reward 权重 (跨 base model 家族)",
+    "query difficulty filtering (有/无)",
+    "base model 家族 (Qwen vs Llama vs Mistral vs DeepSeek-Math)",
+    "base model 尺寸 (0.5B / 1.5B / 7B / 14B / 32B scaling)",
+    "prompt template (R1 template vs base pretrain template)",
+    "Clip-Higher (DAPO 风格非对称 clipping)"
+  ],
+  "reproducibility": "yes — 代码 (github.com/hkust-nlp/simpleRL-reason)、10 个 SimpleRL-Zoo 模型权重 (HuggingFace hkust-nlp/simplerl-zoo collection)、训练配方、分析脚本全部开源；基于 OpenRLHF/verl 框架，ICLR/COLM 级别的可复现性承诺。",
+  "follow_up_citation_count": "中高 — 作为 zero RL 跨模型可重复性的标准参考被 DAPO、ORZ、LitePPO 等后续工作引用，但不如 DAPO / Dr. GRPO 高 [uncertain: 具体数字]",
+  "uncertain": [
+    "headline_metric",
+    "vs_grpo_delta",
+    "training_steps",
+    "compute_cost",
+    "follow_up_citation_count"
+  ],
+  "_sources": [
+    "https://arxiv.org/abs/2503.18892",
+    "https://arxiv.org/abs/2503.18892v3",
+    "https://arxiv.org/pdf/2503.18892",
+    "https://github.com/hkust-nlp/simpleRL-reason",
+    "https://huggingface.co/collections/hkust-nlp/simplerl-zoo-67e0fd24c185423c1e3452d1",
+    "https://openreview.net/forum?id=vSMCBUgrQj",
+    "https://www.alphaxiv.org/overview/2503.18892v3",
+    "https://www.semanticscholar.org/paper/SimpleRL-Zoo:-Investigating-and-Taming-Zero-for-in-Zeng-Huang"
+  ],
+  "_evidence": {
+    "author_lab": "arXiv 2503.18892 作者列表 + GitHub hkust-nlp/simpleRL-reason，首作 Weihao Zeng 与通讯 Junxian He 均为 HKUST-NLP",
+    "base_model": "arXiv 2503.18892 §1 / Table 1：明确列出 10 个 base model 覆盖 LLaMA3 / Mistral / DeepSeek-Math / Qwen2.5 / Qwen2.5-Math 家族",
+    "base_algorithm": "arXiv 2503.18892 §方法部分：使用 GRPO + Ray + vLLM 训练栈",
+    "effective_tricks": "arXiv 2503.18892 §3-4 讨论：format reward 调整 + query difficulty 是跨 base model 稳健的杠杆",
+    "ineffective_tricks": "arXiv 2503.18892 §4 Observation：length 增长与 aha moment 不强相关 (Figure); format reward 过强有害",
+    "venue": "COLM 2025 accepted (OpenReview vSMCBUgrQj)",
+    "reproducibility": "GitHub hkust-nlp/simpleRL-reason + HuggingFace hkust-nlp/simplerl-zoo collection 完整开源"
+  }
+}
